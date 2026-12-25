@@ -3,19 +3,35 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { AgentService } from './modules/agent/agent.service.js';
+import { InMemorySessionStore, type SessionRepository } from './modules/agent/session.store.js';
+import { BulbulClient } from './modules/bulbul/bulbul.client.js';
+import { BulbulService } from './modules/bulbul/bulbul.service.js';
+import { SaarasClient } from './modules/saaras/saaras.client.js';
+import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { createAgentRouter } from './routes/agent.routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import { createSessionsRouter } from './routes/sessions.routes.js';
+import { createSpeechRouter } from './routes/speech.routes.js';
 
 export interface CreateAppOptions {
   corsOrigin?: string;
   sarvamService?: SarvamService;
+  saarasService?: SaarasService;
+  bulbulService?: BulbulService;
+  sessionStore?: SessionRepository;
   sarvamConfig?: {
     apiKey: string;
     baseUrl?: string;
+    restBaseUrl?: string;
     defaultModel?: string;
+    saarasModel?: string;
+    saarasMaxAudioBytes?: number;
+    bulbulModel?: string;
+    bulbulDefaultSpeaker?: string;
+    bulbulDefaultLanguage?: string;
     timeoutMs?: number;
     maxRetries?: number;
   };
@@ -31,13 +47,18 @@ export function createApp(options: CreateAppOptions = {}): Express {
       origin: options.corsOrigin === '*' || !options.corsOrigin ? true : options.corsOrigin,
     }),
   );
-  app.use(express.json({ limit: '16kb' }));
+
+  // Larger JSON body limit only for speech endpoints carrying base64 audio
+  app.use('/api/speech', express.json({ limit: '8mb' }));
+  app.use(express.json({ limit: '32kb' }));
+
+  const apiKey = options.sarvamConfig?.apiKey ?? '';
 
   const sarvamService =
     options.sarvamService ??
     new SarvamService(
       new SarvamClient({
-        apiKey: options.sarvamConfig?.apiKey ?? '',
+        apiKey,
         baseUrl: options.sarvamConfig?.baseUrl,
         defaultModel: options.sarvamConfig?.defaultModel,
         timeoutMs: options.sarvamConfig?.timeoutMs,
@@ -45,11 +66,54 @@ export function createApp(options: CreateAppOptions = {}): Express {
       }),
     );
 
-  const agentService = new AgentService(sarvamService);
+  const saarasService =
+    options.saarasService ??
+    new SaarasService(
+      new SaarasClient({
+        apiKey,
+        baseUrl: options.sarvamConfig?.restBaseUrl,
+        defaultModel: options.sarvamConfig?.saarasModel,
+        maxAudioBytes: options.sarvamConfig?.saarasMaxAudioBytes,
+        timeoutMs: options.sarvamConfig?.timeoutMs,
+        maxRetries: options.sarvamConfig?.maxRetries,
+      }),
+    );
+
+  const bulbulService =
+    options.bulbulService ??
+    new BulbulService(
+      new BulbulClient({
+        apiKey,
+        baseUrl: options.sarvamConfig?.restBaseUrl,
+        defaultModel: options.sarvamConfig?.bulbulModel,
+        defaultSpeaker: options.sarvamConfig?.bulbulDefaultSpeaker,
+        defaultLanguage: options.sarvamConfig?.bulbulDefaultLanguage,
+        timeoutMs: options.sarvamConfig?.timeoutMs,
+        maxRetries: options.sarvamConfig?.maxRetries,
+      }),
+    );
+
+  const sessionStore = options.sessionStore ?? new InMemorySessionStore();
+  const agentService = new AgentService(sarvamService, sessionStore);
 
   app.use(createHealthRouter());
   app.use('/api/diagnostics', createDiagnosticsRouter(sarvamService));
   app.use('/api/agent', createAgentRouter(agentService));
+  app.use(
+    '/api/speech',
+    createSpeechRouter({
+      saarasService,
+      bulbulService,
+      agentService,
+    }),
+  );
+  app.use(
+    '/api/sessions',
+    createSessionsRouter({
+      agentService,
+      bulbulService,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,4 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
+import { InvalidStateTransitionError } from '../modules/agent/session.state-machine.js';
+import {
+  ConcurrentModificationError,
+  SessionNotFoundError,
+} from '../modules/agent/session.store.js';
 import { SarvamError } from '../modules/sarvam/sarvam.errors.js';
 import { logger } from '../utils/logger.js';
 
@@ -29,6 +34,39 @@ export function errorHandler(
       error: {
         code: 'INVALID_JSON',
         message: 'Request body must be valid JSON.',
+      },
+    });
+    return;
+  }
+
+  if (err instanceof SessionNotFoundError) {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'SESSION_NOT_FOUND',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof InvalidStateTransitionError) {
+    res.status(409).json({
+      success: false,
+      error: {
+        code: 'INVALID_STATE_TRANSITION',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof ConcurrentModificationError) {
+    res.status(409).json({
+      success: false,
+      error: {
+        code: 'CONCURRENT_MODIFICATION',
+        message: err.message,
       },
     });
     return;

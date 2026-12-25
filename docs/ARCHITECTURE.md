@@ -1,61 +1,54 @@
 # Architecture
 
-> **Status:** Phase 1 backend foundation implemented in `apps/backend/`. Mobile app, database, Gmail, Google Calendar, and full agent orchestration remain proposed for later phases.
+> **Status:** Phase 3 implemented in `apps/backend/` (Sarvam 105B + Saaras STT + Bulbul TTS + deterministic agent policy + execution state machine + SQLite persistence via `SessionRepository`). Flutter UI, Gmail, and Google Calendar remain deferred.
 
 ## Implemented vs. Proposed
 
 | Layer / Component | Status | Notes |
 | --- | --- | --- |
-| Repository structure & starter docs | **Implemented** | Folder layout, tracking files, `.gitignore`, `.env.example`, `LICENSE` |
-| Backend foundation (`apps/backend/`) | **Implemented** | Node.js, Express, TypeScript, Zod, dotenv, Helmet, CORS, centralized error handling |
-| Sarvam AI client & service | **Implemented** | `SarvamClient` + `SarvamService` targeting `POST https://api.sarvam.ai/v2/chat/completions` (`sarvam-105b`); live key verification pending |
-| `GET /health` & `GET /api/diagnostics/sarvam` | **Implemented** | Health endpoint and separate sanitized Sarvam connectivity diagnostic |
-| `POST /api/agent/understand` | **Implemented** | Zod-validated request & model output returning structured task/blocker analysis |
-| Automated tests (mocked) | **Implemented** | Node test runner (`node:test`) + `tsx` covering client errors and API endpoints without consuming credits |
+| Repository structure & docs | **Implemented** | Folder layout, tracking files, `.gitignore`, `.env.example`, `LICENSE` |
+| Backend foundation (`apps/backend/`) | **Implemented** | Node.js, Express, TypeScript, Zod, Helmet, CORS, centralized error handling |
+| Sarvam 105B (`src/modules/sarvam/`) | **Implemented & Live-Verified** | `POST https://api.sarvam.ai/v2/chat/completions` (`reasoning_effort: "none"`) |
+| Saaras STT (`src/modules/saaras/`) | **Implemented** | `POST https://api.sarvam.ai/speech-to-text` (`saaras:v4`, `multipart/form-data`) |
+| Bulbul TTS (`src/modules/bulbul/`) | **Implemented** | `POST https://api.sarvam.ai/text-to-speech` (`bulbul:v3`, base64 audio) |
+| Agent policy & state machine | **Implemented** | `intervention.policy.ts`, `session.state-machine.ts`, `SessionRepository` |
+| API Routes | **Implemented** | `/health`, `/api/diagnostics/sarvam`, `/api/agent/understand`, `/api/speech/*`, `/api/sessions/*` |
+| Automated tests (mocked & SQLite) | **Implemented** | `node:test` + `tsx`, zero live credits consumed |
 | Mobile client (`apps/mobile/`) | **Proposed** | Flutter and Dart (later phase) |
-| Database | **Unresolved** | To be decided before persistence phase |
-| External integrations | **Proposed** | Gmail API and Google Calendar API via OAuth (later phases; see `INTEGRATIONS.md`) |
+| Database | **Implemented (SQLite MVP)** | `src/db/database.ts` + `src/db/sqlite-session.store.ts` (`node:sqlite`, WAL mode, migrations); swappable to PostgreSQL via `SessionRepository` |
+| Gmail / Google Calendar | **Proposed** | Mandatory later integrations with explicit approval gates |
 
-## Current Backend Structure (`apps/backend/`)
+## Backend Module Structure (`apps/backend/src/`)
 
 ```text
-apps/backend/
-├── src/
-│   ├── config/env.ts                    # Zod-validated environment configuration
-│   ├── modules/
-│   │   ├── sarvam/
-│   │   │   ├── sarvam.types.ts          # Request/response/client interfaces
-│   │   │   ├── sarvam.errors.ts         # Classified SarvamError & HTTP mapping
-│   │   │   ├── sarvam.client.ts         # Reusable HTTP client (timeout, retries, safe logging)
-│   │   │   └── sarvam.service.ts        # Service wrapper + minimal connectivity check
-│   │   └── agent/
-│   │       ├── agent.schemas.ts         # Blocker enum, request/response Zod & JSON schemas
-│   │       └── agent.service.ts         # understandIntention() using SarvamService
-│   ├── routes/
-│   │   ├── health.routes.ts             # GET /health
-│   │   ├── diagnostics.routes.ts        # GET /api/diagnostics/sarvam
-│   │   └── agent.routes.ts              # POST /api/agent/understand
-│   ├── middleware/
-│   │   ├── validate.ts                  # Zod request-body validator
-│   │   └── errorHandler.ts              # 404 & centralized error handler
-│   ├── utils/logger.ts                  # Structured JSON logger with secret redaction
-│   ├── app.ts                           # Express app factory (testable with injected services)
-│   └── server.ts                        # HTTP server bootstrap & graceful shutdown
-├── scripts/smoke-sarvam.ts              # Opt-in live Sarvam smoke test
-└── tests/                               # Mocked client & endpoint tests
+src/
+├── config/env.ts                     # Zod-validated env config (105B, Saaras, Bulbul)
+├── modules/
+│   ├── sarvam/                       # Sarvam 105B client, service, types, shared errors
+│   ├── saaras/                       # Saaras STT client, service, types
+│   ├── bulbul/                       # Bulbul TTS client, service, types
+│   └── agent/
+│       ├── agent.schemas.ts          # 7 blockers, session state & request/response schemas
+│       ├── intervention.policy.ts    # Deterministic interventions & first-action guardrails
+│       ├── session.state-machine.ts  # Lifecycle transitions & validation
+│       ├── session.store.ts          # In-memory store (DB deferred)
+│       └── agent.service.ts          # Understand, fallback, clarify, correct, progress, park/resume
+├── routes/
+│   ├── health.routes.ts
+│   ├── diagnostics.routes.ts
+│   ├── agent.routes.ts               # POST /api/agent/understand
+│   ├── speech.routes.ts              # POST /api/speech/{transcribe,understand,synthesize}
+│   └── sessions.routes.ts            # /api/sessions lifecycle + /:id/speak
+├── middleware/
+│   ├── validate.ts
+│   └── errorHandler.ts
+├── utils/logger.ts                   # Secret-redacting JSON logger (no audio/text/key leaks)
+├── app.ts
+└── server.ts
 ```
 
 ## Key Architectural Principles
 
-- **Backend-owned orchestration:** API keys, OAuth tokens, validation, and external tool calls live on the backend, never in the mobile client.
-- **Schema validation at boundaries:** Zod validates environment config, incoming requests, and raw LLM outputs before returning responses.
-- **Never trust raw LLM output:** JSON parsing and strict Zod schema validation run on every Sarvam response; confidence is never fabricated.
-- **Explicit approval for external actions:** Any future Gmail or Google Calendar write action will require explicit user confirmation.
-- **Clear separation of concerns:** Sarvam client, agent service, routes, and middleware are decoupled for testability and swapability.
-
-## Deferred Decisions
-
-- Database selection and schema design.
-- Authentication/session strategy between mobile app and backend.
-- Deployment environment and hosting setup.
-- Full multi-step agent orchestrator and restart memory.
+- **Separate protocol clients:** `sarvam`, `saaras`, and `bulbul` keep their distinct REST/multipart/JSON contracts independent while sharing `SarvamError`, HTTP error classification, and safe logging.
+- **Deterministic policy over LLM output:** `sarvam-105b` interprets; TypeScript code enforces blocker categories, intervention selection, clarification caps, first-action quality, and state transitions.
+- **On-demand TTS:** Bulbul is called only when requested (`/api/speech/synthesize` or `/api/sessions/:id/speak`), conserving credits.

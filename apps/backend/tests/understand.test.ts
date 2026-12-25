@@ -124,10 +124,10 @@ describe('API endpoints', () => {
     assert.equal(body.data.clarificationNeeded, false);
   });
 
-  it('POST /api/agent/understand handles an unclear intention with UNKNOWN and clarification', async () => {
+  it('POST /api/agent/understand handles an unclear intention with OTHER and clarification', async () => {
     const payload = {
       task: 'General coursework',
-      blocker: 'UNKNOWN',
+      blocker: 'OTHER',
       confidence: null,
       reason: 'The user did not specify which task or why they are stuck.',
       clarificationNeeded: true,
@@ -151,7 +151,7 @@ describe('API endpoints', () => {
     const body = (await res.json()) as { success: boolean; data: typeof payload };
 
     assert.equal(res.status, 200);
-    assert.equal(body.data.blocker, 'UNKNOWN');
+    assert.equal(body.data.blocker, 'OTHER');
     assert.equal(body.data.confidence, null);
     assert.equal(body.data.clarificationNeeded, true);
     assert.ok(body.data.clarificationQuestion);

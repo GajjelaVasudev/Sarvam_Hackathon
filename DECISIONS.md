@@ -11,12 +11,18 @@
 | D-005 | Mandatory integrations: Sarvam AI, Gmail API, Google Calendar API | Required hackathon integrations; Sarvam AI used wherever it provides genuine value | Accepted |
 | D-006 | Explicit user approval before external actions | Required before any state-changing Gmail or Google Calendar operation | Accepted |
 | D-007 | Repository layout with `apps/`, `docs/`, `design/stitch/`, and `scripts/` | Keeps backend, mobile, documentation, design assets, and helper scripts cleanly separated | Accepted |
+| D-008 | Three Sarvam AI products for core experience: `sarvam-105b`, `saaras:v4`, `bulbul:v3` | Drives `SPEAK → UNDERSTAND → ACT` cohesively while qualifying for the 3-product hackathon objective | Accepted |
+| D-009 | Deterministic intervention policy & state machine in backend code | LLM interprets intention/blocker; TypeScript enforces intervention selection, clarification cap (max 1), first-action guardrails, and state transitions | Accepted |
+| D-010 | Blocker categories: `OVERWHELM`, `UNCERTAINTY`, `FEAR_PERFECTIONISM`, `BOREDOM`, `LOW_ENERGY`, `DISTRACTION`, `OTHER` | Allows uncertain classification (`OTHER`) rather than forcing a wrong blocker; user corrections preserved | Accepted |
+| D-011 | `reasoning_effort: "none"` for `sarvam-105b` structured extraction and diagnostics | Prevents reasoning tokens from exhausting `max_tokens` and returning `content: null` | Accepted |
+| D-012 | In-memory session store (`InMemorySessionStore`) for Phase 2 | Unblocked Phase 2 testing; superseded in Phase 3 by `SqliteSessionStore` (retained only for unit tests) | Superseded by D-013 |
+| D-013 | SQLite MVP via Node 22 built-in `node:sqlite` behind `SessionRepository` | Zero native compilation on Windows, WAL mode, versioned `schema_migrations`, clean swap path to PostgreSQL later | Accepted |
 
 ## Unresolved Decisions
 
 | ID | Question | Options / Notes | Status |
 | --- | --- | --- | --- |
-| U-001 | Database selection | To be decided before backend persistence implementation | **Unresolved** |
+| U-001 | Database selection | Resolved for MVP: SQLite (`node:sqlite`, WAL mode, `SessionRepository` abstraction) — see D-013; PostgreSQL remains a post-MVP option | **Resolved** |
 | U-002 | Sarvam AI model selection | Evaluate available models, STT, and optional TTS once API access/docs are confirmed | **Unresolved** |
 | U-003 | Optional Text-to-Speech (TTS) | Include only if it provides genuine value to the core workflow | **Unresolved** |
 | U-004 | Exact Google OAuth scopes | Determine minimum required scopes for Gmail and Google Calendar workflows | **Unresolved** |

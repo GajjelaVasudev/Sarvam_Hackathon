@@ -7,11 +7,25 @@ export const BLOCKER_CATEGORIES = [
   'BOREDOM',
   'LOW_ENERGY',
   'DISTRACTION',
-  'UNKNOWN',
+  'OTHER',
 ] as const;
 
 export const blockerCategorySchema = z.enum(BLOCKER_CATEGORIES);
 export type BlockerCategory = z.infer<typeof blockerCategorySchema>;
+
+export const SESSION_STATES = [
+  'CAPTURED',
+  'UNDERSTANDING',
+  'CLARIFYING',
+  'ACTION_OFFERED',
+  'WORKING',
+  'CHECKING',
+  'DONE',
+  'PARKED',
+] as const;
+
+export const sessionStateSchema = z.enum(SESSION_STATES);
+export type SessionState = z.infer<typeof sessionStateSchema>;
 
 export const understandRequestSchema = z.object({
   intention: z
@@ -57,3 +71,86 @@ export const UNDERSTAND_JSON_SCHEMA: Record<string, unknown> = {
     suggestedFirstAction: { type: ['string', 'null'] },
   },
 };
+
+export interface InterventionPlan {
+  strategy: string;
+  label: string;
+  rationale: string;
+  promptHint: string;
+  defaultDurationMinutes: number;
+  allowSkipClarification: boolean;
+}
+
+export interface BlockerCorrectionRecord {
+  fromBlocker: BlockerCategory;
+  toBlocker: BlockerCategory;
+  note: string | null;
+  correctedAt: string;
+}
+
+export interface ProgressEntry {
+  summary: string;
+  recordedAt: string;
+}
+
+export interface ExecutionSession {
+  id: string;
+  state: SessionState;
+  originalIntention: string;
+  source: 'text' | 'voice';
+  detectedLanguageCode: string | null;
+  task: string | null;
+  blocker: BlockerCategory | null;
+  confidence: number | null;
+  reason: string | null;
+  clarificationNeeded: boolean;
+  clarificationQuestion: string | null;
+  clarificationAskedCount: number;
+  blockerCorrections: BlockerCorrectionRecord[];
+  intervention: InterventionPlan | null;
+  firstAction: string | null;
+  completedWork: ProgressEntry[];
+  nextAction: string | null;
+  parkReason: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const createSessionRequestSchema = z.object({
+  intention: understandRequestSchema.shape.intention,
+  source: z.enum(['text', 'voice']).optional().default('text'),
+  detectedLanguageCode: z.string().trim().min(2).max(20).nullable().optional().default(null),
+  autoUnderstand: z.boolean().optional().default(true),
+});
+
+export const correctBlockerRequestSchema = z.object({
+  blocker: blockerCategorySchema,
+  note: z.string().trim().min(1).max(500).optional(),
+  customFirstAction: z.string().trim().min(3).max(240).optional(),
+});
+
+export const clarifyResponseSchema = z.object({
+  answer: z.string().trim().min(1).max(1000),
+  blocker: blockerCategorySchema.optional(),
+});
+
+export const recordProgressSchema = z.object({
+  summary: z.string().trim().min(2).max(500),
+  nextAction: z.string().trim().min(2).max(240).optional(),
+  idempotencyKey: z.string().trim().min(1).max(120).optional(),
+});
+
+export const parkSessionSchema = z.object({
+  reason: z.string().trim().min(1).max(300).optional(),
+  nextAction: z.string().trim().min(2).max(240).optional(),
+});
+
+export const completeSessionSchema = z.object({
+  summary: z.string().trim().min(2).max(500).optional(),
+});
+
+export const speakSessionSchema = z.object({
+  targetLanguageCode: z.string().trim().min(2).max(15).optional(),
+  speaker: z.string().trim().min(1).max(80).optional(),
+});

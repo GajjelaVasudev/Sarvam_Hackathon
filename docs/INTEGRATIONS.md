@@ -1,8 +1,8 @@
 # Integrations
 
-> **Status:** Planned. No OAuth flows or API clients are implemented yet.
+> **Status:** Sarvam AI products (105B, Saaras, Bulbul) are implemented in `apps/backend/` (see `docs/SARVAM_AI_USAGE.md`). Gmail API and Google Calendar API remain planned for later phases.
 
-## Mandatory Integrations
+## Planned External Integrations
 
 1. **Gmail API**
    - Supports task execution and verification workflows where email context or actions genuinely help the student make progress (e.g., reading relevant context, drafting, or sending with approval).
