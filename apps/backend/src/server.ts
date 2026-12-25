@@ -11,8 +11,11 @@ import { GmailService } from './modules/gmail/gmail.service.js';
 import { GmailStore } from './modules/gmail/gmail.store.js';
 import { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
+import { SaarasClient } from './modules/saaras/saaras.client.js';
+import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
+import { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 import { logger } from './utils/logger.js';
 
 const sessionStore = new SqliteSessionStore(config.SQLITE_DB_PATH);
@@ -54,14 +57,32 @@ const calendarService = new CalendarService(calendarOAuth, calendarClient);
 const taskStore = new TaskStore(sessionStore.db);
 const recommendationService = new RecommendationService(taskStore, calendarService);
 
+const saarasService = new SaarasService(
+  new SaarasClient({
+    apiKey: config.SARVAM_API_KEY,
+    baseUrl: config.SARVAM_REST_BASE_URL,
+    defaultModel: config.SAARAS_MODEL,
+    maxAudioBytes: config.SAARAS_MAX_AUDIO_BYTES,
+    timeoutMs: config.SARVAM_TIMEOUT_MS,
+    maxRetries: config.SARVAM_MAX_RETRIES,
+  }),
+);
+const taskUnderstandingService = new TaskUnderstandingService(
+  sarvamService,
+  saarasService,
+  taskStore,
+);
+
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   sessionStore,
   sarvamService,
+  saarasService,
   gmailService,
   calendarOAuth,
   calendarService,
   recommendationService,
+  taskUnderstandingService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,
     baseUrl: config.SARVAM_API_BASE_URL,

@@ -248,6 +248,16 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_tasks_due_at ON tasks(due_at);
     `,
   },
+  {
+    version: 6,
+    name: '006_task_confirm_idempotency',
+    sql: `
+      ALTER TABLE tasks ADD COLUMN confirm_idempotency_key TEXT;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_tasks_confirm_idempotency
+        ON tasks(confirm_idempotency_key)
+        WHERE confirm_idempotency_key IS NOT NULL;
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

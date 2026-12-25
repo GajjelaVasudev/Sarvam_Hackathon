@@ -21,10 +21,12 @@ import {
 } from './routes/recommendations.routes.js';
 import { createSessionsRouter } from './routes/sessions.routes.js';
 import { createSpeechRouter } from './routes/speech.routes.js';
+import { createTaskUnderstandingRouter } from './routes/task-understanding.routes.js';
 import type { CalendarOAuthService } from './modules/calendar/calendar.oauth.js';
 import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
 import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
+import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 
 export interface CreateAppOptions {
   corsOrigin?: string;
@@ -36,6 +38,7 @@ export interface CreateAppOptions {
   calendarOAuth?: CalendarOAuthService;
   calendarService?: CalendarService;
   recommendationService?: RecommendationService;
+  taskUnderstandingService?: TaskUnderstandingService;
   sarvamConfig?: {
     apiKey: string;
     baseUrl?: string;
@@ -62,8 +65,9 @@ export function createApp(options: CreateAppOptions = {}): Express {
     }),
   );
 
-  // Larger JSON body limit only for speech endpoints carrying base64 audio
+  // Larger JSON body limit for endpoints carrying base64 audio
   app.use('/api/speech', express.json({ limit: '8mb' }));
+  app.use('/api/tasks/understand/voice', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '32kb' }));
 
   const apiKey = options.sarvamConfig?.apiKey ?? '';
@@ -135,6 +139,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   if (options.calendarOAuth) {
     app.use('/api/calendar', createCalendarRouter(options.calendarOAuth, options.calendarService));
+  }
+
+  if (options.taskUnderstandingService) {
+    app.use('/api/tasks', createTaskUnderstandingRouter(options.taskUnderstandingService));
   }
 
   if (options.recommendationService) {

@@ -32,7 +32,7 @@ export class TaskNotFoundError extends Error {
 export class TaskStore {
   constructor(private readonly db: DatabaseSync) {}
 
-  create(input: CreateTaskRequest): TaskRecord {
+  create(input: CreateTaskRequest, idempotencyKey?: string): TaskRecord {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
@@ -40,8 +40,8 @@ export class TaskStore {
       .prepare(
         `INSERT INTO tasks (
           id, session_id, title, description, estimated_minutes,
-          priority, due_at, status, next_action, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          priority, due_at, status, next_action, confirm_idempotency_key, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -53,11 +53,19 @@ export class TaskStore {
         input.dueAt ?? null,
         input.status ?? 'TODO',
         input.nextAction ?? null,
+        idempotencyKey ?? null,
         now,
         now,
       );
 
     return this.get(id)!;
+  }
+
+  findByConfirmIdempotencyKey(key: string): TaskRecord | null {
+    const row = this.db
+      .prepare('SELECT * FROM tasks WHERE confirm_idempotency_key = ?')
+      .get(key) as unknown as TaskRow | undefined;
+    return row ? this.mapRow(row) : null;
   }
 
   get(id: string): TaskRecord | null {
