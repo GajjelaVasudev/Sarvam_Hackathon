@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { blockerCategorySchema } from '../agent/agent.schemas.js';
+import {
+  blockerCategorySchema,
+  type BlockerCategory,
+} from '../agent/agent.schemas.js';
 
 export const TASK_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const;
 export const taskPrioritySchema = z.enum(TASK_PRIORITIES);
@@ -18,6 +21,7 @@ export interface TaskRecord {
   priority: TaskPriority;
   dueAt: string | null;
   status: TaskStatus;
+  blocker: BlockerCategory | null;
   nextAction: string | null;
   createdAt: string;
   updatedAt: string;
@@ -38,6 +42,7 @@ export const createTaskSchema = z.object({
   priority: taskPrioritySchema.optional().default('MEDIUM'),
   dueAt: optionalIsoDateSchema,
   status: taskStatusSchema.optional().default('TODO'),
+  blocker: blockerCategorySchema.nullable().optional(),
   nextAction: z.string().trim().min(1).max(300).nullable().optional(),
 });
 
@@ -50,6 +55,7 @@ export const updateTaskSchema = z.object({
   priority: taskPrioritySchema.optional(),
   dueAt: optionalIsoDateSchema,
   status: taskStatusSchema.optional(),
+  blocker: blockerCategorySchema.nullable().optional(),
   nextAction: z.string().trim().min(1).max(300).nullable().optional(),
 });
 
@@ -80,6 +86,15 @@ export const recommendationRequestSchema = z.object({
   currentBlocker: blockerCategorySchema.optional(),
   recentlyRecommendedIds: z.array(z.string().trim().min(1)).max(20).optional().default([]),
   maxAlternatives: z.number().int().min(0).max(5).optional().default(3),
+  idempotencyKey: z.string().trim().min(1).max(120).optional(),
 });
 
 export type RecommendationRequest = z.infer<typeof recommendationRequestSchema>;
+
+export const updateRecommendationOutcomeSchema = z.object({
+  outcome: z.enum(['STARTED', 'DISMISSED', 'IGNORED']),
+});
+
+export type UpdateRecommendationOutcomeRequest = z.infer<
+  typeof updateRecommendationOutcomeSchema
+>;

@@ -26,6 +26,7 @@ function makeTask(overrides: Partial<TaskRecord> & { id: string; title: string }
     priority: 'MEDIUM',
     dueAt: null,
     status: 'TODO',
+    blocker: null,
     nextAction: null,
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),

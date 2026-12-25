@@ -274,7 +274,7 @@ export class TaskUnderstandingService {
       if (existing) {
         return {
           task: existing,
-          blocker: input.blocker ?? null,
+          blocker: existing.blocker ?? input.blocker ?? null,
           replayed: true,
         };
       }
@@ -289,6 +289,7 @@ export class TaskUnderstandingService {
         priority: input.priority as TaskPriority,
         dueAt: input.dueAt ?? null,
         status: 'TODO',
+        blocker: input.blocker ?? null,
         nextAction: input.nextAction ?? null,
       },
       input.idempotencyKey,
@@ -296,7 +297,7 @@ export class TaskUnderstandingService {
 
     return {
       task,
-      blocker: input.blocker ?? null,
+      blocker: task.blocker,
       replayed: false,
     };
   }

@@ -9,6 +9,7 @@ import { GmailClient } from './modules/gmail/gmail.client.js';
 import { GmailOAuthService } from './modules/gmail/gmail.oauth.js';
 import { GmailService } from './modules/gmail/gmail.service.js';
 import { GmailStore } from './modules/gmail/gmail.store.js';
+import { RecommendationHistoryStore } from './modules/recommendations/recommendation-history.store.js';
 import { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
 import { SaarasClient } from './modules/saaras/saaras.client.js';
@@ -55,7 +56,12 @@ const calendarClient = new CalendarClient({ timeoutMs: config.CALENDAR_TIMEOUT_M
 const calendarService = new CalendarService(calendarOAuth, calendarClient);
 
 const taskStore = new TaskStore(sessionStore.db);
-const recommendationService = new RecommendationService(taskStore, calendarService);
+const recommendationHistoryStore = new RecommendationHistoryStore(sessionStore.db);
+const recommendationService = new RecommendationService(
+  taskStore,
+  calendarService,
+  recommendationHistoryStore,
+);
 
 const saarasService = new SaarasService(
   new SaarasClient({

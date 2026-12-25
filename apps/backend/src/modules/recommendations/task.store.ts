@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import type { BlockerCategory } from '../agent/agent.schemas.js';
+import { assertTaskTransition } from './task.state-machine.js';
 import type {
   CreateTaskRequest,
   TaskPriority,
@@ -17,6 +19,7 @@ interface TaskRow {
   priority: TaskPriority;
   due_at: string | null;
   status: TaskStatus;
+  blocker: BlockerCategory | null;
   next_action: string | null;
   created_at: string;
   updated_at: string;
@@ -40,8 +43,8 @@ export class TaskStore {
       .prepare(
         `INSERT INTO tasks (
           id, session_id, title, description, estimated_minutes,
-          priority, due_at, status, next_action, confirm_idempotency_key, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          priority, due_at, status, blocker, next_action, confirm_idempotency_key, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -52,6 +55,7 @@ export class TaskStore {
         input.priority ?? 'MEDIUM',
         input.dueAt ?? null,
         input.status ?? 'TODO',
+        input.blocker ?? null,
         input.nextAction ?? null,
         idempotencyKey ?? null,
         now,
@@ -83,38 +87,56 @@ export class TaskStore {
   }
 
   update(id: string, patch: UpdateTaskRequest): TaskRecord {
-    const existing = this.get(id);
-    if (!existing) {
-      throw new TaskNotFoundError(id);
+    this.db.exec('BEGIN IMMEDIATE;');
+    try {
+      const existing = this.get(id);
+      if (!existing) {
+        throw new TaskNotFoundError(id);
+      }
+
+      const nextStatus = patch.status ?? existing.status;
+      assertTaskTransition(existing.status, nextStatus);
+
+      const now = new Date().toISOString();
+      this.db
+        .prepare(
+          `UPDATE tasks SET
+            title = ?,
+            description = ?,
+            estimated_minutes = ?,
+            priority = ?,
+            due_at = ?,
+            status = ?,
+            blocker = ?,
+            next_action = ?,
+            updated_at = ?
+          WHERE id = ?`,
+        )
+        .run(
+          patch.title ?? existing.title,
+          patch.description !== undefined ? patch.description : existing.description,
+          patch.estimatedMinutes !== undefined ? patch.estimatedMinutes : existing.estimatedMinutes,
+          patch.priority ?? existing.priority,
+          patch.dueAt !== undefined ? patch.dueAt : existing.dueAt,
+          nextStatus,
+          patch.blocker !== undefined ? patch.blocker : existing.blocker,
+          patch.nextAction !== undefined ? patch.nextAction : existing.nextAction,
+          now,
+          id,
+        );
+
+      const updated = this.get(id)!;
+      this.db.exec('COMMIT;');
+      return updated;
+    } catch (err) {
+      this.db.exec('ROLLBACK;');
+      throw err;
     }
+  }
 
-    const now = new Date().toISOString();
-    this.db
-      .prepare(
-        `UPDATE tasks SET
-          title = ?,
-          description = ?,
-          estimated_minutes = ?,
-          priority = ?,
-          due_at = ?,
-          status = ?,
-          next_action = ?,
-          updated_at = ?
-        WHERE id = ?`,
-      )
-      .run(
-        patch.title ?? existing.title,
-        patch.description !== undefined ? patch.description : existing.description,
-        patch.estimatedMinutes !== undefined ? patch.estimatedMinutes : existing.estimatedMinutes,
-        patch.priority ?? existing.priority,
-        patch.dueAt !== undefined ? patch.dueAt : existing.dueAt,
-        patch.status ?? existing.status,
-        patch.nextAction !== undefined ? patch.nextAction : existing.nextAction,
-        now,
-        id,
-      );
-
-    return this.get(id)!;
+  delete(id: string): boolean {
+    const res = this.db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+    return Number(res.changes) > 0;
   }
 
   private mapRow(row: TaskRow): TaskRecord {
@@ -127,6 +149,7 @@ export class TaskStore {
       priority: row.priority,
       dueAt: row.due_at,
       status: row.status,
+      blocker: row.blocker,
       nextAction: row.next_action,
       createdAt: row.created_at,
       updatedAt: row.updated_at,

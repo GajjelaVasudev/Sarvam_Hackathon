@@ -258,6 +258,31 @@ const MIGRATIONS: Migration[] = [
         WHERE confirm_idempotency_key IS NOT NULL;
     `,
   },
+  {
+    version: 7,
+    name: '007_task_blocker_and_rec_history',
+    sql: `
+      ALTER TABLE tasks ADD COLUMN blocker TEXT;
+
+      CREATE TABLE IF NOT EXISTS recommendation_history (
+        id TEXT PRIMARY KEY,
+        task_id TEXT,
+        recommended_at TEXT NOT NULL,
+        outcome TEXT NOT NULL DEFAULT 'PENDING' CHECK (outcome IN ('PENDING', 'STARTED', 'DISMISSED', 'IGNORED')),
+        idempotency_key TEXT,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_rec_history_recommended_at
+        ON recommendation_history(recommended_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_rec_history_task_id
+        ON recommendation_history(task_id);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_rec_history_idempotency
+        ON recommendation_history(idempotency_key)
+        WHERE idempotency_key IS NOT NULL;
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

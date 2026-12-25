@@ -6,6 +6,8 @@ import {
 } from '../modules/agent/session.store.js';
 import { CalendarError } from '../modules/calendar/calendar.errors.js';
 import { GmailError } from '../modules/gmail/gmail.errors.js';
+import { RecommendationHistoryNotFoundError } from '../modules/recommendations/recommendation-history.store.js';
+import { InvalidTaskTransitionError } from '../modules/recommendations/task.state-machine.js';
 import { TaskNotFoundError } from '../modules/recommendations/task.store.js';
 import { SarvamError } from '../modules/sarvam/sarvam.errors.js';
 import { logger } from '../utils/logger.js';
@@ -42,11 +44,22 @@ export function errorHandler(
     return;
   }
 
-  if (err instanceof TaskNotFoundError) {
+  if (err instanceof TaskNotFoundError || err instanceof RecommendationHistoryNotFoundError) {
     res.status(404).json({
       success: false,
       error: {
         code: 'TASK_NOT_FOUND',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof InvalidTaskTransitionError) {
+    res.status(409).json({
+      success: false,
+      error: {
+        code: 'INVALID_TASK_TRANSITION',
         message: err.message,
       },
     });

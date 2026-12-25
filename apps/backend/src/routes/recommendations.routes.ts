@@ -4,9 +4,11 @@ import type { RecommendationService } from '../modules/recommendations/recommend
 import {
   createTaskSchema,
   recommendationRequestSchema,
+  updateRecommendationOutcomeSchema,
   updateTaskSchema,
   type CreateTaskRequest,
   type RecommendationRequest,
+  type UpdateRecommendationOutcomeRequest,
   type UpdateTaskRequest,
 } from '../modules/recommendations/task.types.js';
 
@@ -60,6 +62,30 @@ export function createRecommendationsRouter(
         res.status(200).json({
           success: true,
           data: result,
+        });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.get('/recommendations/history', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      data: recommendationService.listHistory(),
+    });
+  });
+
+  router.patch(
+    '/recommendations/:id/outcome',
+    validateBody(updateRecommendationOutcomeSchema),
+    (req, res, next) => {
+      try {
+        const { outcome } = req.body as UpdateRecommendationOutcomeRequest;
+        const entry = recommendationService.updateRecommendationOutcome(req.params.id, outcome);
+        res.status(200).json({
+          success: true,
+          data: entry,
         });
       } catch (err) {
         next(err);
