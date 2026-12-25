@@ -422,7 +422,11 @@ describe('Gmail draft send hardening: failure, SEND_UNKNOWN & reconciliation', (
       );
     `);
     const applied = runMigrations(legacy);
-    assert.equal(applied, 1);
+    assert.ok(applied >= 1);
+    const mig3 = legacy
+      .prepare('SELECT version FROM schema_migrations WHERE version = 3')
+      .get() as unknown as { version: number } | undefined;
+    assert.equal(mig3?.version, 3);
 
     const store = new GmailStore(legacy);
     const preserved = store.getDraftRecord('old-1');

@@ -202,6 +202,29 @@ const MIGRATIONS: Migration[] = [
         ON gmail_send_attempts(draft_id, started_at DESC);
     `,
   },
+  {
+    version: 4,
+    name: '004_google_calendar_oauth',
+    sql: `
+      CREATE TABLE IF NOT EXISTS calendar_oauth_states (
+        state TEXT PRIMARY KEY,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS calendar_connections (
+        id TEXT PRIMARY KEY,
+        email TEXT,
+        scopes_json TEXT NOT NULL,
+        access_token_enc TEXT NOT NULL,
+        refresh_token_enc TEXT,
+        expires_at TEXT,
+        status TEXT NOT NULL CHECK (status IN ('connected', 'revoked', 'error')),
+        connected_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

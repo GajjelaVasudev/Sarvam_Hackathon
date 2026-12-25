@@ -62,6 +62,18 @@
 - `POST /api/gmail/drafts/:id/send`
 - `POST /api/gmail/drafts/:id/reconcile`
 
-## Planned: Google Calendar API (Phase 5)
+## Google Calendar Integration (Phases 1 & 2)
 
-Will follow the same OAuth 2.0, encrypted token storage, explicit approval gate, and post-action verification requirements.
+- **OAuth 2.0 (isolated from Gmail):** `calendar_oauth_states` + `calendar_connections` (`004_google_calendar_oauth`), AES-256-GCM encrypted tokens via `crypto.ts`.
+- **Minimum scopes:** `openid`, `email`, `https://www.googleapis.com/auth/calendar.events` (`access_type=offline`, `prompt=consent`).
+- **OAuth endpoints:** `GET /api/calendar/status`, `GET /api/calendar/auth/url`, `GET /api/calendar/auth/callback`, `POST /api/calendar/disconnect`.
+- **Read-only event endpoints (Phase 2):**
+  - `GET /api/calendar/events/today` — query: `timezone` (optional IANA, default `Asia/Kolkata`), `limit` (1–100, default 50), `includeDescriptions` (`true`/`false`, default `false`). Returns DST-safe local-day bounds (`date`, `timeZone`, `timeMin`, `timeMax`, `count`, `truncated`, `events`).
+  - `GET /api/calendar/events/upcoming` — query: `days` (1–30, default 7), `timezone`, `limit`, `includeDescriptions`.
+  - `GET /api/calendar/events` — query: `from` (ISO-8601), `to` (ISO-8601, max 31-day span, `from < to`), `timezone`, `limit`, `includeDescriptions`.
+- **Error responses:** `400` (`VALIDATION_ERROR` / `BAD_REQUEST` for invalid range/timezone/limit), `401` (`CALENDAR_NOT_CONNECTED` / `CALENDAR_OAUTH_TOKEN_REVOKED` / `CALENDAR_AUTH_ERROR`), `429` (`CALENDAR_RATE_LIMIT`), `502`/`504` (provider/network/timeout).
+- **Privacy:** Descriptions are omitted unless `includeDescriptions=true`; tokens and OAuth state are never returned or logged.
+- **Free-time intelligence (Phase 3):**
+  - `GET /api/calendar/free-slots` — query: `date` (optional `YYYY-MM-DD`, defaults to today in timezone; past dates rejected with `400`), `timezone` (default `Asia/Kolkata`), `workingStart` (default `09:00`), `workingEnd` (default `21:00`, supports overnight windows), `minMinutes` (5–480, default `15`), `bufferBefore` (0–120, default `5`), `bufferAfter` (0–120, default `5`).
+  - Deterministic TypeScript calculation: skips cancelled & malformed events, treats all-day events as full local days, merges overlapping/nested/back-to-back busy intervals, applies buffers, trims elapsed time for today, and withholds free slots (`complete: false`, `warning`) if upstream event pagination was truncated.
+  - Task recommendations and focus-block creation remain deferred.

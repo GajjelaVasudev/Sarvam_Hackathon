@@ -11,11 +11,14 @@ import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { createAgentRouter } from './routes/agent.routes.js';
+import { createCalendarRouter } from './routes/calendar.routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.routes.js';
 import { createGmailRouter } from './routes/gmail.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createSessionsRouter } from './routes/sessions.routes.js';
 import { createSpeechRouter } from './routes/speech.routes.js';
+import type { CalendarOAuthService } from './modules/calendar/calendar.oauth.js';
+import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
 
 export interface CreateAppOptions {
@@ -25,6 +28,8 @@ export interface CreateAppOptions {
   bulbulService?: BulbulService;
   sessionStore?: SessionRepository;
   gmailService?: GmailService;
+  calendarOAuth?: CalendarOAuthService;
+  calendarService?: CalendarService;
   sarvamConfig?: {
     apiKey: string;
     baseUrl?: string;
@@ -120,6 +125,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   if (options.gmailService) {
     app.use('/api/gmail', createGmailRouter(options.gmailService));
+  }
+
+  if (options.calendarOAuth) {
+    app.use('/api/calendar', createCalendarRouter(options.calendarOAuth, options.calendarService));
   }
 
   app.use(notFoundHandler);

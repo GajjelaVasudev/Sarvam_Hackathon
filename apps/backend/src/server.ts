@@ -1,6 +1,10 @@
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { SqliteSessionStore } from './db/sqlite-session.store.js';
+import { CalendarClient } from './modules/calendar/calendar.client.js';
+import { CalendarOAuthService } from './modules/calendar/calendar.oauth.js';
+import { CalendarService } from './modules/calendar/calendar.service.js';
+import { CalendarStore } from './modules/calendar/calendar.store.js';
 import { GmailClient } from './modules/gmail/gmail.client.js';
 import { GmailOAuthService } from './modules/gmail/gmail.oauth.js';
 import { GmailService } from './modules/gmail/gmail.service.js';
@@ -33,11 +37,25 @@ const gmailOAuth = new GmailOAuthService({
 const gmailClient = new GmailClient({ timeoutMs: config.GMAIL_TIMEOUT_MS });
 const gmailService = new GmailService(gmailOAuth, gmailClient, gmailStore, sarvamService);
 
+const calendarStore = new CalendarStore(sessionStore.db);
+const calendarOAuth = new CalendarOAuthService({
+  clientId: config.GOOGLE_OAUTH_CLIENT_ID,
+  clientSecret: config.GOOGLE_OAUTH_CLIENT_SECRET,
+  redirectUrl: config.GOOGLE_CALENDAR_REDIRECT_URL,
+  encryptionKey: config.TOKEN_ENCRYPTION_KEY,
+  store: calendarStore,
+  timeoutMs: config.CALENDAR_TIMEOUT_MS,
+});
+const calendarClient = new CalendarClient({ timeoutMs: config.CALENDAR_TIMEOUT_MS });
+const calendarService = new CalendarService(calendarOAuth, calendarClient);
+
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   sessionStore,
   sarvamService,
   gmailService,
+  calendarOAuth,
+  calendarService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,
     baseUrl: config.SARVAM_API_BASE_URL,
@@ -63,6 +81,7 @@ const server = app.listen(config.PORT, () => {
     bulbulModel: config.BULBUL_MODEL,
     sarvamConfigured: Boolean(config.SARVAM_API_KEY),
     gmailConfigured: gmailOAuth.isConfigured(),
+    calendarConfigured: calendarOAuth.isConfigured(),
   });
 });
 

@@ -78,10 +78,11 @@ describe('SQLite migrations & persistence', () => {
     const rows = db
       .prepare('SELECT version, name FROM schema_migrations ORDER BY version ASC')
       .all() as Array<{ version: number; name: string }>;
-    assert.equal(rows.length, 3);
+    assert.equal(rows.length, 4);
     assert.equal(rows[0].version, 1);
     assert.equal(rows[1].version, 2);
     assert.equal(rows[2].version, 3);
+    assert.equal(rows[3].version, 4);
     db.close();
   });
 

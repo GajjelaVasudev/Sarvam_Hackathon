@@ -46,6 +46,10 @@ const envSchema = z.object({
   TOKEN_ENCRYPTION_KEY: z.string().trim().optional().default(''),
   GMAIL_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(15000),
 
+  // Google Calendar OAuth (separate redirect URI & timeout; shares client ID/secret/encryption key)
+  GOOGLE_CALENDAR_REDIRECT_URL: z.string().trim().optional().default(''),
+  CALENDAR_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(15000),
+
   // Bulbul (Text-to-Speech)
   BULBUL_MODEL: z.string().trim().min(1).default('bulbul:v3'),
   BULBUL_DEFAULT_SPEAKER: z.string().trim().min(1).default('shubh'),
