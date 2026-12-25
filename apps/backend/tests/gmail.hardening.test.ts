@@ -305,7 +305,17 @@ describe('Gmail draft send hardening: failure, SEND_UNKNOWN & reconciliation', (
         return jsonRes(200, {});
       }
       if (url.includes('/messages/sent-after-timeout')) {
-        return jsonRes(200, { id: 'sent-after-timeout', labelIds: ['SENT'] });
+        return jsonRes(200, {
+          id: 'sent-after-timeout',
+          labelIds: ['SENT'],
+          payload: {
+            headers: [
+              { name: 'Subject', value: 'Timeout test' },
+              { name: 'From', value: 'student@university.edu' },
+              { name: 'Date', value: new Date().toISOString() },
+            ],
+          },
+        });
       }
       return jsonRes(404, {});
     });
@@ -431,5 +441,95 @@ describe('Gmail draft send hardening: failure, SEND_UNKNOWN & reconciliation', (
     });
     assert.equal(stillSent.status, 'SENT');
     legacy.close();
+  });
+
+  it('rejects claiming an APPROVED draft if content no longer matches approved_content_hash', () => {
+    const h = createHardeningHarness(async () => jsonRes(200, { id: 'sent-nope' }));
+    const draft = h.store.createDraftRecord({
+      gmailDraftId: 'gd-tamper',
+      gmailMessageId: 'gm-tamper',
+      recipient: 'prof@university.edu',
+      subject: 'Original subject',
+      bodyPreview: 'Original body',
+    });
+    h.service.approveDraft(draft.id);
+
+    // Simulate out-of-band DB modification altering body after approval
+    h.db.prepare("UPDATE gmail_drafts SET body_preview = 'Tampered body' WHERE id = ?").run(draft.id);
+
+    assert.throws(
+      () => h.store.claimDraftForSend({ draftId: draft.id }),
+      (err: unknown) => err instanceof GmailError && err.code === 'APPROVAL_REQUIRED',
+    );
+    h.db.close();
+  });
+
+  it('reconciliation ignores Sent Mail messages linked to another draft or predating attempt', async () => {
+    const oldDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const h = createHardeningHarness(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/drafts/send')) {
+        const abortErr = new Error('aborted');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      }
+      if (url.includes('/drafts/gd-rec2')) {
+        return jsonRes(404, { error: { message: 'Draft gone' } });
+      }
+      if (url.includes('/messages?')) {
+        return jsonRes(200, { messages: [{ id: 'old-linked-msg' }, { id: 'old-date-msg' }] });
+      }
+      if (url.includes('/messages/old-linked-msg')) {
+        return jsonRes(200, {
+          id: 'old-linked-msg',
+          labelIds: ['SENT'],
+          payload: {
+            headers: [
+              { name: 'Subject', value: 'Follow up' },
+              { name: 'Date', value: new Date().toISOString() },
+            ],
+          },
+        });
+      }
+      if (url.includes('/messages/old-date-msg')) {
+        return jsonRes(200, {
+          id: 'old-date-msg',
+          labelIds: ['SENT'],
+          payload: {
+            headers: [
+              { name: 'Subject', value: 'Follow up' },
+              { name: 'Date', value: oldDate },
+            ],
+          },
+        });
+      }
+      return jsonRes(404, {});
+    });
+
+    // Another draft already owns old-linked-msg
+    const other = h.store.createDraftRecord({
+      gmailDraftId: 'gd-other',
+      gmailMessageId: 'gm-other',
+      recipient: 'prof@university.edu',
+      subject: 'Follow up',
+      bodyPreview: 'Other draft',
+    });
+    h.db
+      .prepare("UPDATE gmail_drafts SET status = 'SENT', sent_message_id = 'old-linked-msg' WHERE id = ?")
+      .run(other.id);
+
+    const draft = h.store.createDraftRecord({
+      gmailDraftId: 'gd-rec2',
+      gmailMessageId: 'gm-rec2',
+      recipient: 'prof@university.edu',
+      subject: 'Follow up',
+      bodyPreview: 'New draft',
+    });
+
+    await assert.rejects(() => h.service.sendApprovedDraft(draft.id, { approved: true }));
+    const res = await h.service.reconcileDraft(draft.id);
+    assert.equal(res.outcome, 'STILL_UNKNOWN');
+    assert.equal(res.draft.status, 'SEND_UNKNOWN');
+    h.db.close();
   });
 });

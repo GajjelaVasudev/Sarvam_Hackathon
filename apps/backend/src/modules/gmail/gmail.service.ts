@@ -558,13 +558,39 @@ export class GmailService {
     // 3. Draft is gone — search Sent Mail conservatively for an unambiguous match
     try {
       const safeSubject = existing.subject.replace(/"/g, '').trim();
-      const query = `in:sent to:${existing.recipient} subject:"${safeSubject}"`;
+      const startedMs = existing.sendStartedAt ? new Date(existing.sendStartedAt).getTime() : NaN;
+      const afterClause = Number.isFinite(startedMs)
+        ? ` after:${Math.max(0, Math.floor((startedMs - 60_000) / 1000))}`
+        : '';
+      const query = `in:sent to:${existing.recipient} subject:"${safeSubject}"${afterClause}`;
       const matches = await this.client.searchMessages(token, query, 5);
-      if (matches.length === 1 && matches[0].labelIds.includes('SENT')) {
+
+      const candidateMatches = matches.filter((msg) => {
+        if (!msg.labelIds.includes('SENT')) return false;
+        // Require exact subject match (case-insensitive)
+        if (msg.subject.trim().toLowerCase() !== existing.subject.trim().toLowerCase()) {
+          return false;
+        }
+        // Prevent matching a message already linked to another draft
+        if (this.store.isSentMessageLinkedToAnotherDraft(msg.id, existing.id)) {
+          return false;
+        }
+        // Reject messages dated clearly before the send attempt started (60s clock skew buffer)
+        if (Number.isFinite(startedMs) && msg.date) {
+          const msgMs = new Date(msg.date).getTime();
+          if (Number.isFinite(msgMs) && msgMs < startedMs - 60_000) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (candidateMatches.length === 1) {
+        const matched = candidateMatches[0];
         const saved = this.store.markSendSucceeded({
           draftId: existing.id,
           attemptId: existing.sendAttemptId,
-          sentMessageId: matches[0].id,
+          sentMessageId: matched.id,
           reconciled: true,
         });
         this.store.logAudit({
@@ -573,13 +599,13 @@ export class GmailService {
           resourceId: saved.id,
           sessionId: saved.sessionId,
           status: 'RECONCILED_SENT_VIA_SEARCH',
-          details: { attemptId: existing.sendAttemptId, sentMessageId: matches[0].id },
+          details: { attemptId: existing.sendAttemptId, sentMessageId: matched.id },
         });
         return {
           draft: saved,
           outcome: 'SENT',
           verified: true,
-          reason: 'Matched a single SENT message in Gmail matching recipient and subject.',
+          reason: 'Matched a single SENT message in Gmail matching recipient, exact subject, and attempt time window.',
         };
       }
     } catch {

@@ -356,10 +356,24 @@ export class GmailStore {
         });
       }
 
-      // 3. Enforce content-hash integrity if the draft was previously approved
-      const contentHash =
-        row.content_hash ??
-        computeDraftContentHash(row.recipient, row.subject, row.body_preview);
+      // 3. Enforce content-hash integrity inside the atomic claim transaction
+      const liveContentHash = computeDraftContentHash(
+        row.recipient,
+        row.subject,
+        row.body_preview,
+      );
+
+      if (row.status === 'APPROVED') {
+        if (!row.approved_content_hash || row.approved_content_hash !== liveContentHash) {
+          throw new GmailError({
+            code: 'APPROVAL_REQUIRED',
+            message: 'Draft content changed after approval. Fresh approval is required before sending.',
+            httpStatus: 403,
+          });
+        }
+      }
+
+      const contentHash = liveContentHash;
 
       const now = new Date().toISOString();
       const attemptId = crypto.randomUUID();
@@ -679,6 +693,13 @@ export class GmailStore {
 
       return this.getDraftRecord(id);
     });
+  }
+
+  isSentMessageLinkedToAnotherDraft(sentMessageId: string, excludeDraftId: string): boolean {
+    const row = this.db
+      .prepare('SELECT id FROM gmail_drafts WHERE sent_message_id = ? AND id != ? LIMIT 1')
+      .get(sentMessageId, excludeDraftId) as unknown as { id: string } | undefined;
+    return Boolean(row);
   }
 
   getSendAttempts(draftId: string): GmailSendAttemptRecord[] {
