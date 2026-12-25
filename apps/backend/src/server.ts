@@ -12,6 +12,7 @@ import { GmailStore } from './modules/gmail/gmail.store.js';
 import { RecommendationHistoryStore } from './modules/recommendations/recommendation-history.store.js';
 import { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
+import { FocusSessionService } from './modules/sessions/focus-session.service.js';
 import { SaarasClient } from './modules/saaras/saaras.client.js';
 import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
@@ -62,6 +63,7 @@ const recommendationService = new RecommendationService(
   calendarService,
   recommendationHistoryStore,
 );
+const focusSessionService = new FocusSessionService(sessionStore.db);
 
 const saarasService = new SaarasService(
   new SaarasClient({
@@ -88,6 +90,7 @@ const app = createApp({
   calendarOAuth,
   calendarService,
   recommendationService,
+  focusSessionService,
   taskUnderstandingService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,

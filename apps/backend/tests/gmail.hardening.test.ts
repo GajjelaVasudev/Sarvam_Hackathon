@@ -407,6 +407,7 @@ describe('Gmail draft send hardening: failure, SEND_UNKNOWN & reconciliation', (
       INSERT INTO schema_migrations VALUES (1, '001_initial_sessions', '2026-12-25T00:00:00.000Z');
       INSERT INTO schema_migrations VALUES (2, '002_gmail_integration', '2026-12-25T00:00:00.000Z');
       CREATE TABLE sessions (id TEXT PRIMARY KEY);
+      CREATE TABLE session_progress (id INTEGER PRIMARY KEY);
       CREATE TABLE gmail_drafts (
         id TEXT PRIMARY KEY, session_id TEXT, gmail_draft_id TEXT NOT NULL,
         gmail_message_id TEXT, recipient TEXT NOT NULL, subject TEXT NOT NULL,

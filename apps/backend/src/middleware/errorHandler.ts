@@ -9,6 +9,7 @@ import { GmailError } from '../modules/gmail/gmail.errors.js';
 import { RecommendationHistoryNotFoundError } from '../modules/recommendations/recommendation-history.store.js';
 import { InvalidTaskTransitionError } from '../modules/recommendations/task.state-machine.js';
 import { TaskNotFoundError } from '../modules/recommendations/task.store.js';
+import { FocusSessionError } from '../modules/sessions/focus-session.errors.js';
 import { SarvamError } from '../modules/sarvam/sarvam.errors.js';
 import { logger } from '../utils/logger.js';
 
@@ -49,6 +50,17 @@ export function errorHandler(
       success: false,
       error: {
         code: 'TASK_NOT_FOUND',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof FocusSessionError) {
+    res.status(err.httpStatus).json({
+      success: false,
+      error: {
+        code: err.code,
         message: err.message,
       },
     });

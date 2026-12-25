@@ -13,6 +13,7 @@ import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { createAgentRouter } from './routes/agent.routes.js';
 import { createCalendarRouter } from './routes/calendar.routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.routes.js';
+import { createFocusSessionsRouter } from './routes/focus-sessions.routes.js';
 import { createGmailRouter } from './routes/gmail.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import {
@@ -26,6 +27,7 @@ import type { CalendarOAuthService } from './modules/calendar/calendar.oauth.js'
 import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
 import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
+import type { FocusSessionService } from './modules/sessions/focus-session.service.js';
 import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 
 export interface CreateAppOptions {
@@ -38,6 +40,7 @@ export interface CreateAppOptions {
   calendarOAuth?: CalendarOAuthService;
   calendarService?: CalendarService;
   recommendationService?: RecommendationService;
+  focusSessionService?: FocusSessionService;
   taskUnderstandingService?: TaskUnderstandingService;
   sarvamConfig?: {
     apiKey: string;
@@ -125,6 +128,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
       agentService,
     }),
   );
+  if (options.focusSessionService) {
+    app.use('/api/sessions', createFocusSessionsRouter(options.focusSessionService));
+  }
+
   app.use(
     '/api/sessions',
     createSessionsRouter({

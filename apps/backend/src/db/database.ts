@@ -283,6 +283,34 @@ const MIGRATIONS: Migration[] = [
         WHERE idempotency_key IS NOT NULL;
     `,
   },
+  {
+    version: 8,
+    name: '008_focus_session_engine',
+    sql: `
+      ALTER TABLE sessions ADD COLUMN task_id TEXT;
+      ALTER TABLE sessions ADD COLUMN recommendation_history_id TEXT;
+      ALTER TABLE sessions ADD COLUMN planned_minutes INTEGER;
+      ALTER TABLE sessions ADD COLUMN focus_status TEXT CHECK (focus_status IN ('ACTIVE', 'PAUSED', 'COMPLETED', 'INTERRUPTED'));
+      ALTER TABLE sessions ADD COLUMN started_at TEXT;
+      ALTER TABLE sessions ADD COLUMN last_resumed_at TEXT;
+      ALTER TABLE sessions ADD COLUMN paused_at TEXT;
+      ALTER TABLE sessions ADD COLUMN interrupted_at TEXT;
+      ALTER TABLE sessions ADD COLUMN completed_at TEXT;
+      ALTER TABLE sessions ADD COLUMN active_seconds INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE sessions ADD COLUMN remaining_work TEXT;
+      ALTER TABLE sessions ADD COLUMN interrupt_reason TEXT;
+
+      CREATE INDEX IF NOT EXISTS idx_sessions_task_id ON sessions(task_id);
+      CREATE INDEX IF NOT EXISTS idx_sessions_focus_status ON sessions(focus_status);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_single_active_focus
+        ON sessions((1))
+        WHERE focus_status = 'ACTIVE';
+
+      ALTER TABLE session_progress ADD COLUMN remaining_work TEXT;
+      ALTER TABLE session_progress ADD COLUMN next_action TEXT;
+      ALTER TABLE session_progress ADD COLUMN notes TEXT;
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

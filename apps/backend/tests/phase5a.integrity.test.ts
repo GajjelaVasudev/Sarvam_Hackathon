@@ -67,6 +67,7 @@ describe('Phase 5A: blocker persistence, task lifecycle & recommendation history
       INSERT INTO schema_migrations VALUES (5, '005_tasks', '2026-12-25T00:00:00.000Z');
       INSERT INTO schema_migrations VALUES (6, '006_task_confirm_idempotency', '2026-12-25T00:00:00.000Z');
       CREATE TABLE sessions (id TEXT PRIMARY KEY);
+      CREATE TABLE session_progress (id INTEGER PRIMARY KEY);
       CREATE TABLE tasks (
         id TEXT PRIMARY KEY, session_id TEXT, title TEXT NOT NULL, description TEXT,
         estimated_minutes INTEGER, priority TEXT NOT NULL DEFAULT 'MEDIUM',
@@ -80,7 +81,11 @@ describe('Phase 5A: blocker persistence, task lifecycle & recommendation history
     `);
 
     const applied = runMigrations(legacy);
-    assert.equal(applied, 1);
+    assert.ok(applied >= 1);
+    const mig7 = legacy
+      .prepare('SELECT version FROM schema_migrations WHERE version = 7')
+      .get() as unknown as { version: number } | undefined;
+    assert.equal(mig7?.version, 7);
 
     const store = new TaskStore(legacy);
     const preserved = store.get('legacy-t1');
