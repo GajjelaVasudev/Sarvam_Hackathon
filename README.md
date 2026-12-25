@@ -8,7 +8,7 @@ Students frequently stall on everyday tasks even when they know what needs to be
 
 ## Product Overview
 
-An AI-powered companion for students designed to turn hesitation into tangible, verified progress across everyday tasks. It integrates Sarvam AI APIs alongside Gmail and Google Calendar (with explicit user approval before external actions).
+An AI-powered companion for students designed to turn hesitation into tangible, verified progress across everyday tasks. It integrates Sarvam AI APIs alongside Gmail and Google Calendar (planned, with explicit user approval before external actions).
 
 ## Core Workflow
 
@@ -19,14 +19,14 @@ An AI-powered companion for students designed to turn hesitation into tangible, 
 5. Verify meaningful progress.
 6. Preserve a restart point for later.
 
-## Planned Technology Stack
+## Technology Stack
 
-- **Backend:** Node.js, Express, TypeScript
-- **Mobile:** Flutter and Dart *(implementation will come later)*
-- **AI:** Sarvam AI APIs
-- **Integrations:** Gmail API, Google Calendar API (OAuth)
+- **Backend:** Node.js, Express, TypeScript *(Phase 1 foundation implemented in `apps/backend/`)*
+- **AI:** Sarvam AI APIs (`sarvam-105b` via `POST https://api.sarvam.ai/v2/chat/completions`)
 - **Validation:** Zod
-- **Database:** To be decided before implementation
+- **Mobile:** Flutter and Dart *(planned for a later phase)*
+- **Integrations:** Gmail API, Google Calendar API (OAuth) *(planned for later phases)*
+- **Database:** To be decided before persistence implementation
 
 ## Repository Structure
 
@@ -57,13 +57,103 @@ project-root/
 
 ## Development Status
 
-Repository initialization is complete. Application code, dependencies, and integrations have not been implemented yet. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [DECISIONS.md](DECISIONS.md) for current progress and open decisions.
+Phase 1 backend foundation and Sarvam AI client are implemented in `apps/backend/`. Automated tests use mocked Sarvam responses. Live Sarvam API verification requires setting `SARVAM_API_KEY` in `apps/backend/.env`. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [DECISIONS.md](DECISIONS.md) for details.
 
-## Setup Instructions
+## Backend Setup (Phase 1)
 
-*Pending.* Backend, mobile, database, and OAuth setup instructions will be added once the stack is initialized.
+### 1. Install dependencies
 
-For planned environment variables, see [.env.example](.env.example).
+```powershell
+cd apps/backend
+npm install
+```
+
+### 2. Configure environment
+
+Copy `apps/backend/.env.example` to `apps/backend/.env` and set your `SARVAM_API_KEY` (never commit `.env`):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### 3. Run locally
+
+```powershell
+# Development server (watch mode)
+npm run dev
+
+# Build and run production output
+npm run build
+npm start
+```
+
+### 4. Test & verify
+
+```powershell
+# Type-check
+npm run typecheck
+
+# Automated tests (mocked — uses 0 Sarvam credits)
+npm test
+
+# Opt-in live Sarvam API smoke test (consumes a small number of credits)
+npm run smoke:sarvam
+```
+
+## Phase 1 API Endpoints
+
+### `GET /health`
+Returns backend health status.
+
+```json
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "service": "procrastination-companion-backend",
+    "uptimeSeconds": 12,
+    "timestamp": "2026-12-25T05:00:00.000Z"
+  }
+}
+```
+
+### `GET /api/diagnostics/sarvam`
+Runs a minimal-token connectivity check against the configured Sarvam model (`sarvam-105b`) and returns a sanitized success or error response without exposing API keys or headers.
+
+### `POST /api/agent/understand`
+Analyzes a student's intention and returns Zod-validated structured output.
+
+Request:
+
+```json
+{
+  "intention": "I have been postponing writing my assignment because it feels overwhelming."
+}
+```
+
+Example response shape:
+
+```json
+{
+  "success": true,
+  "data": {
+    "task": "Write my assignment",
+    "blocker": "OVERWHELM",
+    "confidence": 0.92,
+    "reason": "The user describes the assignment as overwhelming.",
+    "clarificationNeeded": false,
+    "clarificationQuestion": null,
+    "suggestedFirstAction": "Open the assignment document and write one rough opening sentence."
+  }
+}
+```
+
+Allowed `blocker` values: `OVERWHELM`, `UNCERTAINTY`, `FEAR_PERFECTIONISM`, `BOREDOM`, `LOW_ENERGY`, `DISTRACTION`, `UNKNOWN`.
+
+## Known Limitations (Phase 1)
+
+- Live Sarvam API smoke test has not yet been executed in this workspace because `SARVAM_API_KEY` is not set.
+- No database persistence, authentication, voice (STT/TTS), Gmail, Google Calendar, Flutter UI, or multi-step agent orchestration yet.
 
 ## Documentation
 
