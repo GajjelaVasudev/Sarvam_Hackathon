@@ -39,6 +39,13 @@ const envSchema = z.object({
   // Database (SQLite MVP; path relative to apps/backend)
   SQLITE_DB_PATH: z.string().trim().min(1).default('./data/companion.sqlite'),
 
+  // Google OAuth 2.0 & Gmail API (optional at boot; required when connecting Gmail)
+  GOOGLE_OAUTH_CLIENT_ID: z.string().trim().optional().default(''),
+  GOOGLE_OAUTH_CLIENT_SECRET: z.string().trim().optional().default(''),
+  GOOGLE_OAUTH_REDIRECT_URL: z.string().trim().optional().default(''),
+  TOKEN_ENCRYPTION_KEY: z.string().trim().optional().default(''),
+  GMAIL_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(15000),
+
   // Bulbul (Text-to-Speech)
   BULBUL_MODEL: z.string().trim().min(1).default('bulbul:v3'),
   BULBUL_DEFAULT_SPEAKER: z.string().trim().min(1).default('shubh'),

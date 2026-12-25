@@ -1,13 +1,43 @@
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { SqliteSessionStore } from './db/sqlite-session.store.js';
+import { GmailClient } from './modules/gmail/gmail.client.js';
+import { GmailOAuthService } from './modules/gmail/gmail.oauth.js';
+import { GmailService } from './modules/gmail/gmail.service.js';
+import { GmailStore } from './modules/gmail/gmail.store.js';
+import { SarvamClient } from './modules/sarvam/sarvam.client.js';
+import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { logger } from './utils/logger.js';
 
 const sessionStore = new SqliteSessionStore(config.SQLITE_DB_PATH);
 
+const sarvamService = new SarvamService(
+  new SarvamClient({
+    apiKey: config.SARVAM_API_KEY,
+    baseUrl: config.SARVAM_API_BASE_URL,
+    defaultModel: config.SARVAM_MODEL,
+    timeoutMs: config.SARVAM_TIMEOUT_MS,
+    maxRetries: config.SARVAM_MAX_RETRIES,
+  }),
+);
+
+const gmailStore = new GmailStore(sessionStore.db);
+const gmailOAuth = new GmailOAuthService({
+  clientId: config.GOOGLE_OAUTH_CLIENT_ID,
+  clientSecret: config.GOOGLE_OAUTH_CLIENT_SECRET,
+  redirectUrl: config.GOOGLE_OAUTH_REDIRECT_URL,
+  encryptionKey: config.TOKEN_ENCRYPTION_KEY,
+  store: gmailStore,
+  timeoutMs: config.GMAIL_TIMEOUT_MS,
+});
+const gmailClient = new GmailClient({ timeoutMs: config.GMAIL_TIMEOUT_MS });
+const gmailService = new GmailService(gmailOAuth, gmailClient, gmailStore, sarvamService);
+
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   sessionStore,
+  sarvamService,
+  gmailService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,
     baseUrl: config.SARVAM_API_BASE_URL,
@@ -32,6 +62,7 @@ const server = app.listen(config.PORT, () => {
     saarasModel: config.SAARAS_MODEL,
     bulbulModel: config.BULBUL_MODEL,
     sarvamConfigured: Boolean(config.SARVAM_API_KEY),
+    gmailConfigured: gmailOAuth.isConfigured(),
   });
 });
 

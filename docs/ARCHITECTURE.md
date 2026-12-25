@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Phase 3 implemented in `apps/backend/` (Sarvam 105B + Saaras STT + Bulbul TTS + deterministic agent policy + execution state machine + SQLite persistence via `SessionRepository`). Flutter UI, Gmail, and Google Calendar remain deferred.
+> **Status:** Phase 4 implemented in `apps/backend/` (Sarvam 105B + Saaras STT + Bulbul TTS + deterministic agent policy + execution state machine + SQLite persistence + Gmail OAuth/API module). Live Gmail verification awaits Google Cloud credentials. Flutter UI and Google Calendar remain deferred.
 
 ## Implemented vs. Proposed
 
@@ -16,7 +16,8 @@
 | Automated tests (mocked & SQLite) | **Implemented** | `node:test` + `tsx`, zero live credits consumed |
 | Mobile client (`apps/mobile/`) | **Proposed** | Flutter and Dart (later phase) |
 | Database | **Implemented (SQLite MVP)** | `src/db/database.ts` + `src/db/sqlite-session.store.ts` (`node:sqlite`, WAL mode, migrations); swappable to PostgreSQL via `SessionRepository` |
-| Gmail / Google Calendar | **Proposed** | Mandatory later integrations with explicit approval gates |
+| Gmail integration (`src/modules/gmail/`) | **Implemented (Pending Live OAuth)** | Google OAuth 2.0, encrypted tokens (AES-256-GCM), search, Sarvam untrusted email parsing, drafts, explicit approval send + verification |
+| Google Calendar | **Proposed** | Phase 5 |
 
 ## Backend Module Structure (`apps/backend/src/`)
 

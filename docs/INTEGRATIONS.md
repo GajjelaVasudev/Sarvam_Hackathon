@@ -1,32 +1,50 @@
 # Integrations
 
-> **Status:** Sarvam AI products (105B, Saaras, Bulbul) are implemented in `apps/backend/` (see `docs/SARVAM_AI_USAGE.md`). Gmail API and Google Calendar API remain planned for later phases.
+> **Status:** Sarvam AI (105B, Saaras, Bulbul) is live-verified. Gmail OAuth 2.0 + Gmail API v1 integration is **implemented and mocked-tested** in `apps/backend/src/modules/gmail/`; live verification awaits Google Cloud OAuth credentials. Google Calendar remains planned for Phase 5.
 
-## Planned External Integrations
+## Gmail Integration (Phase 4)
 
-1. **Gmail API**
-   - Supports task execution and verification workflows where email context or actions genuinely help the student make progress (e.g., reading relevant context, drafting, or sending with approval).
-2. **Google Calendar API**
-   - Supports task execution and scheduling workflows where calendar context or events genuinely help the student act on a task and protect time to continue.
+### Minimum OAuth Scopes
 
-Exact endpoints, read/write capabilities, and minimum required OAuth scopes will be finalized before implementation.
+- `openid`, `email` — display connected account email only.
+- `https://www.googleapis.com/auth/gmail.readonly` — search and read relevant student emails.
+- `https://www.googleapis.com/auth/gmail.compose` — create, edit, and explicitly approved send of drafts.
 
-## OAuth Requirements
+### Google Cloud Console Setup (Manual)
 
-- Use Google OAuth 2.0 to obtain user-authorized access.
-- Request only the minimum scopes needed for the agreed features.
-- Store credentials (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URL`) in environment variables—never commit secrets or tokens to Git.
-- Keep token exchange, storage, and refresh logic on the backend.
-- Support clean handling for revoked, expired, or denied permissions.
+1. Open Google Cloud Console → create or select a project.
+2. Enable **Gmail API**.
+3. Configure **OAuth consent screen** (External / Testing; add your test student email as a Test User).
+4. Create **OAuth 2.0 Client ID** (Web application).
+5. Add Authorized Redirect URI:
+   `http://localhost:3000/api/gmail/auth/callback`
+6. Set these values in `apps/backend/.env` (never commit):
+   - `GOOGLE_OAUTH_CLIENT_ID`
+   - `GOOGLE_OAUTH_CLIENT_SECRET`
+   - `GOOGLE_OAUTH_REDIRECT_URL`
+   - `TOKEN_ENCRYPTION_KEY` (generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
 
-## Explicit Approval Policy
+### Security & Approval Policy
 
-- **Read vs. Write separation:** Read-only context lookups must follow granted OAuth scopes.
-- **Approval gate before actions:** Any state-changing action (such as sending an email, modifying/deleting data, or creating/updating/deleting a calendar event) must be shown to the user clearly and require **explicit user approval** before execution.
-- Never silently execute external side effects on the user's behalf.
+- **CSRF Protection:** Single-use CSPRNG `state` stored in `oauth_states` (10-minute TTL).
+- **Token Encryption at Rest:** Access and refresh tokens encrypted with AES-256-GCM (`src/utils/crypto.ts`).
+- **Untrusted Email Content:** `POST /api/gmail/emails/:id/understand` wraps email content in `<UNTRUSTED_EMAIL>` delimiters and instructs Sarvam 105B to ignore embedded commands and never invent deadlines.
+- **Explicit Approval Gate:** `POST /api/gmail/drafts/:id/send` rejects any call where `approved !== true` (`403 APPROVAL_REQUIRED`).
+- **Send Verification & Duplicate Prevention:** After sending, calls `GET /messages/:id` to verify the `SENT` label, records audit logs in `action_audit_log`, and blocks duplicate sends (`409 DUPLICATE_SEND`).
 
-## Verification Requirements
+### Endpoints
 
-- After an approved external action executes, verify the API response and record the outcome (e.g., returned resource ID or error status).
-- Surface clear confirmation or failure feedback to the user.
-- Use verified outcomes—not merely attempted tool calls—when updating task progress and restart points.
+- `GET /api/gmail/status`
+- `GET /api/gmail/auth/url`
+- `GET /api/gmail/auth/callback`
+- `POST /api/gmail/disconnect`
+- `POST /api/gmail/emails/search`
+- `GET /api/gmail/emails/:id`
+- `POST /api/gmail/emails/:id/understand`
+- `POST /api/gmail/drafts`
+- `PATCH /api/gmail/drafts/:id`
+- `POST /api/gmail/drafts/:id/send`
+
+## Planned: Google Calendar API (Phase 5)
+
+Will follow the same OAuth 2.0, encrypted token storage, explicit approval gate, and post-action verification requirements.

@@ -68,6 +68,69 @@ const MIGRATIONS: Migration[] = [
         WHERE idempotency_key IS NOT NULL;
     `,
   },
+  {
+    version: 2,
+    name: '002_gmail_integration',
+    sql: `
+      CREATE TABLE IF NOT EXISTS oauth_states (
+        state TEXT PRIMARY KEY,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS google_connections (
+        id TEXT PRIMARY KEY,
+        email TEXT,
+        scopes_json TEXT NOT NULL,
+        access_token_enc TEXT NOT NULL,
+        refresh_token_enc TEXT,
+        expires_at TEXT,
+        status TEXT NOT NULL CHECK (status IN ('connected', 'revoked', 'error')),
+        connected_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS gmail_drafts (
+        id TEXT PRIMARY KEY,
+        session_id TEXT,
+        gmail_draft_id TEXT NOT NULL,
+        gmail_message_id TEXT,
+        recipient TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        body_preview TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('DRAFT', 'APPROVED', 'SENT', 'FAILED')),
+        approved_at TEXT,
+        sent_at TEXT,
+        sent_message_id TEXT,
+        send_idempotency_key TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE SET NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_gmail_drafts_session
+        ON gmail_drafts(session_id);
+      CREATE INDEX IF NOT EXISTS idx_gmail_drafts_status
+        ON gmail_drafts(status);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_gmail_drafts_idempotency
+        ON gmail_drafts(send_idempotency_key)
+        WHERE send_idempotency_key IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS action_audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        action_type TEXT NOT NULL,
+        resource_type TEXT NOT NULL,
+        resource_id TEXT,
+        session_id TEXT,
+        status TEXT NOT NULL,
+        details_json TEXT,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_audit_log_created_at
+        ON action_audit_log(created_at DESC);
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

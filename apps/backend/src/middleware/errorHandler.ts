@@ -4,6 +4,7 @@ import {
   ConcurrentModificationError,
   SessionNotFoundError,
 } from '../modules/agent/session.store.js';
+import { GmailError } from '../modules/gmail/gmail.errors.js';
 import { SarvamError } from '../modules/sarvam/sarvam.errors.js';
 import { logger } from '../utils/logger.js';
 
@@ -66,6 +67,23 @@ export function errorHandler(
       success: false,
       error: {
         code: 'CONCURRENT_MODIFICATION',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof GmailError) {
+    logger.warn('Handled GmailError', {
+      code: err.code,
+      httpStatus: err.httpStatus,
+      providerStatus: err.providerStatus,
+    });
+
+    res.status(err.httpStatus).json({
+      success: false,
+      error: {
+        code: err.code,
         message: err.message,
       },
     });

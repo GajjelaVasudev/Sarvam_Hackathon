@@ -9,6 +9,13 @@ const REDACTED_KEYS = new Set([
   'secret',
   'password',
   'token',
+  'access_token',
+  'refresh_token',
+  'access_token_enc',
+  'refresh_token_enc',
+  'client_secret',
+  'google_oauth_client_secret',
+  'token_encryption_key',
 ]);
 
 export function sanitizeForLog(value: unknown): unknown {

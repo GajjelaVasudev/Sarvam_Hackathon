@@ -17,6 +17,7 @@
 | D-011 | `reasoning_effort: "none"` for `sarvam-105b` structured extraction and diagnostics | Prevents reasoning tokens from exhausting `max_tokens` and returning `content: null` | Accepted |
 | D-012 | In-memory session store (`InMemorySessionStore`) for Phase 2 | Unblocked Phase 2 testing; superseded in Phase 3 by `SqliteSessionStore` (retained only for unit tests) | Superseded by D-013 |
 | D-013 | SQLite MVP via Node 22 built-in `node:sqlite` behind `SessionRepository` | Zero native compilation on Windows, WAL mode, versioned `schema_migrations`, clean swap path to PostgreSQL later | Accepted |
+| D-014 | Gmail OAuth 2.0 with AES-256-GCM encrypted tokens & minimum scopes (`gmail.readonly`, `gmail.compose`) | Keeps credentials server-side, single-use CSRF `state`, explicit send approval gate, post-send `SENT` label verification | Accepted |
 
 ## Unresolved Decisions
 
@@ -25,7 +26,7 @@
 | U-001 | Database selection | Resolved for MVP: SQLite (`node:sqlite`, WAL mode, `SessionRepository` abstraction) — see D-013; PostgreSQL remains a post-MVP option | **Resolved** |
 | U-002 | Sarvam AI model selection | Evaluate available models, STT, and optional TTS once API access/docs are confirmed | **Unresolved** |
 | U-003 | Optional Text-to-Speech (TTS) | Include only if it provides genuine value to the core workflow | **Unresolved** |
-| U-004 | Exact Google OAuth scopes | Determine minimum required scopes for Gmail and Google Calendar workflows | **Unresolved** |
+| U-004 | Exact Google OAuth scopes | Resolved for Gmail (`openid`, `email`, `gmail.readonly`, `gmail.compose`); Google Calendar scopes pending Phase 5 | **Partially Resolved** |
 | U-005 | Detailed agent specification & state model | Finalize schemas, prompts, tool contracts, and verification criteria in `docs/AGENT_SPEC.md` | **Unresolved** |
 | U-006 | User authentication & session handling | Define how the mobile client authenticates with the backend | **Unresolved** |
 | U-007 | Deployment / hosting environment | To be decided prior to demo preparation | **Unresolved** |

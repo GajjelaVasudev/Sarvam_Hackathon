@@ -12,9 +12,11 @@ import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { createAgentRouter } from './routes/agent.routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.routes.js';
+import { createGmailRouter } from './routes/gmail.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createSessionsRouter } from './routes/sessions.routes.js';
 import { createSpeechRouter } from './routes/speech.routes.js';
+import type { GmailService } from './modules/gmail/gmail.service.js';
 
 export interface CreateAppOptions {
   corsOrigin?: string;
@@ -22,6 +24,7 @@ export interface CreateAppOptions {
   saarasService?: SaarasService;
   bulbulService?: BulbulService;
   sessionStore?: SessionRepository;
+  gmailService?: GmailService;
   sarvamConfig?: {
     apiKey: string;
     baseUrl?: string;
@@ -114,6 +117,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
       bulbulService,
     }),
   );
+
+  if (options.gmailService) {
+    app.use('/api/gmail', createGmailRouter(options.gmailService));
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
