@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { validateBody } from '../middleware/validate.js';
 import type { FocusSessionService } from '../modules/sessions/focus-session.service.js';
+import type { RestartContextService } from '../modules/sessions/restart-context.service.js';
 import {
   completeFocusSessionSchema,
   focusProgressSchema,
@@ -12,7 +13,10 @@ import {
   type StartFocusSessionRequest,
 } from '../modules/sessions/focus-session.types.js';
 
-export function createFocusSessionsRouter(service: FocusSessionService): Router {
+export function createFocusSessionsRouter(
+  service: FocusSessionService,
+  restartContextService?: RestartContextService,
+): Router {
   const router = Router();
 
   // Registered before GET /api/sessions/:id so "active" and "history" are not captured as :id
@@ -104,6 +108,20 @@ export function createFocusSessionsRouter(service: FocusSessionService): Router 
       next(err);
     }
   });
+
+  if (restartContextService) {
+    router.get('/:id/restart-context', (req, res, next) => {
+      try {
+        const context = restartContextService.getSessionRestartContext(req.params.id);
+        res.status(200).json({
+          success: true,
+          data: context,
+        });
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   return router;
 }

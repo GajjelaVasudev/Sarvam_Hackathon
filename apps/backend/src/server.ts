@@ -13,6 +13,7 @@ import { RecommendationHistoryStore } from './modules/recommendations/recommenda
 import { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
 import { FocusSessionService } from './modules/sessions/focus-session.service.js';
+import { RestartContextService } from './modules/sessions/restart-context.service.js';
 import { SaarasClient } from './modules/saaras/saaras.client.js';
 import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
@@ -64,6 +65,7 @@ const recommendationService = new RecommendationService(
   recommendationHistoryStore,
 );
 const focusSessionService = new FocusSessionService(sessionStore.db);
+const restartContextService = new RestartContextService(sessionStore.db);
 
 const saarasService = new SaarasService(
   new SaarasClient({
@@ -91,6 +93,7 @@ const app = createApp({
   calendarService,
   recommendationService,
   focusSessionService,
+  restartContextService,
   taskUnderstandingService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,

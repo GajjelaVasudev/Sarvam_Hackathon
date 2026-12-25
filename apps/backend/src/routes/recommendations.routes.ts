@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { validateBody } from '../middleware/validate.js';
 import type { RecommendationService } from '../modules/recommendations/recommendation.service.js';
+import type { RestartContextService } from '../modules/sessions/restart-context.service.js';
 import {
   createTaskSchema,
   recommendationRequestSchema,
@@ -12,7 +13,10 @@ import {
   type UpdateTaskRequest,
 } from '../modules/recommendations/task.types.js';
 
-export function createTasksRouter(recommendationService: RecommendationService): Router {
+export function createTasksRouter(
+  recommendationService: RecommendationService,
+  restartContextService?: RestartContextService,
+): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -42,6 +46,20 @@ export function createTasksRouter(recommendationService: RecommendationService):
       next(err);
     }
   });
+
+  if (restartContextService) {
+    router.get('/:id/restart-context', (req, res, next) => {
+      try {
+        const context = restartContextService.getTaskRestartContext(req.params.id);
+        res.status(200).json({
+          success: true,
+          data: context,
+        });
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   return router;
 }

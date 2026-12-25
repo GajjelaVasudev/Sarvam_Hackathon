@@ -28,6 +28,7 @@ import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
 import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import type { FocusSessionService } from './modules/sessions/focus-session.service.js';
+import type { RestartContextService } from './modules/sessions/restart-context.service.js';
 import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 
 export interface CreateAppOptions {
@@ -41,6 +42,7 @@ export interface CreateAppOptions {
   calendarService?: CalendarService;
   recommendationService?: RecommendationService;
   focusSessionService?: FocusSessionService;
+  restartContextService?: RestartContextService;
   taskUnderstandingService?: TaskUnderstandingService;
   sarvamConfig?: {
     apiKey: string;
@@ -129,7 +131,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
     }),
   );
   if (options.focusSessionService) {
-    app.use('/api/sessions', createFocusSessionsRouter(options.focusSessionService));
+    app.use(
+      '/api/sessions',
+      createFocusSessionsRouter(options.focusSessionService, options.restartContextService),
+    );
   }
 
   app.use(
@@ -153,7 +158,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
   }
 
   if (options.recommendationService) {
-    app.use('/api/tasks', createTasksRouter(options.recommendationService));
+    app.use(
+      '/api/tasks',
+      createTasksRouter(options.recommendationService, options.restartContextService),
+    );
     app.use('/api/calendar', createRecommendationsRouter(options.recommendationService));
   }
 
