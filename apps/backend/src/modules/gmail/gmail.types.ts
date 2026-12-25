@@ -113,21 +113,52 @@ export interface GmailConnectionStatus {
   expiresAt: string | null;
 }
 
-export type DraftStatus = 'DRAFT' | 'APPROVED' | 'SENT' | 'FAILED';
+export type DraftStatus = 'DRAFT' | 'APPROVED' | 'SENDING' | 'SENT' | 'FAILED' | 'SEND_UNKNOWN';
 
 export interface GmailDraftRecord {
   id: string;
+  accountId: string;
   sessionId: string | null;
   gmailDraftId: string;
   gmailMessageId: string | null;
   recipient: string;
   subject: string;
   bodyPreview: string;
+  contentHash: string | null;
+  approvedContentHash: string | null;
   status: DraftStatus;
   approvedAt: string | null;
+  sendAttemptId: string | null;
+  sendStartedAt: string | null;
   sentAt: string | null;
   sentMessageId: string | null;
   sendIdempotencyKey: string | null;
+  lastErrorCode: string | null;
+  lastErrorMessage: string | null;
+  reconciledAt: string | null;
+  version: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface GmailSendAttemptRecord {
+  id: string;
+  draftId: string;
+  accountId: string;
+  idempotencyKey: string | null;
+  status: 'STARTED' | 'SUCCEEDED' | 'FAILED' | 'UNKNOWN';
+  startedAt: string;
+  finishedAt: string | null;
+  gmailMessageId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+}
+
+export type ReconciliationOutcome = 'SENT' | 'NOT_SENT' | 'STILL_UNKNOWN';
+
+export interface ReconcileDraftResult {
+  draft: GmailDraftRecord;
+  outcome: ReconciliationOutcome;
+  verified: boolean;
+  reason: string;
 }

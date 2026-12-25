@@ -122,6 +122,30 @@ export function createGmailRouter(gmailService: GmailService): Router {
     }
   });
 
+  router.post('/drafts/:id/approve', (req, res, next) => {
+    try {
+      const draft = gmailService.approveDraft(req.params.id);
+      res.status(200).json({
+        success: true,
+        data: draft,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/drafts/:id/reconcile', async (req, res, next) => {
+    try {
+      const result = await gmailService.reconcileDraft(req.params.id);
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.post(
     '/drafts/:id/send',
     validateBody(sendApprovedDraftSchema),

@@ -3,6 +3,7 @@ import type { SarvamService } from '../sarvam/sarvam.service.js';
 import type { GmailClient } from './gmail.client.js';
 import { GmailError } from './gmail.errors.js';
 import type { GmailOAuthService } from './gmail.oauth.js';
+import { isEligibleForEdit } from './gmail.state-machine.js';
 import type { GmailStore } from './gmail.store.js';
 import {
   EXTRACTED_EMAIL_JSON_SCHEMA,
@@ -12,6 +13,7 @@ import {
   type GmailDraftRecord,
   type GmailMessageDetail,
   type GmailMessageSummary,
+  type ReconcileDraftResult,
   type SendApprovedDraftRequest,
   type UpdateDraftRequest,
 } from './gmail.types.js';
@@ -28,6 +30,20 @@ Return strict JSON with exact keys:
 - "sourceEmailId": exact email ID provided.
 
 Return JSON only.`;
+
+/**
+ * Errors known to occur BEFORE Gmail accepts a send operation.
+ * Any error NOT in this set during or after sendDraft() is treated as uncertain (SEND_UNKNOWN).
+ */
+const DEFINITE_PRE_SEND_ERROR_CODES = new Set([
+  'GMAIL_NOT_CONFIGURED',
+  'GMAIL_NOT_CONNECTED',
+  'OAUTH_TOKEN_REVOKED',
+  'GMAIL_AUTH_ERROR',
+  'GMAIL_RATE_LIMIT',
+  'DRAFT_NOT_FOUND',
+  'BAD_REQUEST',
+]);
 
 export class GmailService {
   constructor(
@@ -127,7 +143,6 @@ export class GmailService {
       });
     }
 
-    // Always bind sourceEmailId from the authoritative fetched message
     return {
       ...validated.data,
       sourceEmailId: email.id,
@@ -163,6 +178,19 @@ export class GmailService {
     return record;
   }
 
+  approveDraft(localDraftId: string): GmailDraftRecord {
+    const approved = this.store.approveDraft(localDraftId);
+    this.store.logAudit({
+      actionType: 'SEND_APPROVED',
+      resourceType: 'gmail_draft',
+      resourceId: approved.id,
+      sessionId: approved.sessionId,
+      status: 'APPROVED',
+      details: { contentHash: approved.approvedContentHash },
+    });
+    return approved;
+  }
+
   async updateDraft(localDraftId: string, patch: UpdateDraftRequest): Promise<GmailDraftRecord> {
     const existing = this.store.getDraftRecord(localDraftId);
     if (!existing) {
@@ -172,10 +200,10 @@ export class GmailService {
         httpStatus: 404,
       });
     }
-    if (existing.status === 'SENT') {
+    if (!isEligibleForEdit(existing.status)) {
       throw new GmailError({
-        code: 'DUPLICATE_SEND',
-        message: 'Cannot edit a draft that has already been sent.',
+        code: existing.status === 'SENT' ? 'DUPLICATE_SEND' : 'INVALID_DRAFT_STATE',
+        message: `Cannot edit a draft in status ${existing.status}.`,
         httpStatus: 409,
       });
     }
@@ -206,6 +234,7 @@ export class GmailService {
       resourceId: saved.id,
       sessionId: saved.sessionId,
       status: 'SUCCESS',
+      details: { approvalInvalidated: existing.approvedAt !== null },
     });
 
     return saved;
@@ -214,10 +243,10 @@ export class GmailService {
   async sendApprovedDraft(
     localDraftId: string,
     request: SendApprovedDraftRequest,
-  ): Promise<{ draft: GmailDraftRecord; verified: boolean }> {
+  ): Promise<{ draft: GmailDraftRecord; verified: boolean; replayed?: boolean }> {
     if (request.approved !== true) {
       this.store.logAudit({
-        actionType: 'GMAIL_DRAFT_SEND',
+        actionType: 'SEND_BLOCKED',
         resourceType: 'gmail_draft',
         resourceId: localDraftId,
         status: 'BLOCKED_NO_APPROVAL',
@@ -229,6 +258,208 @@ export class GmailService {
       });
     }
 
+    // Atomic claim: prevents concurrent duplicate sends and enforces DB-level idempotency
+    let claim;
+    try {
+      claim = this.store.claimDraftForSend({
+        draftId: localDraftId,
+        idempotencyKey: request.idempotencyKey,
+      });
+    } catch (err) {
+      if (
+        err instanceof GmailError &&
+        (err.code === 'DUPLICATE_SEND' ||
+          err.code === 'SEND_IN_PROGRESS' ||
+          err.code === 'IDEMPOTENCY_KEY_REUSED' ||
+          err.code === 'SEND_OUTCOME_UNKNOWN')
+      ) {
+        this.store.logAudit({
+          actionType: 'DUPLICATE_SEND_BLOCKED',
+          resourceType: 'gmail_draft',
+          resourceId: localDraftId,
+          status: err.code,
+          details: { idempotencyKey: request.idempotencyKey ?? null },
+        });
+      }
+      throw err;
+    }
+
+    if (claim.kind === 'already_sent_replay') {
+      this.store.logAudit({
+        actionType: 'DUPLICATE_SEND_BLOCKED',
+        resourceType: 'gmail_draft',
+        resourceId: claim.draft.id,
+        sessionId: claim.draft.sessionId,
+        status: 'IDEMPOTENT_REPLAY',
+        details: { sentMessageId: claim.draft.sentMessageId },
+      });
+      return { draft: claim.draft, verified: true, replayed: true };
+    }
+
+    const { draft: claimed, attemptId } = claim;
+
+    this.store.logAudit({
+      actionType: 'SEND_APPROVED',
+      resourceType: 'gmail_draft',
+      resourceId: claimed.id,
+      sessionId: claimed.sessionId,
+      status: 'APPROVED',
+      details: { attemptId, contentHash: claimed.approvedContentHash },
+    });
+
+    this.store.logAudit({
+      actionType: 'SEND_STARTED',
+      resourceType: 'gmail_draft',
+      resourceId: claimed.id,
+      sessionId: claimed.sessionId,
+      status: 'SENDING',
+      details: { attemptId, gmailDraftId: claimed.gmailDraftId },
+    });
+
+    // Step 1: Acquire OAuth token (failure here is DEFINITELY pre-send)
+    let token: string;
+    try {
+      token = await this.oauth.getValidAccessToken();
+    } catch (err) {
+      const code = err instanceof GmailError ? err.code : 'GMAIL_AUTH_ERROR';
+      const message = err instanceof Error ? err.message : 'Failed to obtain Gmail access token.';
+      this.store.markSendFailed({ draftId: claimed.id, attemptId, errorCode: code, errorMessage: message });
+      this.store.logAudit({
+        actionType: 'SEND_FAILED',
+        resourceType: 'gmail_draft',
+        resourceId: claimed.id,
+        sessionId: claimed.sessionId,
+        status: 'FAILED_PRE_SEND',
+        details: { attemptId, errorCode: code },
+      });
+      throw err;
+    }
+
+    // Step 2: Execute external Gmail send
+    let sentMessageId: string;
+    try {
+      const sent = await this.client.sendDraft(token, claimed.gmailDraftId);
+      sentMessageId = sent.messageId;
+    } catch (err) {
+      const isDefinitePreSend =
+        err instanceof GmailError && DEFINITE_PRE_SEND_ERROR_CODES.has(err.code);
+      const code = err instanceof GmailError ? err.code : 'NETWORK_ERROR';
+      const message = err instanceof Error ? err.message : 'Unknown error during Gmail send.';
+
+      if (isDefinitePreSend) {
+        this.store.markSendFailed({
+          draftId: claimed.id,
+          attemptId,
+          errorCode: code,
+          errorMessage: message,
+        });
+        this.store.logAudit({
+          actionType: 'SEND_FAILED',
+          resourceType: 'gmail_draft',
+          resourceId: claimed.id,
+          sessionId: claimed.sessionId,
+          status: 'FAILED_PRE_SEND',
+          details: { attemptId, errorCode: code },
+        });
+      } else {
+        // Timeout, network loss, 5xx, etc. — outcome is UNCERTAIN; never auto-retry!
+        this.store.markSendUnknown({
+          draftId: claimed.id,
+          attemptId,
+          errorCode: code,
+          errorMessage: message,
+        });
+        this.store.logAudit({
+          actionType: 'SEND_UNKNOWN',
+          resourceType: 'gmail_draft',
+          resourceId: claimed.id,
+          sessionId: claimed.sessionId,
+          status: 'SEND_UNKNOWN',
+          details: { attemptId, errorCode: code },
+        });
+      }
+      throw err;
+    }
+
+    // Step 3: Verify SENT label & persist final status
+    try {
+      const verification = await this.client.verifySentMessage(token, sentMessageId);
+      if (!verification.verified) {
+        this.store.markSendUnknown({
+          draftId: claimed.id,
+          attemptId,
+          sentMessageId,
+          errorCode: 'SEND_VERIFICATION_FAILED',
+          errorMessage: 'Send returned a message ID, but the SENT label could not be confirmed.',
+        });
+        this.store.logAudit({
+          actionType: 'SEND_UNKNOWN',
+          resourceType: 'gmail_draft',
+          resourceId: claimed.id,
+          sessionId: claimed.sessionId,
+          status: 'SEND_UNVERIFIED',
+          details: { attemptId, sentMessageId, labelIds: verification.labelIds },
+        });
+        throw new GmailError({
+          code: 'SEND_VERIFICATION_FAILED',
+          message:
+            'Email send response was received, but SENT label could not be verified. Reconcile before retrying.',
+          httpStatus: 502,
+        });
+      }
+
+      const saved = this.store.markSendSucceeded({
+        draftId: claimed.id,
+        attemptId,
+        sentMessageId,
+      });
+
+      this.store.logAudit({
+        actionType: 'SEND_SUCCEEDED',
+        resourceType: 'gmail_draft',
+        resourceId: saved.id,
+        sessionId: saved.sessionId,
+        status: 'SENT_VERIFIED',
+        details: { attemptId, sentMessageId },
+      });
+
+      return { draft: saved, verified: true };
+    } catch (err) {
+      if (err instanceof GmailError && err.code === 'SEND_VERIFICATION_FAILED') {
+        throw err;
+      }
+      // If DB persistence or verification call threw AFTER Gmail accepted send,
+      // attempt to record SEND_UNKNOWN so we never blindly resend.
+      const code = err instanceof GmailError ? err.code : 'PERSISTENCE_ERROR';
+      const message =
+        err instanceof Error ? err.message : 'Post-send verification or persistence failed.';
+      try {
+        this.store.markSendUnknown({
+          draftId: claimed.id,
+          attemptId,
+          sentMessageId,
+          errorCode: code,
+          errorMessage: message,
+        });
+        this.store.logAudit({
+          actionType: 'SEND_UNKNOWN',
+          resourceType: 'gmail_draft',
+          resourceId: claimed.id,
+          sessionId: claimed.sessionId,
+          status: 'POST_SEND_UNCERTAIN',
+          details: { attemptId, sentMessageId, errorCode: code },
+        });
+      } catch {
+        // DB itself failed — surface original error without masking it
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Reconciles a draft stuck in SEND_UNKNOWN against Gmail without resending.
+   */
+  async reconcileDraft(localDraftId: string): Promise<ReconcileDraftResult> {
     const existing = this.store.getDraftRecord(localDraftId);
     if (!existing) {
       throw new GmailError({
@@ -239,65 +470,137 @@ export class GmailService {
     }
 
     if (existing.status === 'SENT') {
+      return {
+        draft: existing,
+        outcome: 'SENT',
+        verified: true,
+        reason: 'Draft is already confirmed SENT.',
+      };
+    }
+
+    if (existing.status !== 'SEND_UNKNOWN') {
       throw new GmailError({
-        code: 'DUPLICATE_SEND',
-        message: 'This draft has already been sent.',
+        code: 'INVALID_DRAFT_STATE',
+        message: `Only drafts in SEND_UNKNOWN status can be reconciled (current: ${existing.status}).`,
         httpStatus: 409,
       });
     }
 
-    if (request.idempotencyKey) {
-      const dup = this.store.findDraftBySendIdempotencyKey(request.idempotencyKey);
-      if (dup && dup.status === 'SENT') {
-        throw new GmailError({
-          code: 'DUPLICATE_SEND',
-          message: 'A draft with this idempotencyKey has already been sent.',
-          httpStatus: 409,
-        });
+    const token = await this.oauth.getValidAccessToken();
+
+    // 1. If we already captured a sentMessageId, verify its SENT label directly
+    if (existing.sentMessageId) {
+      try {
+        const check = await this.client.verifySentMessage(token, existing.sentMessageId);
+        if (check.verified) {
+          const saved = this.store.markSendSucceeded({
+            draftId: existing.id,
+            attemptId: existing.sendAttemptId,
+            sentMessageId: existing.sentMessageId,
+            reconciled: true,
+          });
+          this.store.logAudit({
+            actionType: 'SEND_RECONCILED',
+            resourceType: 'gmail_draft',
+            resourceId: saved.id,
+            sessionId: saved.sessionId,
+            status: 'RECONCILED_SENT',
+            details: { attemptId: existing.sendAttemptId, sentMessageId: existing.sentMessageId },
+          });
+          return {
+            draft: saved,
+            outcome: 'SENT',
+            verified: true,
+            reason: 'Confirmed SENT label on previously returned Gmail message ID.',
+          };
+        }
+      } catch {
+        // Fall through to draft lookup & search
       }
     }
 
-    const approvedAt = new Date().toISOString();
-    this.store.updateDraftRecord(localDraftId, {
-      status: 'APPROVED',
-      approvedAt,
-      sendIdempotencyKey: request.idempotencyKey ?? null,
-    });
-
-    const token = await this.oauth.getValidAccessToken();
+    // 2. Check whether the original Gmail draft still exists (not yet sent)
     try {
-      const sent = await this.client.sendDraft(token, existing.gmailDraftId);
-      const verification = await this.client.verifySentMessage(token, sent.messageId);
-
-      const saved = this.store.updateDraftRecord(localDraftId, {
-        status: verification.verified ? 'SENT' : 'FAILED',
-        sentAt: verification.verified ? new Date().toISOString() : null,
-        sentMessageId: sent.messageId,
-      })!;
-
+      await this.client.getDraft(token, existing.gmailDraftId);
+      const saved = this.store.markSendFailed({
+        draftId: existing.id,
+        attemptId: existing.sendAttemptId,
+        errorCode: 'RECONCILED_NOT_SENT',
+        errorMessage: 'Original Gmail draft still exists; safe to retry with fresh approval.',
+        reconciled: true,
+      });
       this.store.logAudit({
-        actionType: 'GMAIL_DRAFT_SEND',
+        actionType: 'SEND_RECONCILED',
         resourceType: 'gmail_draft',
         resourceId: saved.id,
         sessionId: saved.sessionId,
-        status: verification.verified ? 'SENT_VERIFIED' : 'SEND_UNVERIFIED',
-        details: { sentMessageId: sent.messageId, labelIds: verification.labelIds },
+        status: 'RECONCILED_NOT_SENT',
+        details: { attemptId: existing.sendAttemptId },
       });
-
-      if (!verification.verified) {
-        throw new GmailError({
-          code: 'SEND_VERIFICATION_FAILED',
-          message: 'Email send response was received, but SENT label could not be verified.',
-          httpStatus: 502,
-        });
-      }
-
-      return { draft: saved, verified: true };
+      return {
+        draft: saved,
+        outcome: 'NOT_SENT',
+        verified: true,
+        reason: 'Original Gmail draft still exists in Gmail; message was not sent.',
+      };
     } catch (err) {
-      if (!(err instanceof GmailError && err.code === 'SEND_VERIFICATION_FAILED')) {
-        this.store.updateDraftRecord(localDraftId, { status: 'FAILED' });
+      // Only treat 404 (draft missing) as a cue to search Sent Mail; other errors leave state uncertain
+      if (!(err instanceof GmailError && err.code === 'DRAFT_NOT_FOUND')) {
+        return {
+          draft: existing,
+          outcome: 'STILL_UNKNOWN',
+          verified: false,
+          reason: 'Could not reach Gmail to confirm draft status; leaving state as SEND_UNKNOWN.',
+        };
       }
-      throw err;
     }
+
+    // 3. Draft is gone — search Sent Mail conservatively for an unambiguous match
+    try {
+      const safeSubject = existing.subject.replace(/"/g, '').trim();
+      const query = `in:sent to:${existing.recipient} subject:"${safeSubject}"`;
+      const matches = await this.client.searchMessages(token, query, 5);
+      if (matches.length === 1 && matches[0].labelIds.includes('SENT')) {
+        const saved = this.store.markSendSucceeded({
+          draftId: existing.id,
+          attemptId: existing.sendAttemptId,
+          sentMessageId: matches[0].id,
+          reconciled: true,
+        });
+        this.store.logAudit({
+          actionType: 'SEND_RECONCILED',
+          resourceType: 'gmail_draft',
+          resourceId: saved.id,
+          sessionId: saved.sessionId,
+          status: 'RECONCILED_SENT_VIA_SEARCH',
+          details: { attemptId: existing.sendAttemptId, sentMessageId: matches[0].id },
+        });
+        return {
+          draft: saved,
+          outcome: 'SENT',
+          verified: true,
+          reason: 'Matched a single SENT message in Gmail matching recipient and subject.',
+        };
+      }
+    } catch {
+      // Keep SEND_UNKNOWN when search fails
+    }
+
+    this.store.logAudit({
+      actionType: 'SEND_RECONCILED',
+      resourceType: 'gmail_draft',
+      resourceId: existing.id,
+      sessionId: existing.sessionId,
+      status: 'RECONCILED_STILL_UNKNOWN',
+      details: { attemptId: existing.sendAttemptId },
+    });
+
+    return {
+      draft: existing,
+      outcome: 'STILL_UNKNOWN',
+      verified: false,
+      reason:
+        'Draft is no longer present, but no unambiguous SENT message could be confirmed. Verify manually in Gmail Sent Mail before retrying.',
+    };
   }
 }

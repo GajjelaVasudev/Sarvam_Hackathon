@@ -131,6 +131,77 @@ const MIGRATIONS: Migration[] = [
         ON action_audit_log(created_at DESC);
     `,
   },
+  {
+    version: 3,
+    name: '003_gmail_send_hardening',
+    sql: `
+      CREATE TABLE gmail_drafts_v3 (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL DEFAULT 'default',
+        session_id TEXT,
+        gmail_draft_id TEXT NOT NULL,
+        gmail_message_id TEXT,
+        recipient TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        body_preview TEXT NOT NULL,
+        content_hash TEXT,
+        approved_content_hash TEXT,
+        status TEXT NOT NULL CHECK (status IN ('DRAFT', 'APPROVED', 'SENDING', 'SENT', 'FAILED', 'SEND_UNKNOWN')),
+        approved_at TEXT,
+        send_attempt_id TEXT,
+        send_started_at TEXT,
+        sent_at TEXT,
+        sent_message_id TEXT,
+        send_idempotency_key TEXT,
+        last_error_code TEXT,
+        last_error_message TEXT,
+        reconciled_at TEXT,
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE SET NULL
+      );
+
+      INSERT INTO gmail_drafts_v3 (
+        id, account_id, session_id, gmail_draft_id, gmail_message_id,
+        recipient, subject, body_preview, status, approved_at,
+        sent_at, sent_message_id, send_idempotency_key, created_at, updated_at
+      )
+      SELECT
+        id, 'default', session_id, gmail_draft_id, gmail_message_id,
+        recipient, subject, body_preview, status, approved_at,
+        sent_at, sent_message_id, send_idempotency_key, created_at, updated_at
+      FROM gmail_drafts;
+
+      DROP TABLE gmail_drafts;
+      ALTER TABLE gmail_drafts_v3 RENAME TO gmail_drafts;
+
+      CREATE INDEX IF NOT EXISTS idx_gmail_drafts_session
+        ON gmail_drafts(session_id);
+      CREATE INDEX IF NOT EXISTS idx_gmail_drafts_status
+        ON gmail_drafts(status);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_gmail_drafts_account_idempotency
+        ON gmail_drafts(account_id, send_idempotency_key)
+        WHERE send_idempotency_key IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS gmail_send_attempts (
+        id TEXT PRIMARY KEY,
+        draft_id TEXT NOT NULL,
+        account_id TEXT NOT NULL DEFAULT 'default',
+        idempotency_key TEXT,
+        status TEXT NOT NULL CHECK (status IN ('STARTED', 'SUCCEEDED', 'FAILED', 'UNKNOWN')),
+        started_at TEXT NOT NULL,
+        finished_at TEXT,
+        gmail_message_id TEXT,
+        error_code TEXT,
+        error_message TEXT,
+        FOREIGN KEY (draft_id) REFERENCES gmail_drafts(id) ON DELETE CASCADE
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_gmail_send_attempts_draft
+        ON gmail_send_attempts(draft_id, started_at DESC);
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

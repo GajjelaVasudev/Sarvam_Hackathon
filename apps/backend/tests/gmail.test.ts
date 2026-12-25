@@ -298,12 +298,21 @@ describe('Gmail search, extraction, drafts, approval & send verification', () =>
     assert.equal(sent.draft.status, 'SENT');
     assert.equal(sent.draft.sentMessageId, 'sent-msg-1');
 
-    // Duplicate send prevented
+    // Idempotent retry with same draft + same idempotencyKey returns original result without resending
+    const replay = await h.service.sendApprovedDraft(draft.id, {
+      approved: true,
+      idempotencyKey: 'send-key-1',
+    });
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.verified, true);
+    assert.equal(replay.draft.sentMessageId, 'sent-msg-1');
+
+    // Duplicate send without matching idempotencyKey prevented
     await assert.rejects(
       () =>
         h.service.sendApprovedDraft(draft.id, {
           approved: true,
-          idempotencyKey: 'send-key-1',
+          idempotencyKey: 'send-key-2',
         }),
       (err: unknown) => err instanceof GmailError && err.code === 'DUPLICATE_SEND',
     );

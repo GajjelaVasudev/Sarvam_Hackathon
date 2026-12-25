@@ -32,6 +32,21 @@
 - **Explicit Approval Gate:** `POST /api/gmail/drafts/:id/send` rejects any call where `approved !== true` (`403 APPROVAL_REQUIRED`).
 - **Send Verification & Duplicate Prevention:** After sending, calls `GET /messages/:id` to verify the `SENT` label, records audit logs in `action_audit_log`, and blocks duplicate sends (`409 DUPLICATE_SEND`).
 
+### Draft Send Lifecycle & Recovery (`003_gmail_send_hardening`)
+
+- **Legal states:** `DRAFT → APPROVED → SENDING → SENT` (plus `FAILED` for definite pre-send errors and `SEND_UNKNOWN` for uncertain outcomes). `SENT` is terminal.
+- **Atomic claim:** `claimDraftForSend()` runs inside a SQLite `BEGIN IMMEDIATE` transaction with a conditional `UPDATE ... WHERE status IN ('DRAFT', 'APPROVED', 'FAILED')` and inserts a durable `gmail_send_attempts` row **before** calling Gmail. Concurrent claims receive HTTP `409` (`SEND_IN_PROGRESS`).
+- **Scoped idempotency:** Unique index on `(account_id, send_idempotency_key)`. Reusing a key for a different draft returns `409 IDEMPOTENCY_KEY_REUSED`. Retrying a `SENT` draft with the same key returns `{ replayed: true, verified: true, draft }` without re-sending.
+- **Content-bound approval:** Editing draft content recomputes `content_hash` and clears `approved_at` / `approved_content_hash`, forcing fresh approval.
+- **Operational recovery for `SEND_UNKNOWN`:**
+  1. Never automatically resend a draft in `SEND_UNKNOWN` (returns `409 SEND_OUTCOME_UNKNOWN`).
+  2. Call `POST /api/gmail/drafts/:id/reconcile`:
+     - If `sentMessageId` exists and carries the `SENT` label → marks `SENT`.
+     - If the original Gmail draft still exists (`GET /drafts/:id` returns `200`) → marks `FAILED` (safe to retry with fresh approval).
+     - If the draft is gone (`404`) and Sent Mail contains one unambiguous match → marks `SENT`.
+     - Otherwise leaves status as `SEND_UNKNOWN` for manual verification in Gmail Sent Mail.
+- **Honest delivery guarantee:** Because local SQLite and Gmail API cannot share a single atomic transaction, the backend prevents duplicate sends at the application/DB boundary but does **not** claim distributed exactly-once email delivery.
+
 ### Endpoints
 
 - `GET /api/gmail/status`
@@ -43,7 +58,9 @@
 - `POST /api/gmail/emails/:id/understand`
 - `POST /api/gmail/drafts`
 - `PATCH /api/gmail/drafts/:id`
+- `POST /api/gmail/drafts/:id/approve`
 - `POST /api/gmail/drafts/:id/send`
+- `POST /api/gmail/drafts/:id/reconcile`
 
 ## Planned: Google Calendar API (Phase 5)
 

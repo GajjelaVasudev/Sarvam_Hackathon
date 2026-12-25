@@ -203,6 +203,20 @@ export class GmailClient {
     };
   }
 
+  async getDraft(
+    accessToken: string,
+    draftId: string,
+  ): Promise<{ draftId: string; messageId: string | null }> {
+    const data = await this.requestJson<{ id: string; message?: { id?: string } }>(
+      accessToken,
+      `/drafts/${encodeURIComponent(draftId)}?format=minimal`,
+    );
+    return {
+      draftId: data.id,
+      messageId: data.message?.id ?? null,
+    };
+  }
+
   async sendDraft(
     accessToken: string,
     draftId: string,
