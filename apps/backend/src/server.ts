@@ -9,6 +9,8 @@ import { GmailClient } from './modules/gmail/gmail.client.js';
 import { GmailOAuthService } from './modules/gmail/gmail.oauth.js';
 import { GmailService } from './modules/gmail/gmail.service.js';
 import { GmailStore } from './modules/gmail/gmail.store.js';
+import { RecommendationService } from './modules/recommendations/recommendation.service.js';
+import { TaskStore } from './modules/recommendations/task.store.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
 import { logger } from './utils/logger.js';
@@ -49,6 +51,9 @@ const calendarOAuth = new CalendarOAuthService({
 const calendarClient = new CalendarClient({ timeoutMs: config.CALENDAR_TIMEOUT_MS });
 const calendarService = new CalendarService(calendarOAuth, calendarClient);
 
+const taskStore = new TaskStore(sessionStore.db);
+const recommendationService = new RecommendationService(taskStore, calendarService);
+
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   sessionStore,
@@ -56,6 +61,7 @@ const app = createApp({
   gmailService,
   calendarOAuth,
   calendarService,
+  recommendationService,
   sarvamConfig: {
     apiKey: config.SARVAM_API_KEY,
     baseUrl: config.SARVAM_API_BASE_URL,

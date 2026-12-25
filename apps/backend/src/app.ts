@@ -15,11 +15,16 @@ import { createCalendarRouter } from './routes/calendar.routes.js';
 import { createDiagnosticsRouter } from './routes/diagnostics.routes.js';
 import { createGmailRouter } from './routes/gmail.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import {
+  createRecommendationsRouter,
+  createTasksRouter,
+} from './routes/recommendations.routes.js';
 import { createSessionsRouter } from './routes/sessions.routes.js';
 import { createSpeechRouter } from './routes/speech.routes.js';
 import type { CalendarOAuthService } from './modules/calendar/calendar.oauth.js';
 import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
+import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
 
 export interface CreateAppOptions {
   corsOrigin?: string;
@@ -30,6 +35,7 @@ export interface CreateAppOptions {
   gmailService?: GmailService;
   calendarOAuth?: CalendarOAuthService;
   calendarService?: CalendarService;
+  recommendationService?: RecommendationService;
   sarvamConfig?: {
     apiKey: string;
     baseUrl?: string;
@@ -129,6 +135,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   if (options.calendarOAuth) {
     app.use('/api/calendar', createCalendarRouter(options.calendarOAuth, options.calendarService));
+  }
+
+  if (options.recommendationService) {
+    app.use('/api/tasks', createTasksRouter(options.recommendationService));
+    app.use('/api/calendar', createRecommendationsRouter(options.recommendationService));
   }
 
   app.use(notFoundHandler);
