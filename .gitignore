@@ -60,6 +60,13 @@ tmp/
 temp/
 *.tmp
 
+# Local databases
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
 # OS-generated files
 .DS_Store
 .DS_Store?
