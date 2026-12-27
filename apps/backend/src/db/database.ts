@@ -311,6 +311,26 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE session_progress ADD COLUMN notes TEXT;
     `,
   },
+  {
+    version: 9,
+    name: '009_task_steps',
+    sql: `
+      CREATE TABLE IF NOT EXISTS task_steps (
+        id TEXT PRIMARY KEY,
+        task_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+        completed_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_task_steps_task_position
+        ON task_steps(task_id, position ASC);
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

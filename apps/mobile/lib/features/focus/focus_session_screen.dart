@@ -211,8 +211,12 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       final confirm = await UnstuckOverlays.showConfirmationDialog(
         context,
         eyebrow: 'Confirmation dialog',
-        title: 'Complete this session?',
-        message: 'Save your progress on ${session.title} and mark it done.',
+        title: result.markTaskDone
+            ? 'Complete entire task?'
+            : 'Complete this session?',
+        message: result.markTaskDone
+            ? 'Save your progress on ${session.title} and mark the entire task done.'
+            : 'Save your progress on ${session.title}. The task will stay in progress so you can continue later.',
         cancelLabel: 'Keep going',
         confirmLabel: 'Save & finish',
       );
@@ -224,6 +228,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       action: result.action,
       summary: result.summary,
       nextAction: result.nextAction,
+      markTaskDone: result.markTaskDone,
     );
   }
 
@@ -232,16 +237,18 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
     required String action,
     required String summary,
     required String nextAction,
+    required bool markTaskDone,
   }) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
       if (action == 'complete') {
-        // Backend inserts the progress entry when summary is provided (no duplicate row)
+        // Backend inserts the progress entry when summary/nextAction is provided (no duplicate row)
         await widget.focusApi.completeSession(
           sessionId: session.id,
           summary: summary.isEmpty ? null : summary,
-          markTaskDone: true,
+          nextAction: nextAction.isEmpty ? null : nextAction,
+          markTaskDone: markTaskDone,
         );
       } else {
         if (summary.isNotEmpty) {
@@ -276,6 +283,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
           action: action,
           summary: summary,
           nextAction: nextAction,
+          markTaskDone: markTaskDone,
         ),
       );
     } catch (_) {
@@ -291,6 +299,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
           action: action,
           summary: summary,
           nextAction: nextAction,
+          markTaskDone: markTaskDone,
         ),
       );
     }
@@ -828,11 +837,13 @@ class _EndSessionSheetResult {
     required this.action,
     required this.summary,
     required this.nextAction,
+    this.markTaskDone = false,
   });
 
   final String action; // 'interrupt' | 'complete'
   final String summary;
   final String nextAction;
+  final bool markTaskDone;
 }
 
 /// Owns and disposes its TextEditingControllers safely inside State.dispose()
@@ -854,6 +865,7 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
   final TextEditingController _completedController = TextEditingController();
   late final TextEditingController _nextActionController =
       TextEditingController(text: widget.initialNextAction);
+  bool _markTaskDone = false;
 
   @override
   void dispose() {
@@ -868,6 +880,7 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
         action: action,
         summary: _completedController.text.trim(),
         nextAction: _nextActionController.text.trim(),
+        markTaskDone: action == 'complete' ? _markTaskDone : false,
       ),
     );
   }
@@ -929,7 +942,39 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
               controller: _nextActionController,
               hintText: 'Next small step to pick up later (optional)',
             ),
-            const SizedBox(height: UnstuckSpacing.gutterLg),
+            const SizedBox(height: UnstuckSpacing.gutterSm),
+            InkWell(
+              onTap: () => setState(() => _markTaskDone = !_markTaskDone),
+              borderRadius: UnstuckRadii.smRadius,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: Checkbox(
+                        value: _markTaskDone,
+                        activeColor: UnstuckColors.electricCyan,
+                        checkColor: UnstuckColors.pureBlack,
+                        onChanged: (v) =>
+                            setState(() => _markTaskDone = v ?? false),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Mark entire task complete',
+                        style: UnstuckTypography.labelMd(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterMd),
             Row(
               children: <Widget>[
                 if (widget.canInterrupt) ...<Widget>[

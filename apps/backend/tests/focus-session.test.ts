@@ -151,7 +151,10 @@ describe('FocusSessionService (deterministic clock & real SQLite)', () => {
     assert.equal(taskStore.get(task.id)?.status, 'IN_PROGRESS');
 
     clock.advanceMinutes(15); // 900s active (total 1800s)
-    const completed = service.completeSession(s.id, { summary: 'Finished OS notes' });
+    const completed = service.completeSession(s.id, {
+      summary: 'Finished OS notes',
+      markTaskDone: true,
+    });
     assert.equal(completed.alreadyCompleted, false);
     assert.equal(completed.session.focusStatus, 'COMPLETED');
     assert.equal(completed.session.activeSeconds, 1800);

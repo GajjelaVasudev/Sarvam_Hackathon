@@ -15,6 +15,8 @@ class _FakeFocusApi extends FocusApi {
   bool paused = false;
   bool completed = false;
   bool interrupted = false;
+  bool? lastMarkTaskDone;
+  String? lastCompletedNextAction;
   String? lastProgress;
 
   @override
@@ -88,9 +90,14 @@ class _FakeFocusApi extends FocusApi {
   Future<void> completeSession({
     required String sessionId,
     String? summary,
-    bool markTaskDone = true,
+    String? remaining,
+    String? nextAction,
+    String? completedStepId,
+    bool markTaskDone = false,
   }) async {
     completed = true;
+    lastMarkTaskDone = markTaskDone;
+    lastCompletedNextAction = nextAction;
   }
 
   @override
@@ -284,6 +291,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(api.completed, isTrue);
+    expect(api.lastMarkTaskDone, isFalse); // Session end MUST NOT auto-complete parent task
     expect(api.lastProgress, isNull); // No duplicate recordProgress before completeSession
     expect(endedSessionId, 'sess_1');
   });

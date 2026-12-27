@@ -4,7 +4,8 @@ export type FocusSessionErrorCode =
   | 'INVALID_FOCUS_TRANSITION'
   | 'TASK_ALREADY_DONE'
   | 'TASK_NOT_FOUND'
-  | 'RECOMMENDATION_NOT_FOUND';
+  | 'RECOMMENDATION_NOT_FOUND'
+  | 'INVALID_STEP';
 
 export class FocusSessionError extends Error {
   public readonly code: FocusSessionErrorCode;

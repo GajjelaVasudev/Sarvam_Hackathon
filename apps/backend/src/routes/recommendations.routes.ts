@@ -1,6 +1,14 @@
 import { Router } from 'express';
 import { validateBody } from '../middleware/validate.js';
 import type { RecommendationService } from '../modules/recommendations/recommendation.service.js';
+import {
+  createTaskStepSchema,
+  TaskStepNotFoundError,
+  updateTaskStepSchema,
+  type CreateTaskStepRequest,
+  type TaskStepsStore,
+  type UpdateTaskStepRequest,
+} from '../modules/recommendations/task-steps.store.js';
 import type { RestartContextService } from '../modules/sessions/restart-context.service.js';
 import {
   createTaskSchema,
@@ -16,6 +24,7 @@ import {
 export function createTasksRouter(
   recommendationService: RecommendationService,
   restartContextService?: RestartContextService,
+  taskStepsStore?: TaskStepsStore,
 ): Router {
   const router = Router();
 
@@ -55,6 +64,58 @@ export function createTasksRouter(
           success: true,
           data: context,
         });
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
+
+  if (taskStepsStore) {
+    router.get('/:id/steps', (req, res, next) => {
+      try {
+        const steps = taskStepsStore.listByTask(req.params.id);
+        const nextUnfinishedStep = steps.find((s) => !s.isCompleted) ?? null;
+        res.status(200).json({
+          success: true,
+          data: {
+            steps,
+            nextUnfinishedStep,
+          },
+        });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    router.post('/:id/steps', validateBody(createTaskStepSchema), (req, res, next) => {
+      try {
+        const step = taskStepsStore.create(req.params.id, req.body as CreateTaskStepRequest);
+        res.status(201).json({ success: true, data: step });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    router.patch('/:id/steps/:stepId', validateBody(updateTaskStepSchema), (req, res, next) => {
+      try {
+        const step = taskStepsStore.update(
+          req.params.id,
+          req.params.stepId,
+          req.body as UpdateTaskStepRequest,
+        );
+        res.status(200).json({ success: true, data: step });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    router.delete('/:id/steps/:stepId', (req, res, next) => {
+      try {
+        const deleted = taskStepsStore.delete(req.params.id, req.params.stepId);
+        if (!deleted) {
+          throw new TaskStepNotFoundError(req.params.stepId);
+        }
+        res.status(200).json({ success: true, data: { deleted: true } });
       } catch (err) {
         next(err);
       }

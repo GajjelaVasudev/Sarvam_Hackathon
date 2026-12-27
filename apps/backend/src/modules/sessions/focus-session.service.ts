@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { BlockerCategory } from '../agent/agent.schemas.js';
+import { TaskStepsStore, type TaskStepRecord } from '../recommendations/task-steps.store.js';
 import { assertTaskTransition } from '../recommendations/task.state-machine.js';
 import type { TaskStatus } from '../recommendations/task.types.js';
 import { FocusSessionError } from './focus-session.errors.js';
@@ -375,13 +376,29 @@ export class FocusSessionService {
   completeSession(
     id: string,
     input: CompleteFocusSessionRequest,
-  ): { session: FocusSessionRecord; alreadyCompleted: boolean } {
+  ): {
+    session: FocusSessionRecord;
+    alreadyCompleted: boolean;
+    taskStatus: TaskStatus | null;
+    nextUnfinishedStep: TaskStepRecord | null;
+  } {
     return this.inTransaction(() => {
       const row = this.getRowOrThrow(id);
+      const stepsStore = new TaskStepsStore(this.db);
 
       // Idempotent completion retry
       if (row.focus_status === 'COMPLETED') {
-        return { session: this.getSessionOrThrow(id), alreadyCompleted: true };
+        const taskRow = row.task_id
+          ? (this.db
+              .prepare('SELECT status FROM tasks WHERE id = ?')
+              .get(row.task_id) as unknown as { status: TaskStatus } | undefined)
+          : undefined;
+        return {
+          session: this.getSessionOrThrow(id),
+          alreadyCompleted: true,
+          taskStatus: taskRow?.status ?? null,
+          nextUnfinishedStep: row.task_id ? stepsStore.getNextUnfinished(row.task_id) : null,
+        };
       }
 
       if (!canTransitionFocus(row.focus_status, 'COMPLETED')) {
@@ -395,15 +412,52 @@ export class FocusSessionService {
       const nowDate = this.nowFn();
       const now = nowDate.toISOString();
       const nextActiveSeconds = row.active_seconds + this.computeDeltaSeconds(row, nowDate);
+      const explicitMarkTaskDone = input.markTaskDone === true;
 
-      if (input.summary) {
+      // Optional explicit step completion (never completes the parent task on its own).
+      if (input.completedStepId && row.task_id) {
+        const step = stepsStore.get(input.completedStepId, row.task_id);
+        if (!step) {
+          throw new FocusSessionError({
+            code: 'INVALID_STEP',
+            message: `Task step not found for this task: ${input.completedStepId}`,
+            httpStatus: 404,
+          });
+        }
+        if (!step.isCompleted) {
+          stepsStore.update(row.task_id, step.id, { isCompleted: true });
+        }
+      }
+
+      const nextUnfinishedStep = row.task_id
+        ? stepsStore.getNextUnfinished(row.task_id)
+        : null;
+
+      const resolvedRemaining =
+        input.remaining !== undefined ? input.remaining : row.remaining_work;
+      const resolvedNextAction = explicitMarkTaskDone
+        ? null
+        : (input.nextAction ??
+          (row.next_action && row.next_action !== row.first_action ? row.next_action : null) ??
+          nextUnfinishedStep?.title ??
+          row.next_action ??
+          null);
+
+      if (input.summary || input.remaining || input.nextAction) {
         this.db
           .prepare(
             `INSERT INTO session_progress (
-              session_id, summary, notes, recorded_at
-            ) VALUES (?, ?, ?, ?)`,
+              session_id, summary, remaining_work, next_action, notes, recorded_at
+            ) VALUES (?, ?, ?, ?, ?, ?)`,
           )
-          .run(id, input.summary, input.notes ?? null, now);
+          .run(
+            id,
+            input.summary ?? 'Session completed',
+            input.remaining ?? null,
+            explicitMarkTaskDone ? null : (input.nextAction ?? nextUnfinishedStep?.title ?? null),
+            input.notes ?? null,
+            now,
+          );
       }
 
       this.db
@@ -414,25 +468,44 @@ export class FocusSessionService {
             completed_at = ?,
             last_resumed_at = NULL,
             active_seconds = ?,
-            next_action = NULL,
+            remaining_work = ?,
+            next_action = ?,
             version = version + 1,
             updated_at = ?
           WHERE id = ?`,
         )
-        .run(now, nextActiveSeconds, now, id);
+        .run(now, nextActiveSeconds, resolvedRemaining, resolvedNextAction, now, id);
 
-      if (row.task_id && input.markTaskDone !== false) {
+      let taskStatus: TaskStatus | null = null;
+      if (row.task_id) {
         const taskRow = this.db
           .prepare('SELECT status FROM tasks WHERE id = ?')
           .get(row.task_id) as unknown as { status: TaskStatus } | undefined;
-        if (taskRow && taskRow.status !== 'DONE') {
-          this.db
-            .prepare("UPDATE tasks SET status = 'DONE', updated_at = ? WHERE id = ?")
-            .run(now, row.task_id);
+
+        if (taskRow) {
+          if (explicitMarkTaskDone && taskRow.status !== 'DONE') {
+            this.db
+              .prepare("UPDATE tasks SET status = 'DONE', updated_at = ? WHERE id = ?")
+              .run(now, row.task_id);
+            taskStatus = 'DONE';
+          } else {
+            // Preserve parent task as IN_PROGRESS (never auto-complete on session end)
+            if (resolvedNextAction && taskRow.status !== 'DONE') {
+              this.db
+                .prepare('UPDATE tasks SET next_action = ?, updated_at = ? WHERE id = ?')
+                .run(resolvedNextAction, now, row.task_id);
+            }
+            taskStatus = taskRow.status;
+          }
         }
       }
 
-      return { session: this.getSessionOrThrow(id), alreadyCompleted: false };
+      return {
+        session: this.getSessionOrThrow(id),
+        alreadyCompleted: false,
+        taskStatus,
+        nextUnfinishedStep,
+      };
     });
   }
 

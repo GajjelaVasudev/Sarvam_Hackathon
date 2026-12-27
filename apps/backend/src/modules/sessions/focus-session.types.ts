@@ -72,7 +72,11 @@ export type InterruptFocusSessionRequest = z.infer<typeof interruptFocusSessionS
 
 export const completeFocusSessionSchema = z.object({
   summary: z.string().trim().min(1).max(1000).optional(),
-  markTaskDone: z.boolean().optional().default(true),
+  remaining: z.string().trim().min(1).max(1000).optional(),
+  nextAction: z.string().trim().min(1).max(300).optional(),
+  completedStepId: z.string().trim().min(1).optional(),
+  // Completing a focus session must NEVER silently complete the parent task.
+  markTaskDone: z.boolean().optional().default(false),
   notes: z.string().trim().max(1000).optional(),
 });
 

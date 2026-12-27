@@ -123,6 +123,37 @@ class FocusSessionItem {
   }
 }
 
+class TaskStepItem {
+  const TaskStepItem({
+    required this.id,
+    required this.taskId,
+    required this.title,
+    required this.position,
+    required this.isCompleted,
+    this.completedAt,
+  });
+
+  final String id;
+  final String taskId;
+  final String title;
+  final int position;
+  final bool isCompleted;
+  final DateTime? completedAt;
+
+  factory TaskStepItem.fromJson(Map<String, dynamic> json) {
+    return TaskStepItem(
+      id: (json['id'] as String?) ?? '',
+      taskId: (json['taskId'] as String?) ?? '',
+      title: (json['title'] as String?) ?? '',
+      position: (json['position'] as num?)?.toInt() ?? 0,
+      isCompleted: (json['isCompleted'] as bool?) ?? false,
+      completedAt: json['completedAt'] is String
+          ? DateTime.tryParse(json['completedAt'] as String)
+          : null,
+    );
+  }
+}
+
 class RestartContextDetail {
   const RestartContextDetail({
     this.sessionId,
@@ -133,6 +164,8 @@ class RestartContextDetail {
     this.lastSessionStatus,
     this.lastBlocker,
     required this.completedWork,
+    this.steps = const <TaskStepItem>[],
+    this.nextUnfinishedStep,
     this.remainingWork,
     this.suggestedNextAction,
     required this.totalActiveSeconds,
@@ -149,6 +182,8 @@ class RestartContextDetail {
   final String? lastSessionStatus;
   final String? lastBlocker;
   final List<FocusProgressItem> completedWork;
+  final List<TaskStepItem> steps;
+  final TaskStepItem? nextUnfinishedStep;
   final String? remainingWork;
   final String? suggestedNextAction;
   final int totalActiveSeconds;
@@ -159,6 +194,8 @@ class RestartContextDetail {
   factory RestartContextDetail.fromJson(Map<String, dynamic> json) {
     final task = json['task'];
     final completed = json['completedWork'];
+    final rawSteps = json['steps'];
+    final rawNextStep = json['nextUnfinishedStep'];
     final interruption = json['lastInterruption'];
     final intervention = json['intervention'];
 
@@ -180,6 +217,15 @@ class RestartContextDetail {
               .map(FocusProgressItem.fromJson)
               .toList(growable: false)
           : const <FocusProgressItem>[],
+      steps: rawSteps is List
+          ? rawSteps
+              .whereType<Map<String, dynamic>>()
+              .map(TaskStepItem.fromJson)
+              .toList(growable: false)
+          : const <TaskStepItem>[],
+      nextUnfinishedStep: rawNextStep is Map<String, dynamic>
+          ? TaskStepItem.fromJson(rawNextStep)
+          : null,
       remainingWork: json['remainingWork'] as String?,
       suggestedNextAction: json['suggestedNextAction'] as String?,
       totalActiveSeconds: (json['totalActiveSeconds'] as num?)?.toInt() ?? 0,

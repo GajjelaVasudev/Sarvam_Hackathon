@@ -107,16 +107,55 @@ class FocusApi {
   Future<void> completeSession({
     required String sessionId,
     String? summary,
-    bool markTaskDone = true,
+    String? remaining,
+    String? nextAction,
+    String? completedStepId,
+    // Completing a focus session must NEVER auto-complete the parent task.
+    bool markTaskDone = false,
   }) {
     return _client.post<void>(
       '/api/sessions/$sessionId/complete',
       body: <String, dynamic>{
         if (summary != null && summary.trim().isNotEmpty)
           'summary': summary.trim(),
+        if (remaining != null && remaining.trim().isNotEmpty)
+          'remaining': remaining.trim(),
+        if (nextAction != null && nextAction.trim().isNotEmpty)
+          'nextAction': nextAction.trim(),
+        if (completedStepId != null && completedStepId.trim().isNotEmpty)
+          'completedStepId': completedStepId.trim(),
         'markTaskDone': markTaskDone,
       },
       parser: (_) {},
+    );
+  }
+
+  Future<List<TaskStepItem>> getTaskSteps(String taskId) {
+    return _client.get<List<TaskStepItem>>(
+      '/api/tasks/$taskId/steps',
+      parser: (data) {
+        if (data is Map<String, dynamic> && data['steps'] is List) {
+          return (data['steps'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map(TaskStepItem.fromJson)
+              .toList(growable: false);
+        }
+        return const <TaskStepItem>[];
+      },
+    );
+  }
+
+  Future<TaskStepItem> setTaskStepCompleted({
+    required String taskId,
+    required String stepId,
+    required bool isCompleted,
+  }) {
+    return _client.patch<TaskStepItem>(
+      '/api/tasks/$taskId/steps/$stepId',
+      body: <String, dynamic>{'isCompleted': isCompleted},
+      parser: (data) => TaskStepItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
     );
   }
 

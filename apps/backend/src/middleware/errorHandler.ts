@@ -8,6 +8,7 @@ import { CalendarError } from '../modules/calendar/calendar.errors.js';
 import { GmailError } from '../modules/gmail/gmail.errors.js';
 import { RecommendationHistoryNotFoundError } from '../modules/recommendations/recommendation-history.store.js';
 import { InvalidTaskTransitionError } from '../modules/recommendations/task.state-machine.js';
+import { TaskStepNotFoundError } from '../modules/recommendations/task-steps.store.js';
 import { TaskNotFoundError } from '../modules/recommendations/task.store.js';
 import { FocusSessionError } from '../modules/sessions/focus-session.errors.js';
 import { SarvamError } from '../modules/sarvam/sarvam.errors.js';
@@ -45,11 +46,15 @@ export function errorHandler(
     return;
   }
 
-  if (err instanceof TaskNotFoundError || err instanceof RecommendationHistoryNotFoundError) {
+  if (
+    err instanceof TaskNotFoundError ||
+    err instanceof TaskStepNotFoundError ||
+    err instanceof RecommendationHistoryNotFoundError
+  ) {
     res.status(404).json({
       success: false,
       error: {
-        code: 'TASK_NOT_FOUND',
+        code: err instanceof TaskStepNotFoundError ? 'TASK_STEP_NOT_FOUND' : 'TASK_NOT_FOUND',
         message: err.message,
       },
     });

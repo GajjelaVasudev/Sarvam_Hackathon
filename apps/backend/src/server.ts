@@ -11,6 +11,7 @@ import { GmailService } from './modules/gmail/gmail.service.js';
 import { GmailStore } from './modules/gmail/gmail.store.js';
 import { RecommendationHistoryStore } from './modules/recommendations/recommendation-history.store.js';
 import { RecommendationService } from './modules/recommendations/recommendation.service.js';
+import { TaskStepsStore } from './modules/recommendations/task-steps.store.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
 import { FocusSessionService } from './modules/sessions/focus-session.service.js';
 import { RestartContextService } from './modules/sessions/restart-context.service.js';
@@ -58,6 +59,7 @@ const calendarClient = new CalendarClient({ timeoutMs: config.CALENDAR_TIMEOUT_M
 const calendarService = new CalendarService(calendarOAuth, calendarClient);
 
 const taskStore = new TaskStore(sessionStore.db);
+const taskStepsStore = new TaskStepsStore(sessionStore.db);
 const recommendationHistoryStore = new RecommendationHistoryStore(sessionStore.db);
 const recommendationService = new RecommendationService(
   taskStore,
@@ -92,6 +94,7 @@ const app = createApp({
   calendarOAuth,
   calendarService,
   recommendationService,
+  taskStepsStore,
   focusSessionService,
   restartContextService,
   taskUnderstandingService,

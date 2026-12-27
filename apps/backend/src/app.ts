@@ -27,6 +27,7 @@ import type { CalendarOAuthService } from './modules/calendar/calendar.oauth.js'
 import type { CalendarService } from './modules/calendar/calendar.service.js';
 import type { GmailService } from './modules/gmail/gmail.service.js';
 import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
+import type { TaskStepsStore } from './modules/recommendations/task-steps.store.js';
 import type { FocusSessionService } from './modules/sessions/focus-session.service.js';
 import type { RestartContextService } from './modules/sessions/restart-context.service.js';
 import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
@@ -41,6 +42,7 @@ export interface CreateAppOptions {
   calendarOAuth?: CalendarOAuthService;
   calendarService?: CalendarService;
   recommendationService?: RecommendationService;
+  taskStepsStore?: TaskStepsStore;
   focusSessionService?: FocusSessionService;
   restartContextService?: RestartContextService;
   taskUnderstandingService?: TaskUnderstandingService;
@@ -160,7 +162,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
   if (options.recommendationService) {
     app.use(
       '/api/tasks',
-      createTasksRouter(options.recommendationService, options.restartContextService),
+      createTasksRouter(
+        options.recommendationService,
+        options.restartContextService,
+        options.taskStepsStore,
+      ),
     );
     app.use('/api/calendar', createRecommendationsRouter(options.recommendationService));
   }

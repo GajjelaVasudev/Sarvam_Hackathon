@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { BlockerCategory } from '../agent/agent.schemas.js';
+import { TaskStepsStore, type TaskStepRecord } from '../recommendations/task-steps.store.js';
 import { TaskNotFoundError } from '../recommendations/task.store.js';
 import type { TaskStatus } from '../recommendations/task.types.js';
 import { FocusSessionError } from './focus-session.errors.js';
@@ -25,6 +26,8 @@ export interface RestartContext {
   remainingWork: string | null;
   suggestedNextAction: string | null;
   needsNextActionPrompt: boolean;
+  steps: TaskStepRecord[];
+  nextUnfinishedStep: TaskStepRecord | null;
   totalActiveSeconds: number;
   lastSessionActiveSeconds: number;
   sessionCount: number;
@@ -241,14 +244,19 @@ export class RestartContextService {
       if (latestProgressNextAction && latestProgressRemaining) break;
     }
 
+    const stepsStore = new TaskStepsStore(this.db);
+    const steps = task ? stepsStore.listByTask(task.id) : [];
+    const nextUnfinishedStep = steps.find((st) => !st.isCompleted) ?? null;
+
     const remainingWork = primarySession?.remaining_work?.trim() || latestProgressRemaining || null;
-    const isCompleted =
-      task?.status === 'DONE' || primarySession?.focus_status === 'COMPLETED';
+    // A completed focus session does NOT mean the parent task is completed!
+    const isCompleted = task?.status === 'DONE';
 
     const suggestedNextAction = isCompleted
       ? null
       : latestProgressNextAction ||
         primarySession?.next_action?.trim() ||
+        nextUnfinishedStep?.title ||
         task?.next_action?.trim() ||
         primarySession?.first_action?.trim() ||
         null;
@@ -298,6 +306,8 @@ export class RestartContextService {
       remainingWork,
       suggestedNextAction,
       needsNextActionPrompt,
+      steps,
+      nextUnfinishedStep,
       totalActiveSeconds,
       lastSessionActiveSeconds,
       sessionCount: allSessions.length,
