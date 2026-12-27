@@ -204,19 +204,25 @@ Locked in for Phase 1 implementation:
   - Rebuilt ARM64 debug APK with USB-forwarded `--dart-define=API_BASE_URL=http://127.0.0.1:3000`.
   - Added `STITCH_VISUAL_FIDELITY.md` checklist covering all 13 canonical screens.
 
-### Phase 6: Profile & External Integrations (`07` + Gmail Assist)
-- **Dependencies:** Phase 1–3.
-- **Files/modules:** `lib/features/profile/*`, `lib/features/gmail_assist/*` (optional sheet/sub-view).
-- **Backend integration:**
-  - `GET /api/calendar/status`, `GET /api/calendar/auth/url`, `POST /api/calendar/disconnect`.
-  - `GET /api/gmail/status`, `GET /api/gmail/auth/url`, `POST /api/gmail/disconnect`.
-  - Optional Gmail assist sheet: `POST /api/gmail/emails/search`, `POST /api/gmail/emails/:id/understand`, `POST /api/gmail/drafts`, `PATCH /api/gmail/drafts/:id`, `POST /api/gmail/drafts/:id/approve`, `POST /api/gmail/drafts/:id/send`, `POST /api/gmail/drafts/:id/reconcile`.
-- **Acceptance criteria:**
-  - Real connection status pills for **both** Google Calendar and Gmail (no static hardcoded `Connected`).
-  - Connecting opens OAuth URL via `url_launcher` and re-polls `/status` on app resume; disconnecting calls backend `/disconnect`.
-  - Gmail send always enforces explicit approval preview (never auto-sends).
-  - Stats tiles (`This week`, `Completed`, `On time`) computed transparently from `/api/sessions/history` + `/api/tasks` (honestly mark `On time` as unavailable if no backend metric supports it).
-  - Local preferences (`Theme`, `Language`, `Gentle nudges`) persist in `SharedPreferences`.
+### Phase 6: Profile & External Integrations (`07` + OAuth Controls) (**Implemented — Verifying**)
+- **Dependencies:** Phases 1–3, `url_launcher`.
+- **Files/modules:**
+  - `lib/core/models/integration_models.dart`
+  - `lib/core/services/integrations_api.dart`
+  - `lib/features/profile/profile_screen.dart`
+  - `lib/core/storage/local_prefs.dart` (`displayName`, `defaultFocusMinutes`, `themeMode`, `languageCode`, `gentleNudgesEnabled`)
+  - `test/profile_integrations_test.dart`
+- **Backend integration (real OAuth status, auth URL, disconnect — zero tokens in Flutter):**
+  - `GET /api/calendar/status`, `GET /api/calendar/auth/url`, `POST /api/calendar/disconnect`
+  - `GET /api/gmail/status`, `GET /api/gmail/auth/url`, `POST /api/gmail/disconnect`
+  - `GET /api/sessions/history` + `GET /api/tasks` (honest weekly focus time & completed tasks count)
+- **Voice Capture UX refinements (2026-12-27):**
+  - Removed all visible technical state labels (`Idle`, `Listening`, `Thinking`, `Speaking`, `Disabled`) from `CaptureScreen`.
+  - Upgraded `UnstuckOrb` to continuous phase accumulation + smooth per-frame parameter lerping (zero jumps/resets).
+  - Refined atmospheric aurora lighting to soft multi-layered drifting radial gradients (`Listening: 1.0`, `Processing: 0.42`, `Speaking: 0.78`, violet undertone ≤ `0.14`).
+- **Honest gaps (not faked):**
+  - No `On time %` metric or multi-user `Sign out` (`U-006`) backend APIs exist yet.
+  - Calendar remains read-only (no focus-block event writes on backend).
 
 ### Phase 7: Contextual Loading, Dialogs, Empty & Error States (`10`, `11`, `12`)
 - **Dependencies:** Phases 2–6.

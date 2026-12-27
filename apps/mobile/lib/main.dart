@@ -1,25 +1,21 @@
 import 'package:flutter/material.dart';
 
 import 'app/theme/unstuck_motion.dart';
-import 'app/theme/unstuck_spacing.dart';
 import 'app/theme/unstuck_theme.dart';
-import 'app/theme/unstuck_typography.dart';
-import 'app/theme/unstuck_colors.dart';
 import 'core/models/capture_models.dart';
 import 'core/models/unstuck_models.dart';
 import 'core/network/api_client.dart';
 import 'core/services/capture_api.dart';
 import 'core/services/focus_api.dart';
+import 'core/services/integrations_api.dart';
 import 'core/services/unstuck_api.dart';
 import 'core/storage/local_prefs.dart';
-import 'core/widgets/glass_surface.dart';
 import 'core/widgets/unstuck_bottom_dock.dart';
-import 'core/widgets/unstuck_canvas.dart';
 import 'core/widgets/unstuck_overlays.dart';
-import 'core/widgets/unstuck_wordmark.dart';
 import 'features/capture/capture_screen.dart';
 import 'features/focus/focus_session_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/profile/profile_screen.dart';
 import 'features/restart/restart_screen.dart';
 import 'features/review/review_screen.dart';
 import 'features/splash_onboarding/onboarding_screen.dart';
@@ -44,6 +40,7 @@ class UnstuckApp extends StatefulWidget {
     this.api,
     this.captureApi,
     this.focusApi,
+    this.integrationsApi,
     this.splashAutoAdvanceDelay,
   });
 
@@ -51,6 +48,7 @@ class UnstuckApp extends StatefulWidget {
   final UnstuckApi? api;
   final CaptureApi? captureApi;
   final FocusApi? focusApi;
+  final IntegrationsApi? integrationsApi;
   final Duration? splashAutoAdvanceDelay;
 
   @override
@@ -62,6 +60,8 @@ class _UnstuckAppState extends State<UnstuckApp> {
   late final UnstuckApi _api = widget.api ?? UnstuckApi(_client);
   late final CaptureApi _captureApi = widget.captureApi ?? CaptureApi(_client);
   late final FocusApi _focusApi = widget.focusApi ?? FocusApi(_client);
+  late final IntegrationsApi _integrationsApi =
+      widget.integrationsApi ?? IntegrationsApi(_client);
   late ThemeMode _themeMode = widget.prefs?.themeMode == ThemeMode.system
       ? ThemeMode.light
       : (widget.prefs?.themeMode ?? ThemeMode.light);
@@ -117,6 +117,8 @@ class _UnstuckAppState extends State<UnstuckApp> {
               api: _api,
               captureApi: _captureApi,
               focusApi: _focusApi,
+              integrationsApi: _integrationsApi,
+              prefs: widget.prefs,
               isDark: isDark,
               onToggleTheme: _toggleTheme,
             ),
@@ -132,6 +134,8 @@ class _MainAppShell extends StatefulWidget {
     required this.api,
     required this.captureApi,
     required this.focusApi,
+    required this.integrationsApi,
+    required this.prefs,
     required this.isDark,
     required this.onToggleTheme,
   });
@@ -139,6 +143,8 @@ class _MainAppShell extends StatefulWidget {
   final UnstuckApi api;
   final CaptureApi captureApi;
   final FocusApi focusApi;
+  final IntegrationsApi integrationsApi;
+  final LocalPrefs? prefs;
   final bool isDark;
   final VoidCallback onToggleTheme;
 
@@ -353,7 +359,10 @@ class _MainAppShellState extends State<_MainAppShell> {
             _openRestart(sessionId: sessionId, taskId: taskId);
           },
         ),
-      UnstuckDockTab.profile => _ProfilePlaceholder(
+      UnstuckDockTab.profile => ProfileScreen(
+          key: ValueKey<String>('profile_$_refreshSeed'),
+          integrationsApi: widget.integrationsApi,
+          prefs: widget.prefs,
           isDark: widget.isDark,
           onToggleTheme: widget.onToggleTheme,
         ),
@@ -366,71 +375,6 @@ class _MainAppShellState extends State<_MainAppShell> {
         activeTab: _activeTab,
         onTabSelected: (tab) => setState(() => _activeTab = tab),
         onCapturePressed: _openCaptureFlow,
-      ),
-    );
-  }
-}
-
-class _ProfilePlaceholder extends StatelessWidget {
-  const _ProfilePlaceholder({
-    required this.isDark,
-    required this.onToggleTheme,
-  });
-
-  final bool isDark;
-  final VoidCallback onToggleTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = UnstuckPalette.of(context);
-    return UnstuckCanvas(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          UnstuckSpacing.pageMargin,
-          UnstuckSpacing.gutterMd,
-          UnstuckSpacing.pageMargin,
-          UnstuckSpacing.dockedBottomClearance,
-        ),
-        children: <Widget>[
-          const UnstuckWordmark(),
-          const SizedBox(height: UnstuckSpacing.section),
-          GlassSurface(
-            variant: GlassVariant.light,
-            padding: const EdgeInsets.all(UnstuckSpacing.gutterLg),
-            onTap: onToggleTheme,
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                  size: 20,
-                  color: palette.accentText,
-                ),
-                const SizedBox(width: UnstuckSpacing.gutterMd),
-                Expanded(
-                  child: Text(
-                    isDark ? 'Switch to light mode' : 'Switch to dark mode',
-                    style: UnstuckTypography.titleMd(
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: palette.textSecondary,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterMd),
-          GlassSurface(
-            variant: GlassVariant.quiet,
-            padding: const EdgeInsets.all(UnstuckSpacing.gutterLg),
-            child: Text(
-              'Calendar, Gmail, and full Profile preferences arrive in Phase 6.',
-              style: UnstuckTypography.bodyMd(color: palette.textSecondary),
-            ),
-          ),
-        ],
       ),
     );
   }

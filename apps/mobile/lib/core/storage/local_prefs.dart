@@ -10,6 +10,8 @@ class LocalPrefs {
   static const String keyOnboardingCompleted = 'unstuck_onboarding_completed';
   static const String keyLanguageCode = 'unstuck_language_code';
   static const String keyGentleNudges = 'unstuck_gentle_nudges';
+  static const String keyDisplayName = 'unstuck_display_name';
+  static const String keyDefaultFocusMinutes = 'unstuck_default_focus_minutes';
 
   final SharedPreferences _prefs;
 
@@ -50,4 +52,15 @@ class LocalPrefs {
 
   Future<void> setGentleNudgesEnabled(bool value) =>
       _prefs.setBool(keyGentleNudges, value);
+
+  String get displayName => _prefs.getString(keyDisplayName) ?? '';
+
+  Future<void> setDisplayName(String value) =>
+      _prefs.setString(keyDisplayName, value.trim());
+
+  int get defaultFocusMinutes =>
+      _prefs.getInt(keyDefaultFocusMinutes) ?? 25;
+
+  Future<void> setDefaultFocusMinutes(int minutes) =>
+      _prefs.setInt(keyDefaultFocusMinutes, minutes);
 }
