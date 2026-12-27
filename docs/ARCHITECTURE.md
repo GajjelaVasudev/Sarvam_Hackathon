@@ -1,55 +1,49 @@
-# Architecture
+# Unstuck Architecture
 
-> **Status:** Phase 4 implemented in `apps/backend/` (Sarvam 105B + Saaras STT + Bulbul TTS + deterministic agent policy + execution state machine + SQLite persistence + Gmail OAuth/API module). Live Gmail verification awaits Google Cloud credentials. Flutter UI and Google Calendar remain deferred.
+## Overview
 
-## Implemented vs. Proposed
+Unstuck is a two-tier monorepo application:
+- **`apps/mobile`**: Flutter Android client (presentation, local preferences, audio capture/playback, Dio HTTP client).
+- **`apps/backend`**: Node.js + Express + TypeScript API server owning all business rules, SQLite persistence, Sarvam AI integrations, and Google OAuth tokens.
 
-| Layer / Component | Status | Notes |
-| --- | --- | --- |
-| Repository structure & docs | **Implemented** | Folder layout, tracking files, `.gitignore`, `.env.example`, `LICENSE` |
-| Backend foundation (`apps/backend/`) | **Implemented** | Node.js, Express, TypeScript, Zod, Helmet, CORS, centralized error handling |
-| Sarvam 105B (`src/modules/sarvam/`) | **Implemented & Live-Verified** | `POST https://api.sarvam.ai/v2/chat/completions` (`reasoning_effort: "none"`) |
-| Saaras STT (`src/modules/saaras/`) | **Implemented** | `POST https://api.sarvam.ai/speech-to-text` (`saaras:v4`, `multipart/form-data`) |
-| Bulbul TTS (`src/modules/bulbul/`) | **Implemented** | `POST https://api.sarvam.ai/text-to-speech` (`bulbul:v3`, base64 audio) |
-| Agent policy & state machine | **Implemented** | `intervention.policy.ts`, `session.state-machine.ts`, `SessionRepository` |
-| API Routes | **Implemented** | `/health`, `/api/diagnostics/sarvam`, `/api/agent/understand`, `/api/speech/*`, `/api/sessions/*` |
-| Automated tests (mocked & SQLite) | **Implemented** | `node:test` + `tsx`, zero live credits consumed |
-| Mobile client (`apps/mobile/`) | **Proposed** | Flutter and Dart (later phase) |
-| Database | **Implemented (SQLite MVP)** | `src/db/database.ts` + `src/db/sqlite-session.store.ts` (`node:sqlite`, WAL mode, migrations); swappable to PostgreSQL via `SessionRepository` |
-| Gmail integration (`src/modules/gmail/`) | **Implemented (Pending Live OAuth)** | Google OAuth 2.0, encrypted tokens (AES-256-GCM), search, Sarvam untrusted email parsing, drafts, explicit approval send + verification |
-| Google Calendar | **Proposed** | Phase 5 |
+## High-Level System Layers
 
-## Backend Module Structure (`apps/backend/src/`)
+```mermaid
+flowchart TB
+  subgraph Mobile["Flutter Mobile (apps/mobile)"]
+    UI["Feature Screens (Splash, Onboarding, Home, Capture, Review, Focus, Restart, Tasks, Profile)"]
+    Widgets["Shared Widgets (UnstuckCanvas, GlassSurface, UnstuckButton, UnstuckBottomDock, UnstuckMicButton, UnstuckSpeakButton)"]
+    Services["API Wrappers (UnstuckApi, CaptureApi, FocusApi, IntegrationsApi, VoiceRecorderService)"]
+    Prefs["LocalPrefs (SharedPreferences)"]
+  end
 
-```text
-src/
-├── config/env.ts                     # Zod-validated env config (105B, Saaras, Bulbul)
-├── modules/
-│   ├── sarvam/                       # Sarvam 105B client, service, types, shared errors
-│   ├── saaras/                       # Saaras STT client, service, types
-│   ├── bulbul/                       # Bulbul TTS client, service, types
-│   └── agent/
-│       ├── agent.schemas.ts          # 7 blockers, session state & request/response schemas
-│       ├── intervention.policy.ts    # Deterministic interventions & first-action guardrails
-│       ├── session.state-machine.ts  # Lifecycle transitions & validation
-│       ├── session.store.ts          # In-memory store (DB deferred)
-│       └── agent.service.ts          # Understand, fallback, clarify, correct, progress, park/resume
-├── routes/
-│   ├── health.routes.ts
-│   ├── diagnostics.routes.ts
-│   ├── agent.routes.ts               # POST /api/agent/understand
-│   ├── speech.routes.ts              # POST /api/speech/{transcribe,understand,synthesize}
-│   └── sessions.routes.ts            # /api/sessions lifecycle + /:id/speak
-├── middleware/
-│   ├── validate.ts
-│   └── errorHandler.ts
-├── utils/logger.ts                   # Secret-redacting JSON logger (no audio/text/key leaks)
-├── app.ts
-└── server.ts
+  subgraph Backend["Node.js + Express Backend (apps/backend)"]
+    Routes["Express Routers (/api/tasks, /api/sessions, /api/speech, /api/calendar, /api/gmail, /api/agent)"]
+    Domain["Services (TaskUnderstanding, NextStep, FocusSession, RestartContext, Intervention, Recommendation)"]
+    DB[("SQLite (node:sqlite)")]
+  end
+
+  UI --> Widgets
+  UI --> Services
+  UI --> Prefs
+  Services -->|"Dio JSON over HTTP"| Routes
+  Routes --> Domain
+  Domain --> DB
 ```
 
-## Key Architectural Principles
+## Key Architectural Invariants
 
-- **Separate protocol clients:** `sarvam`, `saaras`, and `bulbul` keep their distinct REST/multipart/JSON contracts independent while sharing `SarvamError`, HTTP error classification, and safe logging.
-- **Deterministic policy over LLM output:** `sarvam-105b` interprets; TypeScript code enforces blocker categories, intervention selection, clarification caps, first-action quality, and state transitions.
-- **On-demand TTS:** Bulbul is called only when requested (`/api/speech/synthesize` or `/api/sessions/:id/speak`), conserving credits.
+1. **Decoupled Completion Lifecycle:**
+   - Ending a focus session (`POST /api/sessions/:id/complete`) defaults `markTaskDone` to `false`.
+   - Individual `task_steps` completion is confirmed explicitly via `completedStepId` or `PATCH /api/tasks/:id/steps/:stepId`.
+   - A parent task only becomes `DONE` when the user explicitly confirms full task completion.
+2. **Reuse-First Credit Discipline:**
+   - `NextStepService` checks `generation_idempotency_key` and existing unfinished steps (`IN_PROGRESS`/`TODO`) before calling Sarvam 105B.
+3. **Deterministic Guardrails Around AI:**
+   - Calendar availability, task recommendation ranking, state transitions, anti-repetition checks, and intervention strategy weighting are deterministic TypeScript code.
+   - Sarvam 105B handles semantic understanding and contextual tailoring with strict Zod schema validation and explicit fallback/recovery states.
+4. **Secret Isolation:**
+   - Mobile only knows `API_BASE_URL` (passed at compile time via `--dart-define`).
+   - Sarvam keys and AES-256-GCM encrypted Google OAuth tokens never leave the backend.
+5. **Single-User MVP Scope:**
+   - Local SQLite database with no multi-user authentication yet (`U-006`).
