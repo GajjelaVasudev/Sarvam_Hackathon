@@ -45,6 +45,7 @@ class FocusSessionItem {
   const FocusSessionItem({
     required this.id,
     this.taskId,
+    this.stepId,
     required this.title,
     this.blocker,
     required this.status,
@@ -63,6 +64,7 @@ class FocusSessionItem {
 
   final String id;
   final String? taskId;
+  final String? stepId;
   final String title;
   final String? blocker;
   final FocusStatus status;
@@ -91,6 +93,7 @@ class FocusSessionItem {
     return FocusSessionItem(
       id: (json['id'] as String?) ?? '',
       taskId: json['taskId'] as String?,
+      stepId: json['stepId'] as String?,
       title: (json['title'] as String?) ?? 'Focus session',
       blocker: json['blocker'] as String?,
       status: FocusStatusX.fromApi(json['focusStatus']),
@@ -128,7 +131,12 @@ class TaskStepItem {
     required this.id,
     required this.taskId,
     required this.title,
+    this.actionDescription,
+    this.expectedOutcome,
+    this.suggestedMinutes,
+    this.reason,
     required this.position,
+    this.status = 'TODO',
     required this.isCompleted,
     this.completedAt,
   });
@@ -136,19 +144,62 @@ class TaskStepItem {
   final String id;
   final String taskId;
   final String title;
+  final String? actionDescription;
+  final String? expectedOutcome;
+  final int? suggestedMinutes;
+  final String? reason;
   final int position;
+  final String status; // 'TODO' | 'IN_PROGRESS' | 'DONE' | 'PARKED'
   final bool isCompleted;
   final DateTime? completedAt;
 
   factory TaskStepItem.fromJson(Map<String, dynamic> json) {
+    final completed = (json['isCompleted'] as bool?) ?? false;
     return TaskStepItem(
       id: (json['id'] as String?) ?? '',
       taskId: (json['taskId'] as String?) ?? '',
       title: (json['title'] as String?) ?? '',
+      actionDescription: json['actionDescription'] as String?,
+      expectedOutcome: json['expectedOutcome'] as String?,
+      suggestedMinutes: (json['suggestedMinutes'] as num?)?.toInt(),
+      reason: json['reason'] as String?,
       position: (json['position'] as num?)?.toInt() ?? 0,
-      isCompleted: (json['isCompleted'] as bool?) ?? false,
+      status: (json['status'] as String?) ?? (completed ? 'DONE' : 'TODO'),
+      isCompleted: completed,
       completedAt: json['completedAt'] is String
           ? DateTime.tryParse(json['completedAt'] as String)
+          : null,
+    );
+  }
+}
+
+class NextStepGenerationResult {
+  const NextStepGenerationResult({
+    required this.taskId,
+    required this.reused,
+    required this.source,
+    required this.needsClarification,
+    this.clarificationQuestion,
+    this.step,
+  });
+
+  final String taskId;
+  final bool reused;
+  final String source;
+  final bool needsClarification;
+  final String? clarificationQuestion;
+  final TaskStepItem? step;
+
+  factory NextStepGenerationResult.fromJson(Map<String, dynamic> json) {
+    final rawStep = json['step'];
+    return NextStepGenerationResult(
+      taskId: (json['taskId'] as String?) ?? '',
+      reused: (json['reused'] as bool?) ?? false,
+      source: (json['source'] as String?) ?? 'sarvam',
+      needsClarification: (json['needsClarification'] as bool?) ?? false,
+      clarificationQuestion: json['clarificationQuestion'] as String?,
+      step: rawStep is Map<String, dynamic>
+          ? TaskStepItem.fromJson(rawStep)
           : null,
     );
   }

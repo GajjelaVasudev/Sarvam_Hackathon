@@ -11,6 +11,11 @@ import {
 } from '../modules/recommendations/task-steps.store.js';
 import type { RestartContextService } from '../modules/sessions/restart-context.service.js';
 import {
+  generateNextStepRequestSchema,
+  type GenerateNextStepRequest,
+  type NextStepService,
+} from '../modules/tasks/next-step.service.js';
+import {
   createTaskSchema,
   recommendationRequestSchema,
   updateRecommendationOutcomeSchema,
@@ -25,6 +30,7 @@ export function createTasksRouter(
   recommendationService: RecommendationService,
   restartContextService?: RestartContextService,
   taskStepsStore?: TaskStepsStore,
+  nextStepService?: NextStepService,
 ): Router {
   const router = Router();
 
@@ -120,6 +126,24 @@ export function createTasksRouter(
         next(err);
       }
     });
+  }
+
+  if (nextStepService) {
+    router.post(
+      '/:id/next-step',
+      validateBody(generateNextStepRequestSchema),
+      async (req, res, next) => {
+        try {
+          const result = await nextStepService.generateNextStep(
+            req.params.id,
+            req.body as GenerateNextStepRequest,
+          );
+          res.status(200).json({ success: true, data: result });
+        } catch (err) {
+          next(err);
+        }
+      },
+    );
   }
 
   return router;

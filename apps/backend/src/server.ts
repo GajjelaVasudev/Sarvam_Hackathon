@@ -19,6 +19,7 @@ import { SaarasClient } from './modules/saaras/saaras.client.js';
 import { SaarasService } from './modules/saaras/saaras.service.js';
 import { SarvamClient } from './modules/sarvam/sarvam.client.js';
 import { SarvamService } from './modules/sarvam/sarvam.service.js';
+import { NextStepService } from './modules/tasks/next-step.service.js';
 import { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 import { logger } from './utils/logger.js';
 
@@ -68,6 +69,7 @@ const recommendationService = new RecommendationService(
 );
 const focusSessionService = new FocusSessionService(sessionStore.db);
 const restartContextService = new RestartContextService(sessionStore.db);
+const nextStepService = new NextStepService(sessionStore.db, sarvamService);
 
 const saarasService = new SaarasService(
   new SaarasClient({
@@ -95,6 +97,7 @@ const app = createApp({
   calendarService,
   recommendationService,
   taskStepsStore,
+  nextStepService,
   focusSessionService,
   restartContextService,
   taskUnderstandingService,

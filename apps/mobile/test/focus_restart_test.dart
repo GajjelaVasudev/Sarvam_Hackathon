@@ -25,12 +25,14 @@ class _FakeFocusApi extends FocusApi {
   @override
   Future<FocusSessionItem> startSession({
     required String taskId,
+    String? stepId,
     String? firstAction,
     int? plannedMinutes,
   }) async {
     session = FocusSessionItem(
       id: 'sess_1',
       taskId: taskId,
+      stepId: stepId,
       title: 'DBMS Assignment',
       status: FocusStatus.active,
       firstAction: firstAction ?? 'Write one normalization example.',

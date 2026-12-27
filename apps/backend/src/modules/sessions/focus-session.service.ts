@@ -19,6 +19,7 @@ import type {
 interface FocusSessionRow {
   id: string;
   task_id: string | null;
+  step_id: string | null;
   recommendation_history_id: string | null;
   task: string | null;
   original_intention: string;
@@ -128,17 +129,42 @@ export class FocusSessionService {
         .prepare("UPDATE tasks SET status = 'IN_PROGRESS', updated_at = ? WHERE id = ?")
         .run(now, taskRow.id);
 
+      // Resolve and activate the target step when steps exist
+      const stepsStore = new TaskStepsStore(this.db);
+      let activeStep: TaskStepRecord | null = null;
+      if (input.stepId) {
+        const candidate = stepsStore.get(input.stepId, taskRow.id);
+        if (!candidate) {
+          throw new FocusSessionError({
+            code: 'INVALID_STEP',
+            message: `Task step not found for this task: ${input.stepId}`,
+            httpStatus: 404,
+          });
+        }
+        activeStep = stepsStore.activateStep(taskRow.id, candidate.id);
+      } else {
+        const nextStep = stepsStore.getNextUnfinished(taskRow.id);
+        if (nextStep) {
+          activeStep = stepsStore.activateStep(taskRow.id, nextStep.id);
+        }
+      }
+
       const id = crypto.randomUUID();
-      const firstAction = input.firstAction ?? taskRow.next_action ?? null;
+      const firstAction =
+        input.firstAction ??
+        activeStep?.actionDescription ??
+        activeStep?.title ??
+        taskRow.next_action ??
+        null;
 
       this.db
         .prepare(
           `INSERT INTO sessions (
             id, state, original_intention, source, task, blocker,
-            first_action, next_action, task_id, recommendation_history_id,
+            first_action, next_action, task_id, step_id, recommendation_history_id,
             planned_minutes, focus_status, started_at, last_resumed_at,
             active_seconds, version, created_at, updated_at
-          ) VALUES (?, 'WORKING', ?, 'text', ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, 0, 1, ?, ?)`,
+          ) VALUES (?, 'WORKING', ?, 'text', ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, 0, 1, ?, ?)`,
         )
         .run(
           id,
@@ -148,8 +174,9 @@ export class FocusSessionService {
           firstAction,
           firstAction,
           taskRow.id,
+          activeStep?.id ?? null,
           input.recommendationHistoryId ?? null,
-          input.plannedMinutes ?? null,
+          input.plannedMinutes ?? activeStep?.suggestedMinutes ?? null,
           now,
           now,
           now,
@@ -573,6 +600,7 @@ export class FocusSessionService {
     return {
       id: row.id,
       taskId: row.task_id,
+      stepId: row.step_id ?? null,
       recommendationHistoryId: row.recommendation_history_id,
       title: row.task ?? row.original_intention,
       blocker: row.blocker,

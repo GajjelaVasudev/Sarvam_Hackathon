@@ -30,6 +30,7 @@ import type { RecommendationService } from './modules/recommendations/recommenda
 import type { TaskStepsStore } from './modules/recommendations/task-steps.store.js';
 import type { FocusSessionService } from './modules/sessions/focus-session.service.js';
 import type { RestartContextService } from './modules/sessions/restart-context.service.js';
+import type { NextStepService } from './modules/tasks/next-step.service.js';
 import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
 
 export interface CreateAppOptions {
@@ -43,6 +44,7 @@ export interface CreateAppOptions {
   calendarService?: CalendarService;
   recommendationService?: RecommendationService;
   taskStepsStore?: TaskStepsStore;
+  nextStepService?: NextStepService;
   focusSessionService?: FocusSessionService;
   restartContextService?: RestartContextService;
   taskUnderstandingService?: TaskUnderstandingService;
@@ -166,6 +168,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
         options.recommendationService,
         options.restartContextService,
         options.taskStepsStore,
+        options.nextStepService,
       ),
     );
     app.use('/api/calendar', createRecommendationsRouter(options.recommendationService));

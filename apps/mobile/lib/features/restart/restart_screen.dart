@@ -45,6 +45,10 @@ class _RestartScreenState extends State<RestartScreen>
     with SingleTickerProviderStateMixin {
   RestartContextDetail? _context;
   bool _loading = true;
+  bool _generatingNext = false;
+  String? _clarificationQuestion;
+  String? _generationError;
+  final TextEditingController _replyController = TextEditingController();
   ApiException? _error;
 
   late final AnimationController _pulseController = AnimationController(
@@ -72,7 +76,59 @@ class _RestartScreenState extends State<RestartScreen>
   @override
   void dispose() {
     _pulseController.dispose();
+    _replyController.dispose();
     super.dispose();
+  }
+
+  Future<void> _generateNextStep({String? clarificationAnswer}) async {
+    final detail = _context;
+    final taskId = detail?.taskId;
+    if (detail == null || taskId == null || _generatingNext) return;
+
+    setState(() {
+      _generatingNext = true;
+      _generationError = null;
+    });
+
+    try {
+      final result = await widget.focusApi.generateNextStep(
+        taskId: taskId,
+        sessionId: detail.sessionId,
+        workSummary: detail.completedWork.isNotEmpty
+            ? detail.completedWork.last.summary
+            : null,
+        clarificationAnswer: clarificationAnswer,
+        idempotencyKey:
+            'nxt_${taskId}_${detail.sessionId ?? "none"}_${DateTime.now().millisecondsSinceEpoch ~/ 5000}',
+      );
+      if (!mounted) return;
+      if (result.needsClarification) {
+        setState(() {
+          _clarificationQuestion = result.clarificationQuestion;
+          _generatingNext = false;
+        });
+        return;
+      }
+      _replyController.clear();
+      setState(() {
+        _clarificationQuestion = null;
+        _generatingNext = false;
+      });
+      await _load();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _generationError = e.message;
+        _generatingNext = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _generationError =
+            'Could not suggest the next step right now. You can enter one manually or retry.';
+        _generatingNext = false;
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -370,9 +426,16 @@ class _RestartScreenState extends State<RestartScreen>
                                             node: _ActivePulseNode(
                                               controller: _pulseController,
                                             ),
-                                            label: 'Pick up here',
+                                            label: detail.nextUnfinishedStep !=
+                                                    null
+                                                ? 'Next up'
+                                                : 'Pick up here',
                                             labelColor: palette.accentText,
-                                            text: detail.suggestedNextAction ??
+                                            text: detail.nextUnfinishedStep
+                                                    ?.actionDescription ??
+                                                detail.nextUnfinishedStep
+                                                    ?.title ??
+                                                detail.suggestedNextAction ??
                                                 detail.restartMessage,
                                             boldText: true,
                                             showConnectorBelow: false,
@@ -412,13 +475,101 @@ class _RestartScreenState extends State<RestartScreen>
                                       ),
                                     ),
                                   ],
+                                  if (detail.taskStatus != 'DONE' &&
+                                      detail.taskId != null &&
+                                      detail.nextUnfinishedStep ==
+                                          null) ...<Widget>[
+                                    const SizedBox(
+                                      height: UnstuckSpacing.gutterMd,
+                                    ),
+                                    GlassSurface(
+                                      variant: GlassVariant.quiet,
+                                      padding: const EdgeInsets.all(
+                                        UnstuckSpacing.gutterMd,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: <Widget>[
+                                          if (_clarificationQuestion !=
+                                              null) ...<Widget>[
+                                            Text(
+                                              _clarificationQuestion!,
+                                              style: UnstuckTypography.bodyMd(
+                                                color: palette.textPrimary,
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              height: UnstuckSpacing.gutterSm,
+                                            ),
+                                            TextField(
+                                              controller: _replyController,
+                                              style: UnstuckTypography.bodyMd(
+                                                color: palette.textPrimary,
+                                              ),
+                                              decoration: InputDecoration(
+                                                hintText:
+                                                    'Share what you finished or want next...',
+                                                hintStyle:
+                                                    UnstuckTypography.bodyMd(
+                                                  color: palette.textSecondary,
+                                                ),
+                                                isDense: true,
+                                                border:
+                                                    const OutlineInputBorder(),
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              height: UnstuckSpacing.gutterSm,
+                                            ),
+                                          ],
+                                          if (_generationError !=
+                                              null) ...<Widget>[
+                                            Text(
+                                              _generationError!,
+                                              style: UnstuckTypography.labelSm(
+                                                color: palette.errorBorder,
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              height: UnstuckSpacing.gutterSm,
+                                            ),
+                                          ],
+                                          UnstuckButton(
+                                            label:
+                                                _clarificationQuestion != null
+                                                    ? 'Update next step'
+                                                    : 'Suggest next step',
+                                            variant:
+                                                UnstuckButtonVariant.secondary,
+                                            compact: true,
+                                            isLoading: _generatingNext,
+                                            onPressed: _generatingNext
+                                                ? null
+                                                : () => _generateNextStep(
+                                                      clarificationAnswer:
+                                                          _replyController.text
+                                                                  .trim()
+                                                                  .isEmpty
+                                                              ? null
+                                                              : _replyController
+                                                                  .text
+                                                                  .trim(),
+                                                    ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
               ),
 
-              if (detail != null) ...<Widget>[
+              if (detail != null && detail.taskStatus != 'DONE') ...<Widget>[
                 UnstuckButton(
-                  label: 'Continue working',
+                  label: detail.lastSessionStatus == 'COMPLETED'
+                      ? 'Start next session'
+                      : 'Continue working',
                   fullWidth: true,
                   leadingIcon: Icons.play_arrow_rounded,
                   onPressed: () => widget.onContinueWorking(detail),

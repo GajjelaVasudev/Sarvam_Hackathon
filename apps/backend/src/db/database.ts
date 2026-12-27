@@ -331,6 +331,28 @@ const MIGRATIONS: Migration[] = [
         ON task_steps(task_id, position ASC);
     `,
   },
+  {
+    version: 10,
+    name: '010_task_step_progression',
+    sql: `
+      ALTER TABLE task_steps ADD COLUMN status TEXT NOT NULL DEFAULT 'TODO' CHECK (status IN ('TODO', 'IN_PROGRESS', 'DONE', 'PARKED'));
+      ALTER TABLE task_steps ADD COLUMN action_description TEXT;
+      ALTER TABLE task_steps ADD COLUMN expected_outcome TEXT;
+      ALTER TABLE task_steps ADD COLUMN suggested_minutes INTEGER;
+      ALTER TABLE task_steps ADD COLUMN reason TEXT;
+      ALTER TABLE task_steps ADD COLUMN source_session_id TEXT;
+      ALTER TABLE task_steps ADD COLUMN generation_idempotency_key TEXT;
+
+      UPDATE task_steps SET status = 'DONE' WHERE is_completed = 1;
+
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_task_steps_generation_key
+        ON task_steps(generation_idempotency_key)
+        WHERE generation_idempotency_key IS NOT NULL;
+
+      ALTER TABLE sessions ADD COLUMN step_id TEXT;
+      CREATE INDEX IF NOT EXISTS idx_sessions_step_id ON sessions(step_id);
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

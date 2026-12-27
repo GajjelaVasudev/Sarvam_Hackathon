@@ -27,6 +27,7 @@ class FocusApi {
 
   Future<FocusSessionItem> startSession({
     required String taskId,
+    String? stepId,
     String? firstAction,
     int? plannedMinutes,
   }) {
@@ -34,6 +35,7 @@ class FocusApi {
       '/api/sessions/start',
       body: <String, dynamic>{
         'taskId': taskId,
+        if (stepId != null && stepId.trim().isNotEmpty) 'stepId': stepId.trim(),
         if (firstAction != null && firstAction.trim().isNotEmpty)
           'firstAction': firstAction.trim(),
         if (plannedMinutes != null) 'plannedMinutes': plannedMinutes,
@@ -154,6 +156,47 @@ class FocusApi {
       '/api/tasks/$taskId/steps/$stepId',
       body: <String, dynamic>{'isCompleted': isCompleted},
       parser: (data) => TaskStepItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
+    );
+  }
+
+  Future<TaskStepItem> addTaskStep({
+    required String taskId,
+    required String title,
+  }) {
+    return _client.post<TaskStepItem>(
+      '/api/tasks/$taskId/steps',
+      body: <String, dynamic>{'title': title.trim()},
+      parser: (data) => TaskStepItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
+    );
+  }
+
+  Future<NextStepGenerationResult> generateNextStep({
+    required String taskId,
+    String? sessionId,
+    String? workSummary,
+    String? clarificationAnswer,
+    bool forceGenerate = false,
+    String? idempotencyKey,
+  }) {
+    return _client.post<NextStepGenerationResult>(
+      '/api/tasks/$taskId/next-step',
+      body: <String, dynamic>{
+        if (sessionId != null && sessionId.trim().isNotEmpty)
+          'sessionId': sessionId.trim(),
+        if (workSummary != null && workSummary.trim().isNotEmpty)
+          'workSummary': workSummary.trim(),
+        if (clarificationAnswer != null &&
+            clarificationAnswer.trim().isNotEmpty)
+          'clarificationAnswer': clarificationAnswer.trim(),
+        'forceGenerate': forceGenerate,
+        if (idempotencyKey != null && idempotencyKey.trim().isNotEmpty)
+          'idempotencyKey': idempotencyKey.trim(),
+      },
+      parser: (data) => NextStepGenerationResult.fromJson(
         data is Map<String, dynamic> ? data : <String, dynamic>{},
       ),
     );

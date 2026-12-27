@@ -22,6 +22,7 @@ export interface FocusProgressEntry {
 export interface FocusSessionRecord {
   id: string;
   taskId: string | null;
+  stepId: string | null;
   recommendationHistoryId: string | null;
   title: string;
   blocker: BlockerCategory | null;
@@ -44,6 +45,7 @@ export interface FocusSessionRecord {
 
 export const startFocusSessionSchema = z.object({
   taskId: z.string({ required_error: 'taskId is required' }).trim().min(1),
+  stepId: z.string().trim().min(1).optional(),
   firstAction: z.string().trim().min(1).max(300).optional(),
   plannedMinutes: z.number().int().min(5).max(480).optional(),
   recommendationHistoryId: z.string().trim().min(1).optional(),
