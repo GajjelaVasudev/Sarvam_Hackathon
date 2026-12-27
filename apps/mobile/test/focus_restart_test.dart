@@ -111,6 +111,7 @@ class _FakeFocusApi extends FocusApi {
     required String sessionId,
     String? explanation,
     String? blocker,
+    String? avoidStrategy,
     bool useAi = true,
   }) async {
     lastStuckBlocker = blocker;
@@ -120,7 +121,9 @@ class _FakeFocusApi extends FocusApi {
       taskId: 'task_1',
       stepId: 'step_1',
       detectedBlocker: blocker ?? 'OVERWHELM',
-      strategy: 'TWO_MINUTE_SLICE',
+      strategy: avoidStrategy == 'TWO_MINUTE_SLICE'
+          ? 'SINGLE_CHECKLIST_ITEM'
+          : 'TWO_MINUTE_SLICE',
       suggestedAction: 'Write just the heading for 2 minutes.',
       expectedMinutes: 2,
       source: 'deterministic',
@@ -535,5 +538,49 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(api.paused, isFalse);
+  });
+
+  testWidgets(
+      'I am stuck button stays visible above dock across Sessions 1, 2, and 3 even with long step text',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final longActions = <String>[
+      'List five important DBMS topics.',
+      'For the second topic (ER model), write a concise one-page summary covering entities, attributes, relationships (one-to-one, one-to-many, many-to-many), and cardinality/participation notation with a small example diagram.',
+      'Now review normalization from 1NF through BCNF and convert one unnormalized student-course table step by step into normalized tables with primary and foreign keys clearly annotated.',
+    ];
+
+    for (var i = 0; i < longActions.length; i++) {
+      final api = _FakeFocusApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: UnstuckTheme.light(),
+          home: Scaffold(
+            body: FocusSessionScreen(
+              key: ValueKey<String>('session_${i + 1}'),
+              focusApi: api,
+              taskIdToStart: 'task_1',
+              stepIdToStart: 'step_${i + 1}',
+              firstAction: longActions[i],
+              plannedMinutes: 25,
+              onBack: () {},
+              onSessionEnded: (_, __) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final stuckFinder = find.text("I'm stuck");
+      expect(stuckFinder, findsOneWidget);
+      // Verify button is pinned inside visible viewport (NOT pushed below the fold)
+      final rect = tester.getRect(stuckFinder);
+      expect(rect.bottom, lessThanOrEqualTo(820));
+    }
   });
 }

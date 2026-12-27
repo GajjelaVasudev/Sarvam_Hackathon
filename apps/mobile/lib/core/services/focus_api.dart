@@ -224,6 +224,7 @@ class FocusApi {
     required String sessionId,
     String? explanation,
     String? blocker,
+    String? avoidStrategy,
     bool useAi = true,
   }) {
     return _client.post<StuckInterventionItem>(
@@ -232,6 +233,8 @@ class FocusApi {
         if (explanation != null && explanation.trim().isNotEmpty)
           'explanation': explanation.trim(),
         if (blocker != null && blocker.trim().isNotEmpty) 'blocker': blocker,
+        if (avoidStrategy != null && avoidStrategy.trim().isNotEmpty)
+          'avoidStrategy': avoidStrategy,
         'useAi': useAi,
       },
       parser: (data) => StuckInterventionItem.fromJson(

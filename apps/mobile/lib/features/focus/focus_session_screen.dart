@@ -498,12 +498,15 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
                                 ),
                               ),
                             )
-                          : SingleChildScrollView(
-                              child: Column(
-                                children: <Widget>[
-                                  const SizedBox(
-                                    height: UnstuckSpacing.gutterLg,
-                                  ),
+                          : Column(
+                              children: <Widget>[
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      children: <Widget>[
+                                        const SizedBox(
+                                          height: UnstuckSpacing.gutterLg,
+                                        ),
                                   if (_switchingTaskBlocked) ...<Widget>[
                                     GlassSurface(
                                       variant: GlassVariant.quiet,
@@ -760,58 +763,58 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
                                       ),
                                     ),
                                   const SizedBox(
-                                    height: UnstuckSpacing.section,
-                                  ),
-
-                                  // Controls: Pause / Resume + End session
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: <Widget>[
-                                      UnstuckButton(
-                                        label: isActive ? 'Pause' : 'Resume',
-                                        variant: UnstuckButtonVariant.secondary,
-                                        compact: true,
-                                        minHeight: 48,
-                                        leadingIcon: isActive
-                                            ? Icons.pause_rounded
-                                            : Icons.play_arrow_rounded,
-                                        isLoading: _busy,
-                                        onPressed: _togglePauseResume,
-                                      ),
-                                      const SizedBox(
-                                        width: UnstuckSpacing.gutterSm,
-                                      ),
-                                      UnstuckButton(
-                                        label: 'End session',
-                                        variant: UnstuckButtonVariant.subtle,
-                                        compact: true,
-                                        minHeight: 48,
-                                        onPressed: _busy
-                                            ? null
-                                            : _showEndSessionSheet,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: UnstuckSpacing.gutterSm,
-                                  ),
-                                  TextButton.icon(
-                                    onPressed: _busy ? null : _showStuckSheet,
-                                    icon: Icon(
-                                      Icons.support_rounded,
-                                      size: 16,
-                                      color: palette.accentText,
-                                    ),
-                                    label: Text(
-                                      "I'm stuck",
-                                      style: UnstuckTypography.labelMd(
-                                        color: palette.accentText,
-                                      ),
-                                    ),
+                                    height: UnstuckSpacing.gutterMd,
                                   ),
                                 ],
                               ),
                             ),
+                          ),
+                          const SizedBox(height: UnstuckSpacing.gutterSm),
+                          // Pinned controls: always visible for Session 1, 2, 3+ regardless of text length
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              UnstuckButton(
+                                label: isActive ? 'Pause' : 'Resume',
+                                variant: UnstuckButtonVariant.secondary,
+                                compact: true,
+                                minHeight: 48,
+                                leadingIcon: isActive
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                isLoading: _busy,
+                                onPressed: _togglePauseResume,
+                              ),
+                              const SizedBox(
+                                width: UnstuckSpacing.gutterSm,
+                              ),
+                              UnstuckButton(
+                                label: 'End session',
+                                variant: UnstuckButtonVariant.subtle,
+                                compact: true,
+                                minHeight: 48,
+                                onPressed:
+                                    _busy ? null : _showEndSessionSheet,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: UnstuckSpacing.gutterXs),
+                          TextButton.icon(
+                            onPressed: _busy ? null : _showStuckSheet,
+                            icon: Icon(
+                              Icons.support_rounded,
+                              size: 16,
+                              color: palette.accentText,
+                            ),
+                            label: Text(
+                              "I'm stuck",
+                              style: UnstuckTypography.labelMd(
+                                color: palette.accentText,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
             ),
           ],
         ),
@@ -1141,7 +1144,7 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
     super.dispose();
   }
 
-  Future<void> _requestHelp() async {
+  Future<void> _requestHelp({String? avoidStrategy}) async {
     if (_loading) return;
     setState(() {
       _loading = true;
@@ -1151,6 +1154,7 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
       final result = await widget.focusApi.requestStuckIntervention(
         sessionId: widget.session.id,
         blocker: _selectedBlocker,
+        avoidStrategy: avoidStrategy,
         explanation: _explanationController.text.trim().isEmpty
             ? null
             : _explanationController.text.trim(),
@@ -1324,6 +1328,15 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
                           ),
                         ),
                       ],
+                      if (item.selectionReason != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Text(
+                          item.selectionReason!,
+                          style: UnstuckTypography.labelSm(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1373,10 +1386,11 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
                   children: <Widget>[
                     Expanded(
                       child: UnstuckButton(
-                        label: 'Change blocker',
+                        label: 'Try another',
                         variant: UnstuckButtonVariant.secondary,
                         compact: true,
-                        onPressed: () => setState(() => _intervention = null),
+                        onPressed: () =>
+                            _requestHelp(avoidStrategy: item.strategy),
                       ),
                     ),
                     const SizedBox(width: UnstuckSpacing.gutterSm),

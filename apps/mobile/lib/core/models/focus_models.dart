@@ -217,6 +217,7 @@ class StuckInterventionItem {
     required this.suggestedAction,
     required this.expectedMinutes,
     this.clarificationQuestion,
+    this.selectionReason,
     required this.source,
     this.tried,
     this.helped,
@@ -233,6 +234,7 @@ class StuckInterventionItem {
   final String suggestedAction;
   final int expectedMinutes;
   final String? clarificationQuestion;
+  final String? selectionReason;
   final String source;
   final bool? tried;
   final bool? helped;
@@ -250,6 +252,7 @@ class StuckInterventionItem {
       suggestedAction: (json['suggestedAction'] as String?) ?? '',
       expectedMinutes: (json['expectedMinutes'] as num?)?.toInt() ?? 5,
       clarificationQuestion: json['clarificationQuestion'] as String?,
+      selectionReason: json['selectionReason'] as String?,
       source: (json['source'] as String?) ?? 'deterministic',
       tried: json['tried'] as bool?,
       helped: json['helped'] as bool?,

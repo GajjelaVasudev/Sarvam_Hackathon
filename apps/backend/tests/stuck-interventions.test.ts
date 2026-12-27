@@ -106,4 +106,67 @@ describe('Stage 3: Blocker-aware stuck interventions & outcomes', () => {
     assert.equal(focus.getActiveSession()?.id, session.id);
     db.close();
   });
+
+  it('learns from previous outcomes: avoids unsuccessful strategy and prefers helpful ones', async () => {
+    const db = openDatabase(':memory:');
+    const tasks = new TaskStore(db);
+    const focus = new FocusSessionService(db);
+    const interventions = new InterventionService(db);
+
+    const task = tasks.create({
+      title: 'Study DBMS for placements',
+      blocker: 'OVERWHELM',
+      nextAction: 'Study normalization',
+    });
+    const s1 = focus.startSession({ taskId: task.id });
+
+    // First attempt picks default TWO_MINUTE_SLICE
+    const first = await interventions.createStuckIntervention(s1.id, {
+      blocker: 'OVERWHELM',
+      useAi: false,
+    });
+    assert.equal(first.strategy, 'TWO_MINUTE_SLICE');
+    assert.equal(first.selectionReason, null);
+
+    // Report that it did NOT help
+    interventions.recordOutcome(s1.id, first.id, {
+      tried: true,
+      helped: false,
+      outcomeNotes: 'Still felt stuck',
+    });
+
+    // Second attempt for the SAME blocker must shift to SINGLE_CHECKLIST_ITEM
+    const second = await interventions.createStuckIntervention(s1.id, {
+      blocker: 'OVERWHELM',
+      useAi: false,
+    });
+    assert.equal(second.strategy, 'SINGLE_CHECKLIST_ITEM');
+    assert.match(second.selectionReason ?? '', /different approach/i);
+
+    // Report that SINGLE_CHECKLIST_ITEM tried + helped
+    interventions.recordOutcome(s1.id, second.id, {
+      tried: true,
+      helped: true,
+      outcomeNotes: 'Finished 1NF question',
+    });
+
+    // Complete Session 1, start Session 2 -> should recall SINGLE_CHECKLIST_ITEM!
+    focus.completeSession(s1.id, { markTaskDone: false });
+    const s2 = focus.startSession({ taskId: task.id });
+    const third = await interventions.createStuckIntervention(s2.id, {
+      blocker: 'OVERWHELM',
+      useAi: false,
+    });
+    assert.equal(third.strategy, 'SINGLE_CHECKLIST_ITEM');
+    assert.match(third.selectionReason ?? '', /helped you previously/i);
+
+    // Missing feedback (`helped IS NULL`) must NOT count as success
+    focus.completeSession(s2.id, { markTaskDone: false });
+    const unratedTask = tasks.create({ title: 'Study CN', blocker: 'BOREDOM' });
+    const s3 = focus.startSession({ taskId: unratedTask.id });
+    await interventions.createStuckIntervention(s3.id, { blocker: 'BOREDOM', useAi: false });
+    const s3Second = await interventions.createStuckIntervention(s3.id, { blocker: 'BOREDOM', useAi: false });
+    assert.equal(s3Second.selectionReason, null);
+    db.close();
+  });
 });
