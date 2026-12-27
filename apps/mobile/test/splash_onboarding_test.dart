@@ -32,17 +32,15 @@ class _FakeUnstuckApi extends UnstuckApi {
 }
 
 void main() {
-  testWidgets('SplashScreen renders wordmark, tagline, Replay, and advances',
+  testWidgets('SplashScreen renders clean animation without testing controls',
       (tester) async {
     var finished = false;
-    var toggled = false;
 
     await tester.pumpWidget(
       MaterialApp(
         theme: UnstuckTheme.light(),
         home: SplashScreen(
           isDark: false,
-          onToggleTheme: () => toggled = true,
           onFinished: () => finished = true,
           autoAdvanceDelay: const Duration(milliseconds: 220),
         ),
@@ -51,11 +49,9 @@ void main() {
 
     expect(find.text('unstuck'), findsOneWidget);
     expect(find.text('Get unstuck. Get moving.'), findsOneWidget);
-    expect(find.text('Replay'), findsOneWidget);
-    expect(find.text('Dark'), findsOneWidget);
-
-    await tester.tap(find.text('Dark'));
-    expect(toggled, isTrue);
+    expect(find.text('Replay'), findsNothing);
+    expect(find.text('Dark'), findsNothing);
+    expect(find.text('Light'), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 260));
     expect(finished, isTrue);

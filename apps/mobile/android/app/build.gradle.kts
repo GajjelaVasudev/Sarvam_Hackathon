@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.unstuck.unstuck_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

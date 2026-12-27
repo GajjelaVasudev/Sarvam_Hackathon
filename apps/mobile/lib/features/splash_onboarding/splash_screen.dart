@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/unstuck_colors.dart';
-import '../../app/theme/unstuck_motion.dart';
 import '../../app/theme/unstuck_spacing.dart';
 import '../../app/theme/unstuck_typography.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
@@ -21,23 +20,17 @@ class SplashScreen extends StatefulWidget {
     super.key,
     required this.onFinished,
     required this.isDark,
-    required this.onToggleTheme,
     this.autoAdvanceDelay,
     this.holdAfterComplete = const Duration(milliseconds: 650),
-    this.showThemeToggle = true,
-    this.showReplayButton = true,
   });
 
   final VoidCallback onFinished;
   final bool isDark;
-  final VoidCallback onToggleTheme;
 
   /// Optional explicit delay override (used by fast deterministic widget tests).
   /// When null, advances smoothly after the animation completes + [holdAfterComplete].
   final Duration? autoAdvanceDelay;
   final Duration holdAfterComplete;
-  final bool showThemeToggle;
-  final bool showReplayButton;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -162,10 +155,6 @@ class _SplashScreenState extends State<SplashScreen>
     });
   }
 
-  void _replay() {
-    _startSequence(initialSettle: false);
-  }
-
   void _scheduleAdvance(Duration delay) {
     _advanceTimer?.cancel();
     _advanceTimer = Timer(delay, _finish);
@@ -249,153 +238,124 @@ class _SplashScreenState extends State<SplashScreen>
                 horizontal: UnstuckSpacing.pageMargin,
                 vertical: UnstuckSpacing.gutterMd,
               ),
-              child: Column(
-                children: <Widget>[
-                  // Top-right Replay & Light/Dark controls matching Stitch 08
-                  if (widget.showThemeToggle || widget.showReplayButton)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+              child: Center(
+                child: AnimatedBuilder(
+                  animation: _sequence,
+                  builder: (context, _) {
+                    final t = _sequence.value;
+                    final reduceMotion = _reduceMotionActive ||
+                        (MediaQuery.maybeDisableAnimationsOf(context) ??
+                            false);
+
+                    // Emblem smoothly unfolds from 0.48 -> 0.88
+                    final emblemT = reduceMotion
+                        ? 1.0
+                        : _interval(t, 0.48, 0.88);
+                    final emblemCurve =
+                        Curves.easeOutCubic.transform(emblemT);
+                    final emblemScale = 0.78 + (0.22 * emblemCurve);
+
+                    // Wordmark & tagline settle after emblem
+                    final wordmarkT = reduceMotion
+                        ? 1.0
+                        : Curves.easeOutCubic
+                            .transform(_interval(t, 0.60, 0.88));
+                    final taglineT = reduceMotion
+                        ? 1.0
+                        : Curves.easeOutCubic
+                            .transform(_interval(t, 0.72, 0.96));
+
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        if (widget.showReplayButton) ...<Widget>[
-                          _SplashReplayButton(
-                            isDark: isDark,
-                            onTap: _replay,
-                          ),
-                          const SizedBox(width: UnstuckSpacing.gutterXs),
-                        ],
-                        if (widget.showThemeToggle)
-                          _SplashThemeToggle(
-                            isDark: isDark,
-                            onTap: widget.onToggleTheme,
-                          ),
-                      ],
-                    )
-                  else
-                    const SizedBox(height: 36),
-
-                  // Center animation stage
-                  Expanded(
-                    child: Center(
-                      child: AnimatedBuilder(
-                        animation: _sequence,
-                        builder: (context, _) {
-                          final t = _sequence.value;
-                          final reduceMotion = _reduceMotionActive ||
-                              (MediaQuery.maybeDisableAnimationsOf(context) ??
-                                  false);
-
-                          // Emblem smoothly unfolds from 0.48 -> 0.88
-                          final emblemT = reduceMotion
-                              ? 1.0
-                              : _interval(t, 0.48, 0.88);
-                          final emblemCurve =
-                              Curves.easeOutCubic.transform(emblemT);
-                          final emblemScale = 0.78 + (0.22 * emblemCurve);
-
-                          // Wordmark & tagline settle after emblem
-                          final wordmarkT = reduceMotion
-                              ? 1.0
-                              : Curves.easeOutCubic
-                                  .transform(_interval(t, 0.60, 0.88));
-                          final taglineT = reduceMotion
-                              ? 1.0
-                              : Curves.easeOutCubic
-                                  .transform(_interval(t, 0.72, 0.96));
-
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
+                        SizedBox(
+                          width: 300,
+                          height: 240,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.none,
                             children: <Widget>[
-                              SizedBox(
-                                width: 300,
-                                height: 240,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  clipBehavior: Clip.none,
-                                  children: <Widget>[
-                                    // Subtle ambient radial halo (208x208)
-                                    Opacity(
-                                      opacity: 0.25 + (0.75 * emblemCurve),
-                                      child: Container(
-                                        width: 208,
-                                        height: 208,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: RadialGradient(
-                                            colors: <Color>[
-                                              haloColor,
-                                              haloColor.withValues(alpha: 0.0),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    // 6 floating glass productivity icons converging
-                                    if (!reduceMotion)
-                                      for (final tile in _tiles)
-                                        _ConvergingGlassTile(
-                                          spec: tile,
-                                          progress: t,
-                                          isDark: isDark,
-                                        ),
-
-                                    // Center 112x112 3D frosted emblem card
-                                    Opacity(
-                                      opacity: emblemCurve,
-                                      child: Transform.scale(
-                                        scale: emblemScale,
-                                        child: Transform.translate(
-                                          offset: Offset(
-                                            0,
-                                            10 * (1 - emblemCurve),
-                                          ),
-                                          child: _UnstuckEmblemCard(
-                                            isDark: isDark,
-                                            partsProgress: emblemCurve,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: UnstuckSpacing.gutterSm),
-
-                              // Wordmark: unstuck.
+                              // Subtle ambient radial halo (208x208)
                               Opacity(
-                                opacity: wordmarkT,
-                                child: Transform.translate(
-                                  offset: Offset(0, 8 * (1 - wordmarkT)),
-                                  child: UnstuckWordmark(
-                                    fontSize: 36,
-                                    dotSize: 8,
-                                    color: wordmarkColor,
+                                opacity: 0.25 + (0.75 * emblemCurve),
+                                child: Container(
+                                  width: 208,
+                                  height: 208,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      colors: <Color>[
+                                        haloColor,
+                                        haloColor.withValues(alpha: 0.0),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: UnstuckSpacing.gutterXs + 2),
 
-                              // Tagline: Get unstuck. Get moving.
+                              // 6 floating glass productivity icons converging
+                              if (!reduceMotion)
+                                for (final tile in _tiles)
+                                  _ConvergingGlassTile(
+                                    spec: tile,
+                                    progress: t,
+                                    isDark: isDark,
+                                  ),
+
+                              // Center 112x112 3D frosted emblem card
                               Opacity(
-                                opacity: taglineT,
-                                child: Transform.translate(
-                                  offset: Offset(0, 6 * (1 - taglineT)),
-                                  child: Text(
-                                    'Get unstuck. Get moving.',
-                                    textAlign: TextAlign.center,
-                                    style: UnstuckTypography.bodyLg(
-                                      color: taglineColor,
+                                opacity: emblemCurve,
+                                child: Transform.scale(
+                                  scale: emblemScale,
+                                  child: Transform.translate(
+                                    offset: Offset(
+                                      0,
+                                      10 * (1 - emblemCurve),
+                                    ),
+                                    child: _UnstuckEmblemCard(
+                                      isDark: isDark,
+                                      partsProgress: emblemCurve,
                                     ),
                                   ),
                                 ),
                               ),
                             ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
+                          ),
+                        ),
+                        const SizedBox(height: UnstuckSpacing.gutterSm),
+
+                        // Wordmark: unstuck.
+                        Opacity(
+                          opacity: wordmarkT,
+                          child: Transform.translate(
+                            offset: Offset(0, 8 * (1 - wordmarkT)),
+                            child: UnstuckWordmark(
+                              fontSize: 36,
+                              dotSize: 8,
+                              color: wordmarkColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: UnstuckSpacing.gutterXs + 2),
+
+                        // Tagline: Get unstuck. Get moving.
+                        Opacity(
+                          opacity: taglineT,
+                          child: Transform.translate(
+                            offset: Offset(0, 6 * (1 - taglineT)),
+                            child: Text(
+                              'Get unstuck. Get moving.',
+                              textAlign: TextAlign.center,
+                              style: UnstuckTypography.bodyLg(
+                                color: taglineColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -758,124 +718,6 @@ class _GlassPlanesBackdrop extends StatelessWidget {
                   ? UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.16)
                   : UnstuckColors.pureWhite.withValues(alpha: 0.85),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SplashReplayButton extends StatelessWidget {
-  const _SplashReplayButton({
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Replay splash animation',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(
-            horizontal: UnstuckSpacing.gutterSm + 2,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.white.withValues(alpha: 0.88),
-            borderRadius: UnstuckRadii.fullRadius,
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.16)
-                  : UnstuckColors.slateBorder,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.replay_rounded,
-                size: 16,
-                color: isDark
-                    ? UnstuckColors.pureWhite
-                    : UnstuckColors.deepSlate,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'Replay',
-                style: UnstuckTypography.labelSm(
-                  color: isDark
-                      ? UnstuckColors.pureWhite
-                      : UnstuckColors.deepSlate,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SplashThemeToggle extends StatelessWidget {
-  const _SplashThemeToggle({
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: UnstuckMotion.stateChange,
-          curve: UnstuckMotion.stateChangeCurve,
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(
-            horizontal: UnstuckSpacing.gutterMd,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.09)
-                : UnstuckColors.deepSlate,
-            borderRadius: UnstuckRadii.fullRadius,
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.18)
-                  : UnstuckColors.deepSlate,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                size: 16,
-                color: UnstuckColors.pureWhite,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                isDark ? 'Light' : 'Dark',
-                style: UnstuckTypography.labelSm(
-                  color: UnstuckColors.pureWhite,
-                ),
-              ),
-            ],
           ),
         ),
       ),
