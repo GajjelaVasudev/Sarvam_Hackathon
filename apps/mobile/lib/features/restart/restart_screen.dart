@@ -6,12 +6,14 @@ import '../../app/theme/unstuck_typography.dart';
 import '../../core/models/focus_models.dart';
 import '../../core/models/unstuck_models.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/services/capture_api.dart';
 import '../../core/services/focus_api.dart';
 import '../../core/services/voice_recorder_service.dart';
 import '../../core/widgets/glass_surface.dart';
 import '../../core/widgets/unstuck_button.dart';
 import '../../core/widgets/unstuck_canvas.dart';
 import '../../core/widgets/unstuck_mic_button.dart';
+import '../../core/widgets/unstuck_speak_button.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
 
 /// Screen 05 — Progress & Restart.
@@ -23,8 +25,10 @@ class RestartScreen extends StatefulWidget {
   const RestartScreen({
     super.key,
     required this.focusApi,
+    this.captureApi,
     this.voiceService,
     this.languageCode,
+    this.spokenResponsesEnabled = true,
     this.sessionId,
     this.taskId,
     required this.onBack,
@@ -34,8 +38,10 @@ class RestartScreen extends StatefulWidget {
   });
 
   final FocusApi focusApi;
+  final CaptureApi? captureApi;
   final VoiceRecorderService? voiceService;
   final String? languageCode;
+  final bool spokenResponsesEnabled;
   final String? sessionId;
   final String? taskId;
   final VoidCallback onBack;
@@ -463,6 +469,29 @@ class _RestartScreenState extends State<RestartScreen>
                                             showConnectorBelow: false,
                                           ),
                                         ),
+                                        if (widget.spokenResponsesEnabled &&
+                                            widget.captureApi != null &&
+                                            (detail.nextUnfinishedStep
+                                                        ?.actionDescription ??
+                                                    detail.nextUnfinishedStep
+                                                        ?.title ??
+                                                    detail.suggestedNextAction) !=
+                                                null) ...<Widget>[
+                                          const SizedBox(height: 6),
+                                          UnstuckSpeakButton(
+                                            captureApi: widget.captureApi,
+                                            text: detail.nextUnfinishedStep
+                                                    ?.actionDescription ??
+                                                detail.nextUnfinishedStep
+                                                    ?.title ??
+                                                detail.suggestedNextAction ??
+                                                '',
+                                            enabled:
+                                                widget.spokenResponsesEnabled,
+                                            languageCode: widget.languageCode,
+                                            label: 'Hear next step',
+                                          ),
+                                        ],
                                         if (detail.remainingWork?.isNotEmpty ==
                                             true) ...<Widget>[
                                           const SizedBox(

@@ -13,6 +13,7 @@ class LocalPrefs {
   static const String keyDisplayName = 'unstuck_display_name';
   static const String keyShortBio = 'unstuck_short_bio';
   static const String keyEducationInfo = 'unstuck_education_info';
+  static const String keyAvatarPath = 'unstuck_avatar_path';
   static const String keyDefaultFocusMinutes = 'unstuck_default_focus_minutes';
   static const String keySpokenResponses = 'unstuck_spoken_responses';
 
@@ -71,6 +72,16 @@ class LocalPrefs {
   Future<void> setEducationInfo(String value) =>
       _prefs.setString(keyEducationInfo, value.trim());
 
+  String? get avatarPath => _prefs.getString(keyAvatarPath);
+
+  Future<void> setAvatarPath(String? path) async {
+    if (path == null || path.trim().isEmpty) {
+      await _prefs.remove(keyAvatarPath);
+    } else {
+      await _prefs.setString(keyAvatarPath, path.trim());
+    }
+  }
+
   int get defaultFocusMinutes =>
       _prefs.getInt(keyDefaultFocusMinutes) ?? 25;
 
@@ -87,5 +98,6 @@ class LocalPrefs {
     await _prefs.remove(keyDisplayName);
     await _prefs.remove(keyShortBio);
     await _prefs.remove(keyEducationInfo);
+    await _prefs.remove(keyAvatarPath);
   }
 }

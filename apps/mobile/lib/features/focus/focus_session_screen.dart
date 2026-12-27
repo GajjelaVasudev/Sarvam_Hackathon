@@ -8,6 +8,7 @@ import '../../app/theme/unstuck_spacing.dart';
 import '../../app/theme/unstuck_typography.dart';
 import '../../core/models/focus_models.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/services/capture_api.dart';
 import '../../core/services/focus_api.dart';
 import '../../core/services/voice_recorder_service.dart';
 import '../../core/widgets/glass_surface.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/unstuck_canvas.dart';
 import '../../core/widgets/unstuck_input.dart';
 import '../../core/widgets/unstuck_mic_button.dart';
 import '../../core/widgets/unstuck_overlays.dart';
+import '../../core/widgets/unstuck_speak_button.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
 
 /// Screen 04 — Focus Session.
@@ -27,8 +29,10 @@ class FocusSessionScreen extends StatefulWidget {
   const FocusSessionScreen({
     super.key,
     required this.focusApi,
+    this.captureApi,
     this.voiceService,
     this.languageCode,
+    this.spokenResponsesEnabled = true,
     this.initialSession,
     this.taskIdToStart,
     this.stepIdToStart,
@@ -39,8 +43,10 @@ class FocusSessionScreen extends StatefulWidget {
   });
 
   final FocusApi focusApi;
+  final CaptureApi? captureApi;
   final VoiceRecorderService? voiceService;
   final String? languageCode;
+  final bool spokenResponsesEnabled;
   final FocusSessionItem? initialSession;
   final String? taskIdToStart;
   final String? stepIdToStart;
@@ -266,9 +272,11 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       backgroundColor: Colors.transparent,
       builder: (_) => _StuckInterventionSheet(
         focusApi: widget.focusApi,
+        captureApi: widget.captureApi,
         session: current,
         voiceService: widget.voiceService,
         languageCode: widget.languageCode,
+        spokenResponsesEnabled: widget.spokenResponsesEnabled,
       ),
     );
 
@@ -1150,15 +1158,19 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
 class _StuckInterventionSheet extends StatefulWidget {
   const _StuckInterventionSheet({
     required this.focusApi,
+    this.captureApi,
     required this.session,
     this.voiceService,
     this.languageCode,
+    this.spokenResponsesEnabled = true,
   });
 
   final FocusApi focusApi;
+  final CaptureApi? captureApi;
   final FocusSessionItem session;
   final VoiceRecorderService? voiceService;
   final String? languageCode;
+  final bool spokenResponsesEnabled;
 
   @override
   State<_StuckInterventionSheet> createState() =>
@@ -1406,6 +1418,17 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
                           style: UnstuckTypography.labelSm(
                             color: palette.textSecondary,
                           ),
+                        ),
+                      ],
+                      if (widget.spokenResponsesEnabled &&
+                          widget.captureApi != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        UnstuckSpeakButton(
+                          captureApi: widget.captureApi,
+                          text: item.suggestedAction,
+                          enabled: widget.spokenResponsesEnabled,
+                          languageCode: widget.languageCode,
+                          label: 'Hear intervention',
                         ),
                       ],
                     ],

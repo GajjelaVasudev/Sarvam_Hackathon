@@ -195,8 +195,11 @@ class _MainAppShellState extends State<_MainAppShell> {
       MaterialPageRoute<void>(
         builder: (restartContext) => RestartScreen(
           focusApi: widget.focusApi,
+          captureApi: widget.captureApi,
           voiceService: _voiceService,
           languageCode: widget.prefs?.languageCode,
+          spokenResponsesEnabled:
+              widget.prefs?.spokenResponsesEnabled ?? true,
           sessionId: sessionId,
           taskId: taskId,
           onBack: () {
@@ -373,8 +376,11 @@ class _MainAppShellState extends State<_MainAppShell> {
           key: ValueKey<String>(
               'focus_${_focusTaskId ?? 'active'}_${_focusStepId ?? 'auto'}_$_refreshSeed'),
           focusApi: widget.focusApi,
+          captureApi: widget.captureApi,
           voiceService: _voiceService,
           languageCode: widget.prefs?.languageCode,
+          spokenResponsesEnabled:
+              widget.prefs?.spokenResponsesEnabled ?? true,
           taskIdToStart: _focusTaskId,
           stepIdToStart: _focusStepId,
           firstAction: _focusFirstAction,

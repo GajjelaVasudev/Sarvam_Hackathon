@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme/unstuck_colors.dart';
@@ -53,19 +57,130 @@ class _ProfileScreenState extends State<ProfileScreen>
   late String _displayName = widget.prefs?.displayName ?? '';
   late String _shortBio = widget.prefs?.shortBio ?? '';
   late String _educationInfo = widget.prefs?.educationInfo ?? '';
+  late String? _avatarPath = widget.prefs?.avatarPath;
   late String _languageCode = widget.prefs?.languageCode ?? 'en-IN';
   late bool _gentleNudges = widget.prefs?.gentleNudgesEnabled ?? true;
   late bool _spokenResponses = widget.prefs?.spokenResponsesEnabled ?? true;
   late int _defaultMinutes = widget.prefs?.defaultFocusMinutes ?? 25;
+
+  final ImagePicker _picker = ImagePicker();
+
+  bool get _hasValidAvatar =>
+      _avatarPath != null &&
+      _avatarPath!.isNotEmpty &&
+      File(_avatarPath!).existsSync();
 
   int get _profileCompletedFields {
     var count = 0;
     if (_displayName.trim().isNotEmpty) count++;
     if (_shortBio.trim().isNotEmpty) count++;
     if (_educationInfo.trim().isNotEmpty) count++;
+    if (_hasValidAvatar) count++;
     if (_summary?.calendarStatus?.connected ?? false) count++;
     if (_summary?.gmailStatus?.connected ?? false) count++;
     return count;
+  }
+
+  Future<void> _manageAvatar() async {
+    final action = await UnstuckOverlays.showBottomSheet<String>(
+      context,
+      title: 'Profile photo',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (_hasValidAvatar) ...<Widget>[
+            Center(
+              child: ClipOval(
+                child: Image.file(
+                  File(_avatarPath!),
+                  width: 96,
+                  height: 96,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterMd),
+          ],
+          UnstuckButton(
+            label: _hasValidAvatar ? 'Replace photo' : 'Choose from gallery',
+            fullWidth: true,
+            leadingIcon: Icons.photo_library_outlined,
+            onPressed: () => Navigator.of(context).pop('pick'),
+          ),
+          if (_hasValidAvatar) ...<Widget>[
+            const SizedBox(height: UnstuckSpacing.gutterSm),
+            UnstuckButton(
+              label: 'Remove photo',
+              variant: UnstuckButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () => Navigator.of(context).pop('remove'),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (action == null || !mounted) return;
+
+    if (action == 'remove') {
+      final oldPath = _avatarPath;
+      await widget.prefs?.setAvatarPath(null);
+      if (oldPath != null) {
+        try {
+          final f = File(oldPath);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+      }
+      if (mounted) {
+        setState(() => _avatarPath = null);
+        UnstuckOverlays.showToast(context, message: 'Profile photo removed.');
+      }
+      return;
+    }
+
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 82,
+      );
+      if (picked == null || !mounted) return;
+
+      final docsDir = await getApplicationDocumentsDirectory();
+      final ext = picked.path.contains('.')
+          ? picked.path.split('.').last.toLowerCase()
+          : 'jpg';
+      final safeExt =
+          const <String>{'jpg', 'jpeg', 'png', 'webp'}.contains(ext)
+              ? ext
+              : 'jpg';
+      final destPath =
+          '${docsDir.path}/unstuck_avatar_${DateTime.now().millisecondsSinceEpoch}.$safeExt';
+
+      final oldPath = _avatarPath;
+      await File(picked.path).copy(destPath);
+      await widget.prefs?.setAvatarPath(destPath);
+      if (oldPath != null && oldPath != destPath) {
+        try {
+          final oldFile = File(oldPath);
+          if (await oldFile.exists()) await oldFile.delete();
+        } catch (_) {}
+      }
+
+      if (mounted) {
+        setState(() => _avatarPath = destPath);
+        UnstuckOverlays.showToast(context, message: 'Profile photo updated.');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      UnstuckOverlays.showToast(
+        context,
+        message: 'Could not select image. Check gallery permissions.',
+        variant: UnstuckToastVariant.error,
+      );
+    }
   }
 
   static const List<({String code, String label})> _languages =
@@ -480,23 +595,40 @@ class _ProfileScreenState extends State<ProfileScreen>
                       Positioned(
                         left: 12,
                         bottom: -28,
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: UnstuckColors.deepSlate,
-                            border: Border.all(
-                              color: palette.isDark
-                                  ? UnstuckColors.deepSlate
-                                  : UnstuckColors.pureWhite,
-                              width: 4,
+                        child: GestureDetector(
+                          onTap: _manageAvatar,
+                          child: Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: UnstuckColors.deepSlate,
+                              border: Border.all(
+                                color: palette.isDark
+                                    ? UnstuckColors.deepSlate
+                                    : UnstuckColors.pureWhite,
+                                width: 4,
+                              ),
                             ),
-                          ),
-                          child: const Icon(
-                            Icons.person_rounded,
-                            size: 32,
-                            color: UnstuckColors.electricCyan,
+                            child: _hasValidAvatar
+                                ? ClipOval(
+                                    child: Image.file(
+                                      File(_avatarPath!),
+                                      width: 56,
+                                      height: 56,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => const Icon(
+                                        Icons.person_rounded,
+                                        size: 32,
+                                        color: UnstuckColors.electricCyan,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.person_rounded,
+                                    size: 32,
+                                    color: UnstuckColors.electricCyan,
+                                  ),
                           ),
                         ),
                       ),
@@ -531,7 +663,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'Profile $_profileCompletedFields/5',
+                                  'Profile $_profileCompletedFields/6',
                                   style: UnstuckTypography.labelSm(
                                     color: palette.accentText,
                                     tabular: true,

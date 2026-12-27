@@ -95,4 +95,37 @@ void main() {
     expect(prefs.languageCode, 'hi-IN');
     expect(prefs.gentleNudgesEnabled, isFalse);
   });
+
+  test('LocalPrefs persists Stage 5.1 profile, avatar path, focus duration, and spoken responses',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await LocalPrefs.create();
+
+    expect(prefs.spokenResponsesEnabled, isTrue);
+    expect(prefs.defaultFocusMinutes, 25);
+    expect(prefs.avatarPath, isNull);
+
+    await prefs.setSpokenResponsesEnabled(false);
+    await prefs.setDefaultFocusMinutes(45);
+    await prefs.setDisplayName('Vasudev');
+    await prefs.setShortBio('Preparing for placements');
+    await prefs.setEducationInfo('CSE Final Year');
+    await prefs.setAvatarPath('/data/unstuck_avatar_1.jpg');
+
+    expect(prefs.spokenResponsesEnabled, isFalse);
+    expect(prefs.defaultFocusMinutes, 45);
+    expect(prefs.displayName, 'Vasudev');
+    expect(prefs.shortBio, 'Preparing for placements');
+    expect(prefs.educationInfo, 'CSE Final Year');
+    expect(prefs.avatarPath, '/data/unstuck_avatar_1.jpg');
+
+    await prefs.clearLocalProfileData();
+    expect(prefs.displayName, '');
+    expect(prefs.shortBio, '');
+    expect(prefs.educationInfo, '');
+    expect(prefs.avatarPath, isNull);
+    // Settings remain intact when clearing profile info
+    expect(prefs.spokenResponsesEnabled, isFalse);
+    expect(prefs.defaultFocusMinutes, 45);
+  });
 }
