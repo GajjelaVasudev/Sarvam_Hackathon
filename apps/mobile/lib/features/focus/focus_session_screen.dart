@@ -9,10 +9,12 @@ import '../../app/theme/unstuck_typography.dart';
 import '../../core/models/focus_models.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/focus_api.dart';
+import '../../core/services/voice_recorder_service.dart';
 import '../../core/widgets/glass_surface.dart';
 import '../../core/widgets/unstuck_button.dart';
 import '../../core/widgets/unstuck_canvas.dart';
 import '../../core/widgets/unstuck_input.dart';
+import '../../core/widgets/unstuck_mic_button.dart';
 import '../../core/widgets/unstuck_overlays.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
 
@@ -25,6 +27,8 @@ class FocusSessionScreen extends StatefulWidget {
   const FocusSessionScreen({
     super.key,
     required this.focusApi,
+    this.voiceService,
+    this.languageCode,
     this.initialSession,
     this.taskIdToStart,
     this.stepIdToStart,
@@ -35,6 +39,8 @@ class FocusSessionScreen extends StatefulWidget {
   });
 
   final FocusApi focusApi;
+  final VoiceRecorderService? voiceService;
+  final String? languageCode;
   final FocusSessionItem? initialSession;
   final String? taskIdToStart;
   final String? stepIdToStart;
@@ -206,6 +212,8 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
         initialNextAction: session.nextAction ?? session.firstAction ?? '',
         canInterrupt: session.status != FocusStatus.interrupted,
         hasCurrentStep: session.stepId != null && session.stepId!.isNotEmpty,
+        voiceService: widget.voiceService,
+        languageCode: widget.languageCode,
       ),
     );
 
@@ -259,6 +267,8 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       builder: (_) => _StuckInterventionSheet(
         focusApi: widget.focusApi,
         session: current,
+        voiceService: widget.voiceService,
+        languageCode: widget.languageCode,
       ),
     );
 
@@ -915,11 +925,15 @@ class _RecordProgressSheet extends StatefulWidget {
     required this.initialNextAction,
     required this.canInterrupt,
     required this.hasCurrentStep,
+    this.voiceService,
+    this.languageCode,
   });
 
   final String initialNextAction;
   final bool canInterrupt;
   final bool hasCurrentStep;
+  final VoiceRecorderService? voiceService;
+  final String? languageCode;
 
   @override
   State<_RecordProgressSheet> createState() => _RecordProgressSheetState();
@@ -998,10 +1012,38 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
               ],
             ),
             const SizedBox(height: UnstuckSpacing.gutterMd),
-            UnstuckInput(
-              controller: _completedController,
-              hintText: 'What did you finish?',
-              maxLines: 2,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Expanded(
+                  child: UnstuckInput(
+                    controller: _completedController,
+                    hintText: 'What did you finish?',
+                    maxLines: 2,
+                  ),
+                ),
+                if (widget.voiceService != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: UnstuckMicButton(
+                      voiceService: widget.voiceService,
+                      languageCode: widget.languageCode,
+                      tooltip: 'Speak what you finished',
+                      onTranscribed: (text, _) {
+                        final prev = _completedController.text.trim();
+                        _completedController.text =
+                            prev.isEmpty ? text : '$prev $text';
+                      },
+                      onError: (msg) => UnstuckOverlays.showToast(
+                        context,
+                        message: msg,
+                        variant: UnstuckToastVariant.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: UnstuckSpacing.gutterSm),
             UnstuckInput(
@@ -1109,10 +1151,14 @@ class _StuckInterventionSheet extends StatefulWidget {
   const _StuckInterventionSheet({
     required this.focusApi,
     required this.session,
+    this.voiceService,
+    this.languageCode,
   });
 
   final FocusApi focusApi;
   final FocusSessionItem session;
+  final VoiceRecorderService? voiceService;
+  final String? languageCode;
 
   @override
   State<_StuckInterventionSheet> createState() =>
@@ -1271,10 +1317,35 @@ class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
                   }).toList(growable: false),
                 ),
                 const SizedBox(height: UnstuckSpacing.gutterSm),
-                UnstuckInput(
-                  controller: _explanationController,
-                  hintText: 'Briefly describe where you got stuck (optional)',
-                  maxLines: 2,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Expanded(
+                      child: UnstuckInput(
+                        controller: _explanationController,
+                        hintText:
+                            'Briefly describe where you got stuck (optional)',
+                        maxLines: 2,
+                      ),
+                    ),
+                    if (widget.voiceService != null) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: UnstuckMicButton(
+                          voiceService: widget.voiceService,
+                          languageCode: widget.languageCode,
+                          tooltip: 'Explain blocker by voice',
+                          onTranscribed: (text, _) {
+                            final prev = _explanationController.text.trim();
+                            _explanationController.text =
+                                prev.isEmpty ? text : '$prev $text';
+                          },
+                          onError: (msg) => setState(() => _error = msg),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: UnstuckSpacing.gutterSm),

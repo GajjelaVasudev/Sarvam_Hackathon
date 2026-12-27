@@ -123,6 +123,35 @@ class CaptureApi {
     );
   }
 
+  /// On-demand Saaras v4 transcription (`POST /api/speech/transcribe`).
+  Future<({String transcript, String? languageCode})> transcribeAudio({
+    required String audioBase64,
+    required String mimeType,
+    String filename = 'voice_input.wav',
+    String? languageCode,
+  }) {
+    return _client.post<({String transcript, String? languageCode})>(
+      '/api/speech/transcribe',
+      body: <String, dynamic>{
+        'audioBase64': audioBase64,
+        'mimeType': mimeType,
+        'filename': filename,
+        'mode': 'transcribe',
+        if (languageCode != null && languageCode.trim().isNotEmpty)
+          'languageCode': languageCode.trim(),
+      },
+      parser: (data) {
+        if (data is Map<String, dynamic>) {
+          return (
+            transcript: (data['transcript'] as String?) ?? '',
+            languageCode: data['languageCode'] as String?,
+          );
+        }
+        return (transcript: '', languageCode: null);
+      },
+    );
+  }
+
   /// On-demand Bulbul v3 TTS synthesis (only called when user taps to hear).
   Future<SynthesizedAudioResponse> synthesizeSpeech({
     required String text,

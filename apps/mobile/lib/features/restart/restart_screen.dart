@@ -7,9 +7,11 @@ import '../../core/models/focus_models.dart';
 import '../../core/models/unstuck_models.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/focus_api.dart';
+import '../../core/services/voice_recorder_service.dart';
 import '../../core/widgets/glass_surface.dart';
 import '../../core/widgets/unstuck_button.dart';
 import '../../core/widgets/unstuck_canvas.dart';
+import '../../core/widgets/unstuck_mic_button.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
 
 /// Screen 05 — Progress & Restart.
@@ -21,6 +23,8 @@ class RestartScreen extends StatefulWidget {
   const RestartScreen({
     super.key,
     required this.focusApi,
+    this.voiceService,
+    this.languageCode,
     this.sessionId,
     this.taskId,
     required this.onBack,
@@ -30,6 +34,8 @@ class RestartScreen extends StatefulWidget {
   });
 
   final FocusApi focusApi;
+  final VoiceRecorderService? voiceService;
+  final String? languageCode;
   final String? sessionId;
   final String? taskId;
   final VoidCallback onBack;
@@ -518,22 +524,56 @@ class _RestartScreenState extends State<RestartScreen>
                                             const SizedBox(
                                               height: UnstuckSpacing.gutterSm,
                                             ),
-                                            TextField(
-                                              controller: _replyController,
-                                              style: UnstuckTypography.bodyMd(
-                                                color: palette.textPrimary,
-                                              ),
-                                              decoration: InputDecoration(
-                                                hintText:
-                                                    'Share what you finished or want next...',
-                                                hintStyle:
-                                                    UnstuckTypography.bodyMd(
-                                                  color: palette.textSecondary,
+                                            Row(
+                                              children: <Widget>[
+                                                Expanded(
+                                                  child: TextField(
+                                                    controller: _replyController,
+                                                    style: UnstuckTypography
+                                                        .bodyMd(
+                                                      color:
+                                                          palette.textPrimary,
+                                                    ),
+                                                    decoration: InputDecoration(
+                                                      hintText:
+                                                          'Share what you finished or want next...',
+                                                      hintStyle:
+                                                          UnstuckTypography
+                                                              .bodyMd(
+                                                        color: palette
+                                                            .textSecondary,
+                                                      ),
+                                                      isDense: true,
+                                                      border:
+                                                          const OutlineInputBorder(),
+                                                    ),
+                                                  ),
                                                 ),
-                                                isDense: true,
-                                                border:
-                                                    const OutlineInputBorder(),
-                                              ),
+                                                if (widget.voiceService !=
+                                                    null) ...<Widget>[
+                                                  const SizedBox(width: 8),
+                                                  UnstuckMicButton(
+                                                    voiceService:
+                                                        widget.voiceService,
+                                                    languageCode:
+                                                        widget.languageCode,
+                                                    tooltip: 'Answer by voice',
+                                                    onTranscribed: (text, _) {
+                                                      final prev =
+                                                          _replyController.text
+                                                              .trim();
+                                                      _replyController.text =
+                                                          prev.isEmpty
+                                                              ? text
+                                                              : '$prev $text';
+                                                    },
+                                                    onError: (msg) => setState(
+                                                      () => _generationError =
+                                                          msg,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
                                             ),
                                             const SizedBox(
                                               height: UnstuckSpacing.gutterSm,

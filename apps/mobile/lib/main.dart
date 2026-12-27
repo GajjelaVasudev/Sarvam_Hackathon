@@ -9,6 +9,7 @@ import 'core/services/capture_api.dart';
 import 'core/services/focus_api.dart';
 import 'core/services/integrations_api.dart';
 import 'core/services/unstuck_api.dart';
+import 'core/services/voice_recorder_service.dart';
 import 'core/storage/local_prefs.dart';
 import 'core/widgets/unstuck_bottom_dock.dart';
 import 'core/widgets/unstuck_overlays.dart';
@@ -156,10 +157,18 @@ class _MainAppShellState extends State<_MainAppShell> {
   UnstuckDockTab _activeTab = UnstuckDockTab.home;
   int _refreshSeed = 0;
 
+  late final VoiceRecorderService _voiceService =
+      VoiceRecorderService(widget.captureApi);
   String? _focusTaskId;
   String? _focusStepId;
   String? _focusFirstAction;
-  int _focusMinutes = 25;
+  late int _focusMinutes = widget.prefs?.defaultFocusMinutes ?? 25;
+
+  @override
+  void dispose() {
+    _voiceService.dispose();
+    super.dispose();
+  }
 
   void _bumpRefresh() {
     setState(() => _refreshSeed += 1);
@@ -169,13 +178,14 @@ class _MainAppShellState extends State<_MainAppShell> {
     required String taskId,
     String? stepId,
     String? firstAction,
-    int plannedMinutes = 25,
+    int? plannedMinutes,
   }) {
     setState(() {
       _focusTaskId = taskId;
       _focusStepId = stepId;
       _focusFirstAction = firstAction;
-      _focusMinutes = plannedMinutes;
+      _focusMinutes =
+          plannedMinutes ?? widget.prefs?.defaultFocusMinutes ?? 25;
       _activeTab = UnstuckDockTab.focus;
     });
   }
@@ -185,6 +195,8 @@ class _MainAppShellState extends State<_MainAppShell> {
       MaterialPageRoute<void>(
         builder: (restartContext) => RestartScreen(
           focusApi: widget.focusApi,
+          voiceService: _voiceService,
+          languageCode: widget.prefs?.languageCode,
           sessionId: sessionId,
           taskId: taskId,
           onBack: () {
@@ -361,6 +373,8 @@ class _MainAppShellState extends State<_MainAppShell> {
           key: ValueKey<String>(
               'focus_${_focusTaskId ?? 'active'}_${_focusStepId ?? 'auto'}_$_refreshSeed'),
           focusApi: widget.focusApi,
+          voiceService: _voiceService,
+          languageCode: widget.prefs?.languageCode,
           taskIdToStart: _focusTaskId,
           stepIdToStart: _focusStepId,
           firstAction: _focusFirstAction,

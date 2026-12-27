@@ -11,7 +11,10 @@ class LocalPrefs {
   static const String keyLanguageCode = 'unstuck_language_code';
   static const String keyGentleNudges = 'unstuck_gentle_nudges';
   static const String keyDisplayName = 'unstuck_display_name';
+  static const String keyShortBio = 'unstuck_short_bio';
+  static const String keyEducationInfo = 'unstuck_education_info';
   static const String keyDefaultFocusMinutes = 'unstuck_default_focus_minutes';
+  static const String keySpokenResponses = 'unstuck_spoken_responses';
 
   final SharedPreferences _prefs;
 
@@ -58,9 +61,31 @@ class LocalPrefs {
   Future<void> setDisplayName(String value) =>
       _prefs.setString(keyDisplayName, value.trim());
 
+  String get shortBio => _prefs.getString(keyShortBio) ?? '';
+
+  Future<void> setShortBio(String value) =>
+      _prefs.setString(keyShortBio, value.trim());
+
+  String get educationInfo => _prefs.getString(keyEducationInfo) ?? '';
+
+  Future<void> setEducationInfo(String value) =>
+      _prefs.setString(keyEducationInfo, value.trim());
+
   int get defaultFocusMinutes =>
       _prefs.getInt(keyDefaultFocusMinutes) ?? 25;
 
   Future<void> setDefaultFocusMinutes(int minutes) =>
       _prefs.setInt(keyDefaultFocusMinutes, minutes);
+
+  bool get spokenResponsesEnabled =>
+      _prefs.getBool(keySpokenResponses) ?? true;
+
+  Future<void> setSpokenResponsesEnabled(bool value) =>
+      _prefs.setBool(keySpokenResponses, value);
+
+  Future<void> clearLocalProfileData() async {
+    await _prefs.remove(keyDisplayName);
+    await _prefs.remove(keyShortBio);
+    await _prefs.remove(keyEducationInfo);
+  }
 }

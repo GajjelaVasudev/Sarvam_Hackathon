@@ -51,9 +51,22 @@ class _ProfileScreenState extends State<ProfileScreen>
   bool _awaitingOAuthReturn = false;
 
   late String _displayName = widget.prefs?.displayName ?? '';
+  late String _shortBio = widget.prefs?.shortBio ?? '';
+  late String _educationInfo = widget.prefs?.educationInfo ?? '';
   late String _languageCode = widget.prefs?.languageCode ?? 'en-IN';
   late bool _gentleNudges = widget.prefs?.gentleNudgesEnabled ?? true;
+  late bool _spokenResponses = widget.prefs?.spokenResponsesEnabled ?? true;
   late int _defaultMinutes = widget.prefs?.defaultFocusMinutes ?? 25;
+
+  int get _profileCompletedFields {
+    var count = 0;
+    if (_displayName.trim().isNotEmpty) count++;
+    if (_shortBio.trim().isNotEmpty) count++;
+    if (_educationInfo.trim().isNotEmpty) count++;
+    if (_summary?.calendarStatus?.connected ?? false) count++;
+    if (_summary?.gmailStatus?.connected ?? false) count++;
+    return count;
+  }
 
   static const List<({String code, String label})> _languages =
       <({String code, String label})>[
@@ -264,32 +277,50 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _editName() async {
-    final controller = TextEditingController(text: _displayName);
-    final saved = await UnstuckOverlays.showBottomSheet<String>(
-      context,
-      title: 'Edit display name',
-      badge: 'Local',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          UnstuckInput(
-            controller: controller,
-            hintText: 'Your name',
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterLg),
-          UnstuckButton(
-            label: 'Save',
-            fullWidth: true,
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-          ),
-        ],
+    final result = await showModalBottomSheet<
+        ({String name, String bio, String education})>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EditProfileSheet(
+        initialName: _displayName,
+        initialBio: _shortBio,
+        initialEducation: _educationInfo,
       ),
     );
-    controller.dispose();
-    if (saved == null || !mounted) return;
-    await widget.prefs?.setDisplayName(saved);
-    if (mounted) setState(() => _displayName = saved);
+    if (result == null || !mounted) return;
+    await widget.prefs?.setDisplayName(result.name);
+    await widget.prefs?.setShortBio(result.bio);
+    await widget.prefs?.setEducationInfo(result.education);
+    if (mounted) {
+      setState(() {
+        _displayName = result.name;
+        _shortBio = result.bio;
+        _educationInfo = result.education;
+      });
+    }
+  }
+
+  Future<void> _clearLocalProfile() async {
+    final confirm = await UnstuckOverlays.showConfirmationDialog(
+      context,
+      eyebrow: 'Privacy',
+      title: 'Clear local profile info?',
+      message:
+          'Removes your saved name, bio, and study info from this device. Your backend tasks and sessions are kept intact. Temporary voice recordings are always deleted immediately after transcription.',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Clear',
+      icon: Icons.privacy_tip_outlined,
+    );
+    if (!confirm || !mounted) return;
+    await widget.prefs?.clearLocalProfileData();
+    if (!mounted) return;
+    setState(() {
+      _displayName = '';
+      _shortBio = '';
+      _educationInfo = '';
+    });
+    UnstuckOverlays.showToast(context, message: 'Local profile info cleared.');
   }
 
   Future<void> _pickLanguage() async {
@@ -298,24 +329,33 @@ class _ProfileScreenState extends State<ProfileScreen>
       title: 'Language',
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: _languages.map((lang) {
-          final active = lang.code == _languageCode;
-          final palette = UnstuckPalette.of(context);
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              lang.label,
-              style: UnstuckTypography.bodyLg(color: palette.textPrimary),
-            ),
-            trailing: active
-                ? const Icon(
-                    Icons.check_rounded,
-                    color: UnstuckColors.electricCyan,
-                  )
-                : null,
-            onTap: () => Navigator.of(context).pop(lang.code),
-          );
-        }).toList(growable: false),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ..._languages.map((lang) {
+            final active = lang.code == _languageCode;
+            final palette = UnstuckPalette.of(context);
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                lang.label,
+                style: UnstuckTypography.bodyLg(color: palette.textPrimary),
+              ),
+              subtitle: Text(
+                lang.code == 'en-IN'
+                    ? 'Full UI & voice support'
+                    : 'Voice & AI supported · Full UI translation pending',
+                style: UnstuckTypography.labelSm(color: palette.textSecondary),
+              ),
+              trailing: active
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: UnstuckColors.electricCyan,
+                    )
+                  : null,
+              onTap: () => Navigator.of(context).pop(lang.code),
+            );
+          }),
+        ],
       ),
     );
     if (chosen == null || !mounted) return;
@@ -491,9 +531,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'Focus ready',
+                                  'Profile $_profileCompletedFields/5',
                                   style: UnstuckTypography.labelSm(
                                     color: palette.accentText,
+                                    tabular: true,
                                   ),
                                 ),
                               ],
@@ -518,6 +559,28 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     Text(
                                       connectedEmail,
                                       maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: UnstuckTypography.bodyMd(
+                                        color: palette.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                  if (_educationInfo.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _educationInfo,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: UnstuckTypography.labelSm(
+                                        color: palette.accentText,
+                                      ),
+                                    ),
+                                  ],
+                                  if (_shortBio.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _shortBio,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: UnstuckTypography.bodyMd(
                                         color: palette.textSecondary,
@@ -699,6 +762,54 @@ class _ProfileScreenState extends State<ProfileScreen>
                     title: 'Default focus session',
                     subtitle: '$_defaultMinutes min',
                     onTap: _pickFocusDuration,
+                  ),
+                  Divider(color: palette.borderSubtle, height: 1, indent: 64),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: UnstuckSpacing.gutterLg,
+                      vertical: UnstuckSpacing.gutterSm + 2,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const _IconWell(icon: Icons.volume_up_outlined),
+                        const SizedBox(width: UnstuckSpacing.gutterMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Spoken responses',
+                                style: UnstuckTypography.titleMd(
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                'Voice playback via Sarvam Bulbul',
+                                style: UnstuckTypography.bodyMd(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _spokenResponses,
+                          activeThumbColor: UnstuckColors.pureWhite,
+                          activeTrackColor: UnstuckColors.electricCyan,
+                          onChanged: (value) async {
+                            setState(() => _spokenResponses = value);
+                            await widget.prefs?.setSpokenResponsesEnabled(value);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(color: palette.borderSubtle, height: 1, indent: 64),
+                  _PrefRow(
+                    icon: Icons.privacy_tip_outlined,
+                    title: 'Privacy & voice data',
+                    subtitle: 'Temp audio deleted after transcription · Clear local profile',
+                    onTap: _clearLocalProfile,
                   ),
                 ],
               ),
@@ -905,6 +1016,97 @@ class _PrefRow extends StatelessWidget {
             ),
             Icon(Icons.chevron_right_rounded, color: palette.textSecondary),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Safe modal sheet owning and disposing its TextEditingControllers inside
+/// State.dispose() so modal exit animations never access disposed controllers.
+class _EditProfileSheet extends StatefulWidget {
+  const _EditProfileSheet({
+    required this.initialName,
+    required this.initialBio,
+    required this.initialEducation,
+  });
+
+  final String initialName;
+  final String initialBio;
+  final String initialEducation;
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  late final TextEditingController _nameController =
+      TextEditingController(text: widget.initialName);
+  late final TextEditingController _bioController =
+      TextEditingController(text: widget.initialBio);
+  late final TextEditingController _educationController =
+      TextEditingController(text: widget.initialEducation);
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _bioController.dispose();
+    _educationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = UnstuckPalette.of(context);
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: UnstuckSpacing.gutterMd,
+        right: UnstuckSpacing.gutterMd,
+        bottom: bottomInset + UnstuckSpacing.gutterMd,
+      ),
+      child: GlassSurface(
+        variant: GlassVariant.light,
+        blurBackground: true,
+        padding: const EdgeInsets.all(UnstuckSpacing.gutterLg),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                'Edit profile',
+                style: UnstuckTypography.headlineMd(color: palette.textPrimary),
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterMd),
+              UnstuckInput(
+                controller: _nameController,
+                hintText: 'Display name',
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterSm),
+              UnstuckInput(
+                controller: _educationController,
+                hintText: 'Branch / year / college (optional)',
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterSm),
+              UnstuckInput(
+                controller: _bioController,
+                hintText: 'Short bio or study focus (optional)',
+                maxLines: 2,
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterLg),
+              UnstuckButton(
+                label: 'Save',
+                fullWidth: true,
+                onPressed: () => Navigator.of(context).pop((
+                  name: _nameController.text.trim(),
+                  bio: _bioController.text.trim(),
+                  education: _educationController.text.trim(),
+                )),
+              ),
+            ],
+          ),
         ),
       ),
     );
