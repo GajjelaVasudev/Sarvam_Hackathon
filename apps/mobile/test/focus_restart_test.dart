@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unstuck_mobile/app/theme/unstuck_theme.dart';
+import 'package:unstuck_mobile/core/models/focus_models.dart';
+import 'package:unstuck_mobile/core/network/api_client.dart';
+import 'package:unstuck_mobile/core/services/focus_api.dart';
+import 'package:unstuck_mobile/features/capture/unstuck_orb.dart';
+import 'package:unstuck_mobile/features/focus/focus_session_screen.dart';
+import 'package:unstuck_mobile/features/restart/restart_screen.dart';
+
+class _FakeFocusApi extends FocusApi {
+  _FakeFocusApi() : super(ApiClient());
+
+  FocusSessionItem? session;
+  bool paused = false;
+  bool completed = false;
+  bool interrupted = false;
+  String? lastProgress;
+
+  @override
+  Future<FocusSessionItem?> getActiveSession() async => session;
+
+  @override
+  Future<FocusSessionItem> startSession({
+    required String taskId,
+    String? firstAction,
+    int? plannedMinutes,
+  }) async {
+    session = FocusSessionItem(
+      id: 'sess_1',
+      taskId: taskId,
+      title: 'DBMS Assignment',
+      status: FocusStatus.active,
+      firstAction: firstAction ?? 'Write one normalization example.',
+      plannedMinutes: plannedMinutes ?? 25,
+      startedAt: DateTime.now().toUtc(),
+      lastResumedAt: DateTime.now().toUtc(),
+      activeSeconds: 0,
+    );
+    return session!;
+  }
+
+  @override
+  Future<FocusSessionItem> pauseSession(String sessionId) async {
+    paused = true;
+    session = FocusSessionItem(
+      id: session!.id,
+      taskId: session!.taskId,
+      title: session!.title,
+      status: FocusStatus.paused,
+      firstAction: session!.firstAction,
+      plannedMinutes: session!.plannedMinutes,
+      startedAt: session!.startedAt,
+      activeSeconds: 120,
+    );
+    return session!;
+  }
+
+  @override
+  Future<FocusSessionItem> resumeSession(String sessionId) async {
+    paused = false;
+    session = FocusSessionItem(
+      id: session!.id,
+      taskId: session!.taskId,
+      title: session!.title,
+      status: FocusStatus.active,
+      firstAction: session!.firstAction,
+      plannedMinutes: session!.plannedMinutes,
+      startedAt: session!.startedAt,
+      lastResumedAt: DateTime.now().toUtc(),
+      activeSeconds: 120,
+    );
+    return session!;
+  }
+
+  @override
+  Future<void> recordProgress({
+    required String sessionId,
+    required String completed,
+    String? remaining,
+    String? nextAction,
+    String? idempotencyKey,
+  }) async {
+    lastProgress = completed;
+  }
+
+  @override
+  Future<void> completeSession({
+    required String sessionId,
+    String? summary,
+    bool markTaskDone = true,
+  }) async {
+    completed = true;
+  }
+
+  @override
+  Future<FocusSessionItem> interruptSession({
+    required String sessionId,
+    String? reason,
+    String? remaining,
+    String? nextAction,
+  }) async {
+    interrupted = true;
+    return session!;
+  }
+
+  @override
+  Future<RestartContextDetail> getSessionRestartContext(
+      String sessionId) async {
+    return RestartContextDetail(
+      sessionId: sessionId,
+      taskId: 'task_1',
+      taskTitle: 'DBMS Assignment',
+      lastSessionStatus: 'INTERRUPTED',
+      lastBlocker: 'OVERWHELM',
+      completedWork: <FocusProgressItem>[
+        FocusProgressItem(
+          summary: 'Finished 1NF and 2NF notes.',
+          recordedAt: DateTime(2026, 12, 27, 15, 0),
+        ),
+      ],
+      remainingWork: 'Complete 3NF example.',
+      suggestedNextAction: 'Write one 3NF table example.',
+      totalActiveSeconds: 1500,
+      restartMessage: 'Pick up with one 3NF example.',
+      interventionSuggestion: 'Shrink your next step to 5 minutes.',
+    );
+  }
+}
+
+void main() {
+  testWidgets('UnstuckOrb particle sphere renders cleanly in light and dark',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: const Scaffold(
+          body: Center(child: UnstuckOrb(state: OrbState.idle)),
+        ),
+      ),
+    );
+    expect(find.byType(UnstuckOrb), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.dark(),
+        home: const Scaffold(
+          body: Center(child: UnstuckOrb(state: OrbState.listening, audioLevel: 0.6)),
+        ),
+      ),
+    );
+    expect(find.byType(UnstuckOrb), findsOneWidget);
+  });
+
+  testWidgets('FocusSessionScreen starts, pauses, resumes, and hides orb',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_1',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (_, __) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('DBMS Assignment'), findsOneWidget);
+    expect(find.text('Focusing'), findsOneWidget);
+    expect(find.byType(UnstuckOrb), findsNothing);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(api.paused, isTrue);
+    expect(find.text('Paused'), findsOneWidget);
+
+    await tester.tap(find.text('Resume'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(api.paused, isFalse);
+    expect(find.text('Focusing'), findsOneWidget);
+  });
+
+  testWidgets('RestartScreen renders persisted progress and triggers actions',
+      (tester) async {
+    final api = _FakeFocusApi();
+    var continued = false;
+    var adjusted = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: RestartScreen(
+          focusApi: api,
+          sessionId: 'sess_1',
+          onBack: () {},
+          onOpenTasks: () {},
+          onContinueWorking: (_) => continued = true,
+          onAdjustPlan: (_) => adjusted = true,
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('DBMS Assignment'), findsOneWidget);
+    expect(find.text('25m logged'), findsOneWidget);
+    expect(find.text('Overwhelmed'), findsOneWidget);
+    expect(find.text('Finished 1NF and 2NF notes.'), findsOneWidget);
+    expect(find.text('Write one 3NF table example.'), findsOneWidget);
+    expect(find.text('Complete 3NF example.'), findsOneWidget);
+    expect(find.byType(UnstuckOrb), findsNothing);
+
+    await tester.tap(find.text('Continue working'));
+    expect(continued, isTrue);
+
+    await tester.tap(find.text('Adjust plan or blocker'));
+    expect(adjusted, isTrue);
+  });
+}

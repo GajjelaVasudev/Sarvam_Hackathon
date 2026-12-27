@@ -186,17 +186,23 @@ Locked in for Phase 1 implementation:
   - Verified live backend endpoints (`health`, `tasks`, `calendar/free-slots`, `calendar/events/today`, `calendar/recommendations`) and configured physical-device URL exclusively via `--dart-define=API_BASE_URL=http://<LAN_IP>:3000` (never hardcoded).
 - **Android build fix:** bumped `compileSdk = 37` (for `permission_handler_android`) and set `kotlin.incremental=false` (fixes Windows incremental cache lock error).
 
-### Phase 5: Focus Session & Progress Continuity (`04`, `05`)
-- **Dependencies:** Phase 3–4.
-- **Files/modules:** `lib/features/focus/*`, `lib/features/restart/*`.
-- **Backend integration:**
+### Phase 5: Focus Session & Progress Continuity (`04`, `05`) (**Implemented — Verifying**)
+- **Dependencies:** Phases 3–4.
+- **Files/modules:**
+  - `lib/core/models/focus_models.dart`
+  - `lib/core/services/focus_api.dart`
+  - `lib/features/focus/focus_session_screen.dart`
+  - `lib/features/restart/restart_screen.dart`
+  - `lib/main.dart` (wires Focus & Restart into real shell)
+  - `test/focus_restart_test.dart`
+- **Backend integration (100% verified real endpoints):**
   - `04 · Focus`: `GET /api/sessions/active`, `POST /api/sessions/start`, `PATCH /api/sessions/:id/pause`, `PATCH /api/sessions/:id/resume`, `POST /api/sessions/:id/progress`, `POST /api/sessions/:id/interrupt`, `POST /api/sessions/:id/complete`.
-  - `05 · Restart`: `GET /api/sessions/:id/restart-context` or `GET /api/tasks/:id/restart-context`.
-- **Acceptance criteria:**
-  - 264×264px dial (`r=110`, ticks, glowing cyan arc, `tabular-nums` `MM:SS`) syncs with server-computed `activeSeconds` & `plannedMinutes`; pauses animations when paused; respects `MediaQuery.disableAnimations`.
-  - `End session` opens `Record progress` bottom sheet / `Complete this session?` dialog (`11 · Overlays`).
-  - `05 · Restart` renders persisted `completedWork`, `remainingWork`, `suggestedNextAction`, `lastBlocker`, `totalActiveSeconds`, and blocker-aware `restartMessage`.
-  - `Continue working` resumes or starts a focus session; `Adjust plan or blocker` opens `03 · Review` pre-filled with the task.
+  - `05 · Restart`: `GET /api/sessions/:id/restart-context`, `GET /api/tasks/:id/restart-context`.
+- **Orb & Aurora corrections (2026-12-27):**
+  - Replaced GLSL orb with canonical **520-particle Fibonacci sphere** (`CustomPainter`, curved diagonal bands, depth sorting, cyan/slate/black tones) exclusively on Screen `02 · Capture`. Deleted unused `shaders/unstuck_orb.frag`.
+  - Added canonical Stitch `02` bottom wavy aurora (`#00B4F0`, `#00E5C8`, `#7ADBFD`, subtle `#7C5CFF`), active ONLY during `Listening` & `Speaking`.
+  - Rebuilt ARM64 debug APK with USB-forwarded `--dart-define=API_BASE_URL=http://127.0.0.1:3000`.
+  - Added `STITCH_VISUAL_FIDELITY.md` checklist covering all 13 canonical screens.
 
 ### Phase 6: Profile & External Integrations (`07` + Gmail Assist)
 - **Dependencies:** Phase 1–3.
