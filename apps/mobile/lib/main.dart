@@ -157,6 +157,7 @@ class _MainAppShellState extends State<_MainAppShell> {
   int _refreshSeed = 0;
 
   String? _focusTaskId;
+  String? _focusStepId;
   String? _focusFirstAction;
   int _focusMinutes = 25;
 
@@ -166,11 +167,13 @@ class _MainAppShellState extends State<_MainAppShell> {
 
   void _openFocusForTask({
     required String taskId,
+    String? stepId,
     String? firstAction,
     int plannedMinutes = 25,
   }) {
     setState(() {
       _focusTaskId = taskId;
+      _focusStepId = stepId;
       _focusFirstAction = firstAction;
       _focusMinutes = plannedMinutes;
       _activeTab = UnstuckDockTab.focus;
@@ -197,9 +200,14 @@ class _MainAppShellState extends State<_MainAppShell> {
           onContinueWorking: (detail) {
             Navigator.of(restartContext).pop();
             if (detail.taskId != null) {
+              final nextStep = detail.nextUnfinishedStep;
               _openFocusForTask(
                 taskId: detail.taskId!,
-                firstAction: detail.suggestedNextAction,
+                stepId: nextStep?.id,
+                firstAction: nextStep?.actionDescription ??
+                    nextStep?.title ??
+                    detail.suggestedNextAction,
+                plannedMinutes: nextStep?.suggestedMinutes ?? 25,
               );
             }
           },
@@ -350,9 +358,11 @@ class _MainAppShellState extends State<_MainAppShell> {
           },
         ),
       UnstuckDockTab.focus => FocusSessionScreen(
-          key: ValueKey<String>('focus_${_focusTaskId ?? 'active'}_$_refreshSeed'),
+          key: ValueKey<String>(
+              'focus_${_focusTaskId ?? 'active'}_${_focusStepId ?? 'auto'}_$_refreshSeed'),
           focusApi: widget.focusApi,
           taskIdToStart: _focusTaskId,
+          stepIdToStart: _focusStepId,
           firstAction: _focusFirstAction,
           plannedMinutes: _focusMinutes,
           onBack: () {
@@ -361,6 +371,7 @@ class _MainAppShellState extends State<_MainAppShell> {
           },
           onSessionEnded: (sessionId, taskId) {
             _focusTaskId = null;
+            _focusStepId = null;
             _bumpRefresh();
             _openRestart(sessionId: sessionId, taskId: taskId);
           },

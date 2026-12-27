@@ -27,6 +27,7 @@ class FocusSessionScreen extends StatefulWidget {
     required this.focusApi,
     this.initialSession,
     this.taskIdToStart,
+    this.stepIdToStart,
     this.firstAction,
     this.plannedMinutes = 25,
     required this.onBack,
@@ -36,6 +37,7 @@ class FocusSessionScreen extends StatefulWidget {
   final FocusApi focusApi;
   final FocusSessionItem? initialSession;
   final String? taskIdToStart;
+  final String? stepIdToStart;
   final String? firstAction;
   final int plannedMinutes;
   final VoidCallback onBack;
@@ -105,6 +107,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       if (active == null && widget.taskIdToStart != null) {
         active = await widget.focusApi.startSession(
           taskId: widget.taskIdToStart!,
+          stepId: widget.stepIdToStart,
           firstAction: widget.firstAction,
           plannedMinutes: widget.plannedMinutes,
         );
@@ -202,6 +205,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       builder: (_) => _RecordProgressSheet(
         initialNextAction: session.nextAction ?? session.firstAction ?? '',
         canInterrupt: session.status != FocusStatus.interrupted,
+        hasCurrentStep: session.stepId != null && session.stepId!.isNotEmpty,
       ),
     );
 
@@ -216,7 +220,9 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
             : 'Complete this session?',
         message: result.markTaskDone
             ? 'Save your progress on ${session.title} and mark the entire task done.'
-            : 'Save your progress on ${session.title}. The task will stay in progress so you can continue later.',
+            : result.markStepDone
+                ? 'Save your progress on ${session.title} and mark the current step complete. The task stays in progress.'
+                : 'Save your progress on ${session.title}. The task will stay in progress so you can continue later.',
         cancelLabel: 'Keep going',
         confirmLabel: 'Save & finish',
       );
@@ -228,8 +234,37 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       action: result.action,
       summary: result.summary,
       nextAction: result.nextAction,
+      markStepDone: result.markStepDone,
       markTaskDone: result.markTaskDone,
     );
+  }
+
+  Future<void> _showStuckSheet() async {
+    final session = _session;
+    if (session == null || _busy) return;
+
+    // Pause cleanly so elapsed active time is preserved without resetting the timer.
+    if (session.status == FocusStatus.active) {
+      await _togglePauseResume();
+    }
+    if (!mounted) return;
+
+    final current = _session;
+    if (current == null) return;
+
+    final shouldResume = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _StuckInterventionSheet(
+        focusApi: widget.focusApi,
+        session: current,
+      ),
+    );
+
+    if (shouldResume == true && mounted && _session?.status == FocusStatus.paused) {
+      await _togglePauseResume();
+    }
   }
 
   Future<void> _submitEndSession({
@@ -237,17 +272,20 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
     required String action,
     required String summary,
     required String nextAction,
+    required bool markStepDone,
     required bool markTaskDone,
   }) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
       if (action == 'complete') {
-        // Backend inserts the progress entry when summary/nextAction is provided (no duplicate row)
+        // Backend inserts the progress entry when summary is provided (no duplicate row)
         await widget.focusApi.completeSession(
           sessionId: session.id,
           summary: summary.isEmpty ? null : summary,
           nextAction: nextAction.isEmpty ? null : nextAction,
+          completedStepId:
+              (markStepDone && session.stepId != null) ? session.stepId : null,
           markTaskDone: markTaskDone,
         );
       } else {
@@ -283,6 +321,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
           action: action,
           summary: summary,
           nextAction: nextAction,
+          markStepDone: markStepDone,
           markTaskDone: markTaskDone,
         ),
       );
@@ -299,6 +338,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
           action: action,
           summary: summary,
           nextAction: nextAction,
+          markStepDone: markStepDone,
           markTaskDone: markTaskDone,
         ),
       );
@@ -752,6 +792,23 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(
+                                    height: UnstuckSpacing.gutterSm,
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: _busy ? null : _showStuckSheet,
+                                    icon: Icon(
+                                      Icons.support_rounded,
+                                      size: 16,
+                                      color: palette.accentText,
+                                    ),
+                                    label: Text(
+                                      "I'm stuck",
+                                      style: UnstuckTypography.labelMd(
+                                        color: palette.accentText,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -837,12 +894,14 @@ class _EndSessionSheetResult {
     required this.action,
     required this.summary,
     required this.nextAction,
+    this.markStepDone = false,
     this.markTaskDone = false,
   });
 
   final String action; // 'interrupt' | 'complete'
   final String summary;
   final String nextAction;
+  final bool markStepDone;
   final bool markTaskDone;
 }
 
@@ -852,10 +911,12 @@ class _RecordProgressSheet extends StatefulWidget {
   const _RecordProgressSheet({
     required this.initialNextAction,
     required this.canInterrupt,
+    required this.hasCurrentStep,
   });
 
   final String initialNextAction;
   final bool canInterrupt;
+  final bool hasCurrentStep;
 
   @override
   State<_RecordProgressSheet> createState() => _RecordProgressSheetState();
@@ -865,6 +926,7 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
   final TextEditingController _completedController = TextEditingController();
   late final TextEditingController _nextActionController =
       TextEditingController(text: widget.initialNextAction);
+  bool _markStepDone = false;
   bool _markTaskDone = false;
 
   @override
@@ -880,6 +942,7 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
         action: action,
         summary: _completedController.text.trim(),
         nextAction: _nextActionController.text.trim(),
+        markStepDone: action == 'complete' ? _markStepDone : false,
         markTaskDone: action == 'complete' ? _markTaskDone : false,
       ),
     );
@@ -943,6 +1006,38 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
               hintText: 'Next small step to pick up later (optional)',
             ),
             const SizedBox(height: UnstuckSpacing.gutterSm),
+            if (widget.hasCurrentStep)
+              InkWell(
+                onTap: () => setState(() => _markStepDone = !_markStepDone),
+                borderRadius: UnstuckRadii.smRadius,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: Checkbox(
+                          value: _markStepDone,
+                          activeColor: UnstuckColors.electricCyan,
+                          checkColor: UnstuckColors.pureBlack,
+                          onChanged: (v) =>
+                              setState(() => _markStepDone = v ?? false),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Mark current step complete',
+                          style: UnstuckTypography.labelMd(
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             InkWell(
               onTap: () => setState(() => _markTaskDone = !_markTaskDone),
               borderRadius: UnstuckRadii.smRadius,
@@ -998,6 +1093,305 @@ class _RecordProgressSheetState extends State<_RecordProgressSheet> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Blocker-aware "I'm stuck" modal sheet for active focus sessions.
+/// Supports all 7 blocker categories, Sarvam tailoring with deterministic fallback,
+/// blocker correction, outcome feedback (`tried` / `helped`), and resuming the SAME session.
+class _StuckInterventionSheet extends StatefulWidget {
+  const _StuckInterventionSheet({
+    required this.focusApi,
+    required this.session,
+  });
+
+  final FocusApi focusApi;
+  final FocusSessionItem session;
+
+  @override
+  State<_StuckInterventionSheet> createState() =>
+      _StuckInterventionSheetState();
+}
+
+class _StuckInterventionSheetState extends State<_StuckInterventionSheet> {
+  final TextEditingController _explanationController = TextEditingController();
+  late String _selectedBlocker = widget.session.blocker ?? 'OVERWHELM';
+  StuckInterventionItem? _intervention;
+  bool _loading = false;
+  bool? _helpedFeedback;
+  String? _error;
+
+  static const List<({String code, String label})> _blockers =
+      <({String code, String label})>[
+    (code: 'OVERWHELM', label: 'Overwhelmed'),
+    (code: 'UNCERTAINTY', label: 'Unclear'),
+    (code: 'FEAR_PERFECTIONISM', label: 'Perfectionism'),
+    (code: 'DISTRACTION', label: 'Distracted'),
+    (code: 'LOW_ENERGY', label: 'Low energy'),
+    (code: 'BOREDOM', label: 'Bored'),
+    (code: 'OTHER', label: 'Other'),
+  ];
+
+  @override
+  void dispose() {
+    _explanationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _requestHelp() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.focusApi.requestStuckIntervention(
+        sessionId: widget.session.id,
+        blocker: _selectedBlocker,
+        explanation: _explanationController.text.trim().isEmpty
+            ? null
+            : _explanationController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _intervention = result;
+        _helpedFeedback = null;
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not load a suggestion right now. Please try again.';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _recordFeedback(bool helped) async {
+    final item = _intervention;
+    if (item == null) return;
+    setState(() => _helpedFeedback = helped);
+    try {
+      await widget.focusApi.recordInterventionOutcome(
+        sessionId: widget.session.id,
+        interventionId: item.id,
+        correctedBlocker:
+            _selectedBlocker != item.detectedBlocker ? _selectedBlocker : null,
+        tried: true,
+        helped: helped,
+      );
+    } catch (_) {
+      // Non-fatal; never block resuming focus.
+    }
+  }
+
+  Future<void> _tryAndResume() async {
+    final item = _intervention;
+    if (item != null && _helpedFeedback == null) {
+      try {
+        await widget.focusApi.recordInterventionOutcome(
+          sessionId: widget.session.id,
+          interventionId: item.id,
+          tried: true,
+        );
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = UnstuckPalette.of(context);
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final item = _intervention;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: UnstuckSpacing.gutterMd,
+        right: UnstuckSpacing.gutterMd,
+        bottom: bottomInset + UnstuckSpacing.gutterMd,
+      ),
+      child: GlassSurface(
+        variant: GlassVariant.light,
+        blurBackground: true,
+        padding: const EdgeInsets.all(UnstuckSpacing.gutterLg),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.borderSubtle,
+                    borderRadius: UnstuckRadii.fullRadius,
+                  ),
+                ),
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterMd),
+              Text(
+                item == null ? "What's getting in the way?" : 'Try this move',
+                style: UnstuckTypography.headlineMd(color: palette.textPrimary),
+              ),
+              const SizedBox(height: UnstuckSpacing.gutterSm),
+              if (item == null) ...<Widget>[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: _blockers.map((b) {
+                    final selected = _selectedBlocker == b.code;
+                    return ChoiceChip(
+                      label: Text(b.label),
+                      selected: selected,
+                      selectedColor: UnstuckColors.deepSlate,
+                      labelStyle: UnstuckTypography.labelSm(
+                        color: selected
+                            ? UnstuckColors.pureWhite
+                            : palette.textPrimary,
+                      ),
+                      onSelected: (_) =>
+                          setState(() => _selectedBlocker = b.code),
+                    );
+                  }).toList(growable: false),
+                ),
+                const SizedBox(height: UnstuckSpacing.gutterSm),
+                UnstuckInput(
+                  controller: _explanationController,
+                  hintText: 'Briefly describe where you got stuck (optional)',
+                  maxLines: 2,
+                ),
+                if (_error != null) ...<Widget>[
+                  const SizedBox(height: UnstuckSpacing.gutterSm),
+                  Text(
+                    _error!,
+                    style: UnstuckTypography.labelSm(
+                      color: palette.errorBorder,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: UnstuckSpacing.gutterMd),
+                UnstuckButton(
+                  label: 'Get unstuck',
+                  fullWidth: true,
+                  isLoading: _loading,
+                  onPressed: _loading ? null : _requestHelp,
+                ),
+              ] else ...<Widget>[
+                Container(
+                  padding: const EdgeInsets.all(UnstuckSpacing.gutterMd),
+                  decoration: BoxDecoration(
+                    color: palette.surfaceInset.withValues(alpha: 0.65),
+                    borderRadius: UnstuckRadii.lgRadius,
+                    border: Border.all(
+                      color: UnstuckColors.electricCyan.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '${item.expectedMinutes} min reset',
+                        style: UnstuckTypography.labelSm(
+                          color: palette.accentText,
+                          tabular: true,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.suggestedAction,
+                        style: UnstuckTypography.bodyLg(
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      if (item.clarificationQuestion != null) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Text(
+                          item.clarificationQuestion!,
+                          style: UnstuckTypography.bodyMd(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: UnstuckSpacing.gutterSm),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: <Widget>[
+                    Text(
+                      'Did this help?',
+                      style: UnstuckTypography.labelSm(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        TextButton(
+                          onPressed: () => _recordFeedback(true),
+                          child: Text(
+                            'Yes',
+                            style: UnstuckTypography.labelSm(
+                              color: _helpedFeedback == true
+                                  ? palette.accentText
+                                  : palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => _recordFeedback(false),
+                          child: Text(
+                            'Not really',
+                            style: UnstuckTypography.labelSm(
+                              color: _helpedFeedback == false
+                                  ? palette.errorBorder
+                                  : palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: UnstuckSpacing.gutterSm),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: UnstuckButton(
+                        label: 'Change blocker',
+                        variant: UnstuckButtonVariant.secondary,
+                        compact: true,
+                        onPressed: () => setState(() => _intervention = null),
+                      ),
+                    ),
+                    const SizedBox(width: UnstuckSpacing.gutterSm),
+                    Expanded(
+                      child: UnstuckButton(
+                        label: 'Resume focus',
+                        compact: true,
+                        onPressed: _tryAndResume,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

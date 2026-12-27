@@ -205,6 +205,59 @@ class NextStepGenerationResult {
   }
 }
 
+class StuckInterventionItem {
+  const StuckInterventionItem({
+    required this.id,
+    required this.sessionId,
+    this.taskId,
+    this.stepId,
+    required this.detectedBlocker,
+    this.correctedBlocker,
+    required this.strategy,
+    required this.suggestedAction,
+    required this.expectedMinutes,
+    this.clarificationQuestion,
+    required this.source,
+    this.tried,
+    this.helped,
+    this.outcomeNotes,
+  });
+
+  final String id;
+  final String sessionId;
+  final String? taskId;
+  final String? stepId;
+  final String detectedBlocker;
+  final String? correctedBlocker;
+  final String strategy;
+  final String suggestedAction;
+  final int expectedMinutes;
+  final String? clarificationQuestion;
+  final String source;
+  final bool? tried;
+  final bool? helped;
+  final String? outcomeNotes;
+
+  factory StuckInterventionItem.fromJson(Map<String, dynamic> json) {
+    return StuckInterventionItem(
+      id: (json['id'] as String?) ?? '',
+      sessionId: (json['sessionId'] as String?) ?? '',
+      taskId: json['taskId'] as String?,
+      stepId: json['stepId'] as String?,
+      detectedBlocker: (json['detectedBlocker'] as String?) ?? 'OTHER',
+      correctedBlocker: json['correctedBlocker'] as String?,
+      strategy: (json['strategy'] as String?) ?? 'DIRECT_RESUME',
+      suggestedAction: (json['suggestedAction'] as String?) ?? '',
+      expectedMinutes: (json['expectedMinutes'] as num?)?.toInt() ?? 5,
+      clarificationQuestion: json['clarificationQuestion'] as String?,
+      source: (json['source'] as String?) ?? 'deterministic',
+      tried: json['tried'] as bool?,
+      helped: json['helped'] as bool?,
+      outcomeNotes: json['outcomeNotes'] as String?,
+    );
+  }
+}
+
 class RestartContextDetail {
   const RestartContextDetail({
     this.sessionId,

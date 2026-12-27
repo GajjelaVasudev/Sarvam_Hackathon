@@ -218,6 +218,7 @@ export class RestartContextService {
         .all(...sessionIds) as unknown as ProgressRow[];
 
       for (const p of progressRows) {
+        if (p.summary.trim().toLowerCase() === 'session completed') continue;
         completedWork.push({
           summary: p.summary,
           remainingWork: p.remaining_work,

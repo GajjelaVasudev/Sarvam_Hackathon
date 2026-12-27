@@ -129,7 +129,7 @@ export class FocusSessionService {
         .prepare("UPDATE tasks SET status = 'IN_PROGRESS', updated_at = ? WHERE id = ?")
         .run(now, taskRow.id);
 
-      // Resolve and activate the target step when steps exist
+      // Resolve and activate the target step (auto-create initial step if task has none yet!)
       const stepsStore = new TaskStepsStore(this.db);
       let activeStep: TaskStepRecord | null = null;
       if (input.stepId) {
@@ -143,9 +143,20 @@ export class FocusSessionService {
         }
         activeStep = stepsStore.activateStep(taskRow.id, candidate.id);
       } else {
-        const nextStep = stepsStore.getNextUnfinished(taskRow.id);
-        if (nextStep) {
-          activeStep = stepsStore.activateStep(taskRow.id, nextStep.id);
+        const existingSteps = stepsStore.listByTask(taskRow.id);
+        if (existingSteps.length === 0) {
+          const initialTitle = input.firstAction ?? taskRow.next_action;
+          if (initialTitle && initialTitle.trim().length > 0) {
+            activeStep = stepsStore.create(taskRow.id, {
+              title: initialTitle.trim(),
+              status: 'IN_PROGRESS',
+            });
+          }
+        } else {
+          const nextStep = stepsStore.getNextUnfinished(taskRow.id);
+          if (nextStep) {
+            activeStep = stepsStore.activateStep(taskRow.id, nextStep.id);
+          }
         }
       }
 
@@ -470,7 +481,9 @@ export class FocusSessionService {
           row.next_action ??
           null);
 
-      if (input.summary || input.remaining || input.nextAction) {
+      // Only insert a progress row when the user actually recorded a summary
+      // (avoids polluting history with synthetic "Session completed" entries).
+      if (input.summary && input.summary.trim().length > 0) {
         this.db
           .prepare(
             `INSERT INTO session_progress (
@@ -479,7 +492,7 @@ export class FocusSessionService {
           )
           .run(
             id,
-            input.summary ?? 'Session completed',
+            input.summary.trim(),
             input.remaining ?? null,
             explicitMarkTaskDone ? null : (input.nextAction ?? nextUnfinishedStep?.title ?? null),
             input.notes ?? null,

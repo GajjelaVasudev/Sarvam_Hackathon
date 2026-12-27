@@ -219,4 +219,47 @@ class FocusApi {
       ),
     );
   }
+
+  Future<StuckInterventionItem> requestStuckIntervention({
+    required String sessionId,
+    String? explanation,
+    String? blocker,
+    bool useAi = true,
+  }) {
+    return _client.post<StuckInterventionItem>(
+      '/api/sessions/$sessionId/stuck',
+      body: <String, dynamic>{
+        if (explanation != null && explanation.trim().isNotEmpty)
+          'explanation': explanation.trim(),
+        if (blocker != null && blocker.trim().isNotEmpty) 'blocker': blocker,
+        'useAi': useAi,
+      },
+      parser: (data) => StuckInterventionItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
+    );
+  }
+
+  Future<StuckInterventionItem> recordInterventionOutcome({
+    required String sessionId,
+    required String interventionId,
+    String? correctedBlocker,
+    bool? tried,
+    bool? helped,
+    String? outcomeNotes,
+  }) {
+    return _client.patch<StuckInterventionItem>(
+      '/api/sessions/$sessionId/stuck/$interventionId/outcome',
+      body: <String, dynamic>{
+        if (correctedBlocker != null) 'correctedBlocker': correctedBlocker,
+        if (tried != null) 'tried': tried,
+        if (helped != null) 'helped': helped,
+        if (outcomeNotes != null && outcomeNotes.trim().isNotEmpty)
+          'outcomeNotes': outcomeNotes.trim(),
+      },
+      parser: (data) => StuckInterventionItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
+    );
+  }
 }

@@ -138,8 +138,12 @@ export class NextStepService {
       )
       .all(taskId) as unknown as ProgressSummaryRow[];
 
+    const meaningfulProgress = progressRows.filter(
+      (p) => p.summary.trim().length > 0 && p.summary.trim().toLowerCase() !== 'session completed',
+    );
+
     const latestWorkSummary =
-      input.workSummary?.trim() || progressRows[0]?.summary?.trim() || '';
+      input.workSummary?.trim() || meaningfulProgress[0]?.summary?.trim() || '';
 
     const systemPrompt = [
       'You are Unstuck, a calm procrastination execution companion for students.',
@@ -179,9 +183,9 @@ export class NextStepService {
           status: s.status,
         })),
         latestWorkSummary: latestWorkSummary || null,
-        remainingWork: input.remainingWork ?? progressRows[0]?.remaining_work ?? null,
+        remainingWork: input.remainingWork ?? meaningfulProgress[0]?.remaining_work ?? null,
         clarificationAnswer: input.clarificationAnswer ?? null,
-        recentProgress: progressRows.map((p) => p.summary),
+        recentProgress: meaningfulProgress.map((p) => p.summary),
       },
       null,
       2,

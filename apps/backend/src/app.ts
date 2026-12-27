@@ -29,6 +29,7 @@ import type { GmailService } from './modules/gmail/gmail.service.js';
 import type { RecommendationService } from './modules/recommendations/recommendation.service.js';
 import type { TaskStepsStore } from './modules/recommendations/task-steps.store.js';
 import type { FocusSessionService } from './modules/sessions/focus-session.service.js';
+import type { InterventionService } from './modules/sessions/intervention.service.js';
 import type { RestartContextService } from './modules/sessions/restart-context.service.js';
 import type { NextStepService } from './modules/tasks/next-step.service.js';
 import type { TaskUnderstandingService } from './modules/tasks/task-understanding.service.js';
@@ -46,6 +47,7 @@ export interface CreateAppOptions {
   taskStepsStore?: TaskStepsStore;
   nextStepService?: NextStepService;
   focusSessionService?: FocusSessionService;
+  interventionService?: InterventionService;
   restartContextService?: RestartContextService;
   taskUnderstandingService?: TaskUnderstandingService;
   sarvamConfig?: {
@@ -137,7 +139,11 @@ export function createApp(options: CreateAppOptions = {}): Express {
   if (options.focusSessionService) {
     app.use(
       '/api/sessions',
-      createFocusSessionsRouter(options.focusSessionService, options.restartContextService),
+      createFocusSessionsRouter(
+        options.focusSessionService,
+        options.restartContextService,
+        options.interventionService,
+      ),
     );
   }
 

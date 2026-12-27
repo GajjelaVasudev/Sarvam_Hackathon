@@ -90,6 +90,9 @@ class _RestartScreenState extends State<RestartScreen>
       _generationError = null;
     });
 
+    final keySuffix = clarificationAnswer != null && clarificationAnswer.isNotEmpty
+        ? clarificationAnswer.toLowerCase().hashCode.toRadixString(16)
+        : 'base';
     try {
       final result = await widget.focusApi.generateNextStep(
         taskId: taskId,
@@ -98,8 +101,7 @@ class _RestartScreenState extends State<RestartScreen>
             ? detail.completedWork.last.summary
             : null,
         clarificationAnswer: clarificationAnswer,
-        idempotencyKey:
-            'nxt_${taskId}_${detail.sessionId ?? "none"}_${DateTime.now().millisecondsSinceEpoch ~/ 5000}',
+        idempotencyKey: 'nxt_${taskId}_${detail.sessionId ?? "none"}_$keySuffix',
       );
       if (!mounted) return;
       if (result.needsClarification) {
@@ -389,7 +391,21 @@ class _RestartScreenState extends State<RestartScreen>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: <Widget>[
-                                        if (detail.completedWork.isNotEmpty)
+                                        if (detail.steps
+                                            .any((s) => s.isCompleted))
+                                          for (final step in detail.steps
+                                              .where((s) => s.isCompleted)) ...<Widget>[
+                                            _TimelineRow(
+                                              node: const _DoneNode(),
+                                              label: 'Step done',
+                                              text: step.title,
+                                              showConnectorBelow: true,
+                                            ),
+                                            const SizedBox(
+                                              height: UnstuckSpacing.gutterSm,
+                                            ),
+                                          ]
+                                        else if (detail.completedWork.isNotEmpty)
                                           _TimelineRow(
                                             node: const _DoneNode(),
                                             label: 'Completed',

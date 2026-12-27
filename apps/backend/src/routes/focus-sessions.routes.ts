@@ -1,6 +1,13 @@
 import { Router } from 'express';
 import { validateBody } from '../middleware/validate.js';
 import type { FocusSessionService } from '../modules/sessions/focus-session.service.js';
+import {
+  recordInterventionOutcomeSchema,
+  requestStuckInterventionSchema,
+  type InterventionService,
+  type RecordInterventionOutcomeInput,
+  type RequestStuckInterventionInput,
+} from '../modules/sessions/intervention.service.js';
 import type { RestartContextService } from '../modules/sessions/restart-context.service.js';
 import {
   completeFocusSessionSchema,
@@ -16,6 +23,7 @@ import {
 export function createFocusSessionsRouter(
   service: FocusSessionService,
   restartContextService?: RestartContextService,
+  interventionService?: InterventionService,
 ): Router {
   const router = Router();
 
@@ -121,6 +129,50 @@ export function createFocusSessionsRouter(
         next(err);
       }
     });
+  }
+
+  if (interventionService) {
+    router.get('/:id/stuck', (req, res, next) => {
+      try {
+        const items = interventionService.listBySession(req.params.id);
+        res.status(200).json({ success: true, data: items });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    router.post(
+      '/:id/stuck',
+      validateBody(requestStuckInterventionSchema),
+      async (req, res, next) => {
+        try {
+          const item = await interventionService.createStuckIntervention(
+            req.params.id,
+            req.body as RequestStuckInterventionInput,
+          );
+          res.status(201).json({ success: true, data: item });
+        } catch (err) {
+          next(err);
+        }
+      },
+    );
+
+    router.patch(
+      '/:id/stuck/:interventionId/outcome',
+      validateBody(recordInterventionOutcomeSchema),
+      (req, res, next) => {
+        try {
+          const updated = interventionService.recordOutcome(
+            req.params.id,
+            req.params.interventionId,
+            req.body as RecordInterventionOutcomeInput,
+          );
+          res.status(200).json({ success: true, data: updated });
+        } catch (err) {
+          next(err);
+        }
+      },
+    );
   }
 
   return router;

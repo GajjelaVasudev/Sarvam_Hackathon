@@ -353,6 +353,39 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_sessions_step_id ON sessions(step_id);
     `,
   },
+  {
+    version: 11,
+    name: '011_stuck_interventions',
+    sql: `
+      CREATE TABLE IF NOT EXISTS stuck_interventions (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        task_id TEXT,
+        step_id TEXT,
+        user_explanation TEXT,
+        detected_blocker TEXT NOT NULL,
+        corrected_blocker TEXT,
+        strategy TEXT NOT NULL,
+        suggested_action TEXT NOT NULL,
+        expected_minutes INTEGER NOT NULL DEFAULT 5,
+        clarification_question TEXT,
+        source TEXT NOT NULL DEFAULT 'deterministic',
+        tried INTEGER,
+        helped INTEGER,
+        outcome_notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+        FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL,
+        FOREIGN KEY (step_id) REFERENCES task_steps(id) ON DELETE SET NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_stuck_interventions_session
+        ON stuck_interventions(session_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_stuck_interventions_blocker
+        ON stuck_interventions(detected_blocker, helped);
+    `,
+  },
 ];
 
 export function openDatabase(dbPath: string): DatabaseSync {

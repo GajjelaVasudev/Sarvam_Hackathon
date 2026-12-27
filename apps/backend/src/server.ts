@@ -14,6 +14,7 @@ import { RecommendationService } from './modules/recommendations/recommendation.
 import { TaskStepsStore } from './modules/recommendations/task-steps.store.js';
 import { TaskStore } from './modules/recommendations/task.store.js';
 import { FocusSessionService } from './modules/sessions/focus-session.service.js';
+import { InterventionService } from './modules/sessions/intervention.service.js';
 import { RestartContextService } from './modules/sessions/restart-context.service.js';
 import { SaarasClient } from './modules/saaras/saaras.client.js';
 import { SaarasService } from './modules/saaras/saaras.service.js';
@@ -68,6 +69,7 @@ const recommendationService = new RecommendationService(
   recommendationHistoryStore,
 );
 const focusSessionService = new FocusSessionService(sessionStore.db);
+const interventionService = new InterventionService(sessionStore.db, sarvamService);
 const restartContextService = new RestartContextService(sessionStore.db);
 const nextStepService = new NextStepService(sessionStore.db, sarvamService);
 
@@ -99,6 +101,7 @@ const app = createApp({
   taskStepsStore,
   nextStepService,
   focusSessionService,
+  interventionService,
   restartContextService,
   taskUnderstandingService,
   sarvamConfig: {

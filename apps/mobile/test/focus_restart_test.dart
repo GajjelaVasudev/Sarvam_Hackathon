@@ -16,8 +16,11 @@ class _FakeFocusApi extends FocusApi {
   bool completed = false;
   bool interrupted = false;
   bool? lastMarkTaskDone;
+  String? lastCompletedStepId;
   String? lastCompletedNextAction;
   String? lastProgress;
+  String? lastStuckBlocker;
+  bool? lastInterventionHelped;
 
   @override
   Future<FocusSessionItem?> getActiveSession() async => session;
@@ -32,7 +35,7 @@ class _FakeFocusApi extends FocusApi {
     session = FocusSessionItem(
       id: 'sess_1',
       taskId: taskId,
-      stepId: stepId,
+      stepId: stepId ?? 'step_1',
       title: 'DBMS Assignment',
       status: FocusStatus.active,
       firstAction: firstAction ?? 'Write one normalization example.',
@@ -99,7 +102,52 @@ class _FakeFocusApi extends FocusApi {
   }) async {
     completed = true;
     lastMarkTaskDone = markTaskDone;
+    lastCompletedStepId = completedStepId;
     lastCompletedNextAction = nextAction;
+  }
+
+  @override
+  Future<StuckInterventionItem> requestStuckIntervention({
+    required String sessionId,
+    String? explanation,
+    String? blocker,
+    bool useAi = true,
+  }) async {
+    lastStuckBlocker = blocker;
+    return StuckInterventionItem(
+      id: 'int_1',
+      sessionId: sessionId,
+      taskId: 'task_1',
+      stepId: 'step_1',
+      detectedBlocker: blocker ?? 'OVERWHELM',
+      strategy: 'TWO_MINUTE_SLICE',
+      suggestedAction: 'Write just the heading for 2 minutes.',
+      expectedMinutes: 2,
+      source: 'deterministic',
+    );
+  }
+
+  @override
+  Future<StuckInterventionItem> recordInterventionOutcome({
+    required String sessionId,
+    required String interventionId,
+    String? correctedBlocker,
+    bool? tried,
+    bool? helped,
+    String? outcomeNotes,
+  }) async {
+    lastInterventionHelped = helped;
+    return StuckInterventionItem(
+      id: interventionId,
+      sessionId: sessionId,
+      detectedBlocker: correctedBlocker ?? lastStuckBlocker ?? 'OVERWHELM',
+      strategy: 'TWO_MINUTE_SLICE',
+      suggestedAction: 'Write just the heading for 2 minutes.',
+      expectedMinutes: 2,
+      source: 'deterministic',
+      tried: tried,
+      helped: helped,
+    );
   }
 
   @override
@@ -387,5 +435,105 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Existing Active Task'), findsOneWidget);
+  });
+
+  testWidgets(
+      'End session marks current step complete independently of parent task',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_1',
+            stepIdToStart: 'step_1',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (_, __) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.text('End session'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Mark current step complete'), findsOneWidget);
+    expect(find.text('Mark entire task complete'), findsOneWidget);
+    await tester.tap(find.text('Mark current step complete'));
+    await tester.pump();
+
+    await tester.tap(find.text('Complete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Save & finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(api.completed, isTrue);
+    expect(api.lastCompletedStepId, 'step_1');
+    expect(api.lastMarkTaskDone, isFalse);
+  });
+
+  testWidgets('FocusSessionScreen I am stuck flow offers intervention and resumes',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_1',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (_, __) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.text("I'm stuck"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(api.paused, isTrue);
+    expect(find.text('Overwhelmed'), findsOneWidget);
+    expect(find.text('Unclear'), findsOneWidget);
+    await tester.tap(find.text('Unclear'));
+    await tester.pump();
+    await tester.tap(find.text('Get unstuck'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(api.lastStuckBlocker, 'UNCERTAINTY');
+    expect(find.text('Write just the heading for 2 minutes.'), findsOneWidget);
+
+    await tester.tap(find.text('Yes'));
+    await tester.pump();
+    expect(api.lastInterventionHelped, isTrue);
+
+    await tester.tap(find.text('Resume focus'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(api.paused, isFalse);
   });
 }
