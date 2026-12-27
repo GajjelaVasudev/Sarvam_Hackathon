@@ -144,9 +144,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Could not capture that'), findsOneWidget);
+    expect(find.text("Couldn't catch that"), findsOneWidget);
     expect(find.text('Sarvam AI unavailable'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+    // Ensure technical internal labels are never shown
+    expect(find.text('Idle'), findsNothing);
+    expect(find.text('Listening'), findsNothing);
+    expect(find.text('Thinking'), findsNothing);
+    expect(find.text('Speaking'), findsNothing);
+    expect(find.text('Disabled'), findsNothing);
   });
 
   testWidgets('ReviewScreen edits draft and confirms task via backend',

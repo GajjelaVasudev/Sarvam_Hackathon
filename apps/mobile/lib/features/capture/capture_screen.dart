@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -112,13 +113,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
         _VoiceStage.error => OrbState.error,
       };
 
-  String get _statusLabel => switch (_stage) {
-        _VoiceStage.idle => 'Idle',
-        _VoiceStage.listening => 'Listening',
-        _VoiceStage.thinking => 'Thinking',
-        _VoiceStage.transcribed => 'Ready',
-        _VoiceStage.speaking => 'Speaking',
-        _VoiceStage.error => 'Error',
+  /// Smooth atmospheric aurora intensity per internal voice state.
+  double get _auroraIntensity => switch (_stage) {
+        _VoiceStage.listening => 1.0,
+        _VoiceStage.thinking => 0.42,
+        _VoiceStage.speaking => 0.78,
+        _VoiceStage.idle ||
+        _VoiceStage.transcribed ||
+        _VoiceStage.error =>
+          0.0,
       };
 
   Future<bool> _ensureMicPermission() async {
@@ -437,25 +440,24 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     final palette = UnstuckPalette.of(context);
 
-    final showAurora =
-        _stage == _VoiceStage.listening || _stage == _VoiceStage.speaking;
+    final showAurora = _auroraIntensity > 0;
 
     return Scaffold(
       body: UnstuckCanvas(
         safeAreaBottom: true,
         child: Stack(
           children: <Widget>[
-            // Canonical Stitch 02 wavy bottom aurora (active ONLY in Listening & Speaking)
+            // Atmospheric bottom lighting blending smoothly across Listening / Processing / Speaking
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: 360,
+              height: 400,
               child: IgnorePointer(
                 child: AnimatedOpacity(
-                  opacity: showAurora ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 480),
-                  curve: Curves.easeOutCubic,
+                  opacity: _auroraIntensity,
+                  duration: const Duration(milliseconds: 650),
+                  curve: Curves.easeInOutCubic,
                   child: _VoiceAuroraBackdrop(active: showAurora),
                 ),
               ),
@@ -508,41 +510,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 ),
                 children: <Widget>[
                   if (_mode == _CaptureMode.voice) ...<Widget>[
-                    // Status pill
-                    Center(
-                      child: GlassSurface(
-                        variant: GlassVariant.pill,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: UnstuckSpacing.gutterMd,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: _stage == _VoiceStage.error
-                                    ? UnstuckColors.mutedBlueGrey
-                                    : UnstuckColors.electricCyan,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              _statusLabel,
-                              style: UnstuckTypography.labelSm(
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: UnstuckSpacing.gutterMd),
+                    const SizedBox(height: UnstuckSpacing.gutterLg),
 
-                    // GLSL Orb
+                    // 520-Particle Fibonacci Sphere Orb (exclusive to Screen 02)
                     Center(
                       child: GestureDetector(
                         onTap: () {
@@ -555,48 +525,59 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         },
                         child: UnstuckOrb(
                           state: _orbState,
-                          size: 224,
+                          size: 232,
                           audioLevel: _audioLevel,
                         ),
                       ),
                     ),
-                    const SizedBox(height: UnstuckSpacing.gutterMd),
+                    const SizedBox(height: UnstuckSpacing.gutterLg),
 
-                    // Contextual heading & copy
-                    Text(
-                      switch (_stage) {
-                        _VoiceStage.idle => "What's on your mind?",
-                        _VoiceStage.listening => 'Listening...',
-                        _VoiceStage.thinking => 'Finding your first step...',
-                        _VoiceStage.transcribed => 'Review what I heard',
-                        _VoiceStage.speaking => 'Playing your first step',
-                        _VoiceStage.error => 'Could not capture that',
-                      },
-                      textAlign: TextAlign.center,
-                      style: UnstuckTypography.displayLgMobile(
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: UnstuckSpacing.gutterXs),
-                    Text(
-                      switch (_stage) {
-                        _VoiceStage.idle =>
-                          "Tap the mic to speak what's been holding you back.",
-                        _VoiceStage.listening =>
-                          '${_formatSeconds(_recordSeconds)} · Tap stop when ready',
-                        _VoiceStage.thinking =>
-                          'Transcribing and understanding with Sarvam AI.',
-                        _VoiceStage.transcribed =>
-                          'Edit the text below if needed, then review your plan.',
-                        _VoiceStage.speaking =>
-                          _pendingDraft?.firstAction ?? '',
-                        _VoiceStage.error =>
-                          _errorMessage ?? 'Please try again or switch to typing.',
-                      },
-                      textAlign: TextAlign.center,
-                      style: UnstuckTypography.bodyMd(
-                        color: palette.textSecondary,
-                        tabular: true,
+                    // Natural contextual heading & copy (no technical state labels)
+                    AnimatedSwitcher(
+                      duration: UnstuckMotion.surfaceEnter,
+                      child: Column(
+                        key: ValueKey<_VoiceStage>(_stage),
+                        children: <Widget>[
+                          Text(
+                            switch (_stage) {
+                              _VoiceStage.idle => "What's on your mind?",
+                              _VoiceStage.listening => "Go ahead, I'm here.",
+                              _VoiceStage.thinking =>
+                                'Understanding your task...',
+                              _VoiceStage.transcribed => 'Review what I heard',
+                              _VoiceStage.speaking =>
+                                "Here's your first step.",
+                              _VoiceStage.error => "Couldn't catch that",
+                            },
+                            textAlign: TextAlign.center,
+                            style: UnstuckTypography.displayLgMobile(
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: UnstuckSpacing.gutterXs),
+                          Text(
+                            switch (_stage) {
+                              _VoiceStage.idle =>
+                                "Tap the mic and share what's been holding you back.",
+                              _VoiceStage.listening =>
+                                '${_formatSeconds(_recordSeconds)} · Tap stop when you finish',
+                              _VoiceStage.thinking =>
+                                'Finding one calm, realistic place to begin.',
+                              _VoiceStage.transcribed =>
+                                'Adjust the words below if needed, then review your plan.',
+                              _VoiceStage.speaking =>
+                                _pendingDraft?.firstAction ?? '',
+                              _VoiceStage.error =>
+                                _errorMessage ??
+                                    'Try again or switch to typing.',
+                            },
+                            textAlign: TextAlign.center,
+                            style: UnstuckTypography.bodyMd(
+                              color: palette.textSecondary,
+                              tabular: true,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
 
@@ -927,81 +908,48 @@ class _AuroraWavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+    final drift = math.sin(phase * math.pi * 2);
+    final driftAlt = math.cos(phase * math.pi * 2);
 
-    // Base luminous bottom gradient
-    final basePaint = Paint()
+    // Layer 1: Soft central cyan atmospheric wash anchored at bottom edge
+    final centerWash = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0, 1.05),
-        radius: 1.05,
+        center: Alignment(0.08 * drift, 1.08),
+        radius: 1.02 + 0.06 * driftAlt,
         colors: <Color>[
-          UnstuckColors.electricCyan.withValues(alpha: 0.48),
-          const Color(0xFF00E5C8).withValues(alpha: 0.24),
-          UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.08),
+          UnstuckColors.electricCyan.withValues(alpha: 0.42),
+          const Color(0xFF00E5C8).withValues(alpha: 0.20),
+          UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.07),
           Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, basePaint);
+    canvas.drawRect(Offset.zero & size, centerWash);
 
-    final shift1 = (phase - 0.5) * 32;
-    final wave1 = Path()
-      ..moveTo(-20, h * (0.62 + phase * 0.05))
-      ..cubicTo(
-        w * 0.25 + shift1,
-        h * 0.36,
-        w * 0.65 - shift1,
-        h * 0.72,
-        w + 20,
-        h * 0.42,
-      )
-      ..lineTo(w + 20, h)
-      ..lineTo(-20, h)
-      ..close();
+    // Layer 2: Left turquoise drifting atmospheric light
+    final leftWash = Paint()
+      ..shader = RadialGradient(
+        center: Alignment(-0.72 + 0.14 * driftAlt, 0.96),
+        radius: 0.78,
+        colors: <Color>[
+          const Color(0xFF00E5C8).withValues(alpha: 0.26),
+          UnstuckColors.electricCyan.withValues(alpha: 0.10),
+          Colors.transparent,
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, leftWash);
 
-    canvas.drawPath(
-      wave1,
-      Paint()
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24)
-        ..shader = LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
-          colors: <Color>[
-            UnstuckColors.electricCyan.withValues(alpha: 0.46),
-            const Color(0xFF00E5C8).withValues(alpha: 0.32),
-            UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.12),
-          ],
-        ).createShader(Offset.zero & size),
-    );
-
-    final wave2 = Path()
-      ..moveTo(-20, h * 0.48)
-      ..cubicTo(
-        w * 0.32 - shift1,
-        h * 0.70,
-        w * 0.68 + shift1,
-        h * 0.34,
-        w + 20,
-        h * (0.56 - phase * 0.06),
-      )
-      ..lineTo(w + 20, h)
-      ..lineTo(-20, h)
-      ..close();
-
-    canvas.drawPath(
-      wave2,
-      Paint()
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28)
-        ..shader = LinearGradient(
-          begin: Alignment.bottomRight,
-          end: Alignment.topLeft,
-          colors: <Color>[
-            const Color(0xFF7C5CFF).withValues(alpha: 0.26),
-            UnstuckColors.electricCyan.withValues(alpha: 0.34),
-            const Color(0xFF00E5C8).withValues(alpha: 0.14),
-          ],
-        ).createShader(Offset.zero & size),
-    );
+    // Layer 3: Right cyan with subtle violet undertone (max 0.14 alpha)
+    final rightWash = Paint()
+      ..shader = RadialGradient(
+        center: Alignment(0.76 - 0.14 * drift, 0.94),
+        radius: 0.76,
+        colors: <Color>[
+          const Color(0xFF7C5CFF).withValues(alpha: 0.14),
+          UnstuckColors.electricCyan.withValues(alpha: 0.16),
+          Colors.transparent,
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, rightWash);
   }
 
   @override

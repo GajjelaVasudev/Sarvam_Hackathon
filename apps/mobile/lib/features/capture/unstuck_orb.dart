@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../app/theme/unstuck_colors.dart';
 
@@ -16,9 +17,10 @@ enum OrbState {
 
 /// Canonical Screen 02 3D Fibonacci particle-sphere orb.
 /// Reproduces `design/stitch/screens/02_voice_text_capture/code.html` with
-/// 520 depth-sorted particles in Deep Slate, Electric Cyan, Soft Cyan, and
-/// Pure Black forming curved diagonal bands across a 3D spherical surface.
+/// 520 depth-sorted particles forming curved diagonal bands.
 ///
+/// Uses continuous phase accumulation + smooth per-frame parameter lerping so
+/// state transitions never jump, flash, or abruptly reset rotation.
 /// Belongs exclusively to Screen 02: Voice & Text Capture.
 class UnstuckOrb extends StatefulWidget {
   const UnstuckOrb({
@@ -38,19 +40,31 @@ class UnstuckOrb extends StatefulWidget {
 
 class _UnstuckOrbState extends State<UnstuckOrb>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 60),
-  );
+  Ticker? _ticker;
+  Duration? _lastElapsed;
+  final ValueNotifier<int> _frame = ValueNotifier<int>(0);
 
-  final ValueNotifier<double> _smoothedAudio = ValueNotifier<double>(0.0);
+  // Continuous accumulated phase prevents rotation jumps when rotSpeed changes.
+  double _rotY = 0.4;
+  double _time = 1.4;
+  double _audio = 0.0;
 
-  // Precomputed once: 520 Fibonacci-sphere particles with slight diagonal band clustering.
+  // Smoothly interpolated visual parameters
+  late double _rotSpeed = _OrbStateParams.forState(widget.state).rotSpeed;
+  late double _morphAmp = _OrbStateParams.forState(widget.state).morphAmp;
+  late double _rippleFreq = _OrbStateParams.forState(widget.state).rippleFreq;
+  late double _opacity = _OrbStateParams.forState(widget.state).opacity;
+  late double _scale = _OrbStateParams.forState(widget.state).scale;
+  late double _muteMix =
+      (widget.state == OrbState.error || widget.state == OrbState.disabled)
+          ? 1.0
+          : 0.0;
+
   static final List<_SphereParticle> _particles = _generateParticles();
 
   static List<_SphereParticle> _generateParticles() {
     const count = 520;
-    const goldenAngle = math.pi * (3.0 - 2.23606797749979); // pi * (3 - sqrt(5))
+    const goldenAngle = math.pi * (3.0 - 2.23606797749979);
     final list = <_SphereParticle>[];
 
     for (var i = 0; i < count; i++) {
@@ -60,20 +74,18 @@ class _UnstuckOrbState extends State<UnstuckOrb>
       final bx = math.cos(theta) * r;
       final bz = math.sin(theta) * r;
 
-      // Subtle diagonal band phase so the cyan/slate particles read as curved ribbons
       final band = (bx * 0.65 + y * 0.75 + bz * 0.25);
-      final bandTone = ((band * 2.2).sin() > 0.25) ? 1 : (i % 3);
+      final bandTone = (math.sin(band * 2.2) > 0.25) ? 1 : (i % 3);
 
-      list.add(
-        _SphereParticle(
-          bx: bx,
-          by: y,
-          bz: bz,
-          tone: bandTone,
-        ),
-      );
+      list.add(_SphereParticle(bx: bx, by: y, bz: bz, tone: bandTone));
     }
     return list;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_onTick);
   }
 
   @override
@@ -81,33 +93,66 @@ class _UnstuckOrbState extends State<UnstuckOrb>
     super.didChangeDependencies();
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduceMotion) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      _ticker?.stop();
+      final target = _OrbStateParams.forState(widget.state);
+      _rotSpeed = target.rotSpeed;
+      _morphAmp = target.morphAmp;
+      _rippleFreq = target.rippleFreq;
+      _opacity = target.opacity;
+      _scale = target.scale;
+      _muteMix =
+          (widget.state == OrbState.error || widget.state == OrbState.disabled)
+              ? 1.0
+              : 0.0;
+      _frame.value += 1;
+    } else if (_ticker != null && !_ticker!.isActive) {
+      _lastElapsed = null;
+      _ticker!.start();
     }
   }
 
-  @override
-  void didUpdateWidget(covariant UnstuckOrb oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final target = widget.audioLevel.clamp(0.0, 1.0);
-    final alpha = target > _smoothedAudio.value ? 0.35 : 0.16;
-    _smoothedAudio.value =
-        (_smoothedAudio.value + (target - _smoothedAudio.value) * alpha)
-            .clamp(0.0, 1.0);
+  void _onTick(Duration elapsed) {
+    final dt = _lastElapsed == null
+        ? 0.016
+        : ((elapsed - _lastElapsed!).inMicroseconds / 1e6).clamp(0.0, 0.05);
+    _lastElapsed = elapsed;
+
+    final target = _OrbStateParams.forState(widget.state);
+    final k = (1.0 - math.exp(-dt * 4.5)).clamp(0.0, 1.0);
+
+    _rotSpeed += (target.rotSpeed - _rotSpeed) * k;
+    _morphAmp += (target.morphAmp - _morphAmp) * k;
+    _rippleFreq += (target.rippleFreq - _rippleFreq) * k;
+    _opacity += (target.opacity - _opacity) * k;
+    _scale += (target.scale - _scale) * k;
+
+    final muteTarget =
+        (widget.state == OrbState.error || widget.state == OrbState.disabled)
+            ? 1.0
+            : 0.0;
+    _muteMix += (muteTarget - _muteMix) * k;
+
+    final audioTarget = widget.audioLevel.clamp(0.0, 1.0);
+    final audioK = audioTarget > _audio
+        ? (1.0 - math.exp(-dt * 12.0))
+        : (1.0 - math.exp(-dt * 5.0));
+    _audio += (audioTarget - _audio) * audioK;
+
+    _time += dt;
+    _rotY += dt * _rotSpeed;
+    _frame.value += 1;
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    _smoothedAudio.dispose();
+    _ticker?.dispose();
+    _frame.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final params = _OrbStateParams.forState(widget.state);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -116,13 +161,17 @@ class _UnstuckOrbState extends State<UnstuckOrb>
         child: CustomPaint(
           painter: _ParticleSpherePainter(
             particles: _particles,
-            repaint: Listenable.merge(
-              <Listenable>[_controller, _smoothedAudio],
+            repaint: _frame,
+            snapshot: () => _OrbFrameSnapshot(
+              time: _time,
+              rotY: _rotY,
+              audio: _audio,
+              morphAmp: _morphAmp,
+              rippleFreq: _rippleFreq,
+              opacity: _opacity,
+              scale: _scale,
+              muteMix: _muteMix,
             ),
-            timeSource: () => 1.4 + (_controller.value * 60.0),
-            audioSource: () => _smoothedAudio.value,
-            state: widget.state,
-            params: params,
             isDark: isDark,
           ),
         ),
@@ -131,8 +180,26 @@ class _UnstuckOrbState extends State<UnstuckOrb>
   }
 }
 
-extension on double {
-  double sin() => math.sin(this);
+class _OrbFrameSnapshot {
+  const _OrbFrameSnapshot({
+    required this.time,
+    required this.rotY,
+    required this.audio,
+    required this.morphAmp,
+    required this.rippleFreq,
+    required this.opacity,
+    required this.scale,
+    required this.muteMix,
+  });
+
+  final double time;
+  final double rotY;
+  final double audio;
+  final double morphAmp;
+  final double rippleFreq;
+  final double opacity;
+  final double scale;
+  final double muteMix;
 }
 
 class _SphereParticle {
@@ -146,7 +213,7 @@ class _SphereParticle {
   final double bx;
   final double by;
   final double bz;
-  final int tone; // 0: deep-slate/black, 1: electric-cyan, 2: soft-cyan / slate
+  final int tone;
 }
 
 class _OrbStateParams {
@@ -166,43 +233,43 @@ class _OrbStateParams {
 
   static _OrbStateParams forState(OrbState state) => switch (state) {
         OrbState.idle => const _OrbStateParams(
-            rotSpeed: 0.28,
-            morphAmp: 0.06,
+            rotSpeed: 0.24,
+            morphAmp: 0.055,
             rippleFreq: 2.2,
             opacity: 1.0,
             scale: 1.00,
           ),
         OrbState.connecting => const _OrbStateParams(
-            rotSpeed: 0.48,
-            morphAmp: 0.09,
-            rippleFreq: 2.8,
+            rotSpeed: 0.44,
+            morphAmp: 0.08,
+            rippleFreq: 2.6,
             opacity: 0.96,
             scale: 0.98,
           ),
         OrbState.listening => const _OrbStateParams(
-            rotSpeed: 0.55,
-            morphAmp: 0.16,
-            rippleFreq: 3.4,
+            rotSpeed: 0.50,
+            morphAmp: 0.14,
+            rippleFreq: 3.2,
             opacity: 1.0,
             scale: 1.05,
           ),
         OrbState.thinking => const _OrbStateParams(
-            rotSpeed: 1.05,
-            morphAmp: 0.10,
-            rippleFreq: 4.2,
+            rotSpeed: 0.92,
+            morphAmp: 0.09,
+            rippleFreq: 3.8,
             opacity: 0.96,
-            scale: 0.95,
+            scale: 0.96,
           ),
         OrbState.speaking => const _OrbStateParams(
-            rotSpeed: 0.68,
-            morphAmp: 0.15,
-            rippleFreq: 3.0,
+            rotSpeed: 0.62,
+            morphAmp: 0.13,
+            rippleFreq: 2.9,
             opacity: 1.0,
             scale: 1.03,
           ),
         OrbState.error => const _OrbStateParams(
             rotSpeed: 0.06,
-            morphAmp: 0.03,
+            morphAmp: 0.025,
             rippleFreq: 1.5,
             opacity: 0.72,
             scale: 0.94,
@@ -211,7 +278,7 @@ class _OrbStateParams {
             rotSpeed: 0.0,
             morphAmp: 0.0,
             rippleFreq: 1.0,
-            opacity: 0.36,
+            opacity: 0.40,
             scale: 0.90,
           ),
       };
@@ -231,65 +298,53 @@ class _ParticleSpherePainter extends CustomPainter {
   _ParticleSpherePainter({
     required this.particles,
     required Listenable repaint,
-    required this.timeSource,
-    required this.audioSource,
-    required this.state,
-    required this.params,
+    required this.snapshot,
     required this.isDark,
   }) : super(repaint: repaint);
 
   final List<_SphereParticle> particles;
-  final double Function() timeSource;
-  final double Function() audioSource;
-  final OrbState state;
-  final _OrbStateParams params;
+  final _OrbFrameSnapshot Function() snapshot;
   final bool isDark;
 
   final Paint _dotPaint = Paint()..style = PaintingStyle.fill;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final s = snapshot();
     final cx = size.width / 2;
     final cy = size.height / 2;
-    final time = timeSource();
-    final audio = audioSource();
-    final ampBoost =
-        (state == OrbState.listening || state == OrbState.speaking)
-            ? audio * 0.12
-            : 0.0;
-    final baseR = (size.shortestSide * 0.355) * (params.scale + ampBoost * 0.25);
+    final ampBoost = s.audio * 0.11;
+    final baseR = (size.shortestSide * 0.355) * (s.scale + ampBoost * 0.22);
 
-    // Subtle outer ambient halo (no dark backing box)
-    final haloColor = state == OrbState.error
-        ? UnstuckColors.secondaryText.withValues(alpha: 0.12)
-        : UnstuckColors.electricCyan.withValues(alpha: isDark ? 0.18 : 0.14);
+    // Subtle atmospheric radial halo
+    final haloColor = Color.lerp(
+      UnstuckColors.electricCyan.withValues(alpha: isDark ? 0.18 : 0.14),
+      UnstuckColors.secondaryText.withValues(alpha: 0.10),
+      s.muteMix,
+    )!;
     final haloPaint = Paint()
       ..shader = RadialGradient(
-        colors: <Color>[
-          haloColor,
-          haloColor.withValues(alpha: 0.0),
-        ],
+        colors: <Color>[haloColor, haloColor.withValues(alpha: 0.0)],
       ).createShader(
-        Rect.fromCircle(center: Offset(cx, cy), radius: baseR * 1.32),
+        Rect.fromCircle(center: Offset(cx, cy), radius: baseR * 1.36),
       );
-    canvas.drawCircle(Offset(cx, cy), baseR * 1.32, haloPaint);
+    canvas.drawCircle(Offset(cx, cy), baseR * 1.36, haloPaint);
 
-    final rotY = time * params.rotSpeed;
-    final rotX = math.sin(time * 0.45) * 0.28;
-    final cosY = math.cos(rotY);
-    final sinY = math.sin(rotY);
+    final rotX = math.sin(s.time * 0.38) * 0.26;
+    final cosY = math.cos(s.rotY);
+    final sinY = math.sin(s.rotY);
     final cosX = math.cos(rotX);
     final sinX = math.sin(rotX);
 
-    final morph = params.morphAmp + ampBoost;
-    final projected = List<_ProjectedParticle>.empty(growable: true);
+    final morph = s.morphAmp + ampBoost;
+    final projected = <_ProjectedParticle>[];
 
     for (var i = 0; i < particles.length; i++) {
       final pt = particles[i];
-      final wave = math.sin(pt.bx * params.rippleFreq + time * 1.6) *
-              math.cos(pt.by * params.rippleFreq - time * 1.2) *
+      final wave = math.sin(pt.bx * s.rippleFreq + s.time * 1.4) *
+              math.cos(pt.by * s.rippleFreq - s.time * 1.05) *
               morph +
-          math.sin(pt.bz * 3.0 + time * 1.9) * (morph * 0.45);
+          math.sin(pt.bz * 3.0 + s.time * 1.7) * (morph * 0.42);
 
       final rad = baseR * (1.0 + wave);
       final px = pt.bx * rad;
@@ -305,46 +360,40 @@ class _ParticleSpherePainter extends CustomPainter {
       final sx = cx + x1 * perspective;
       final sy = cy + y2 * perspective;
       final depth = ((z2 + baseR) / (2.0 * baseR)).clamp(0.0, 1.0);
-      final dotR = (1.15 + depth * 1.75) * perspective;
+      final dotR = (1.12 + depth * 1.72) * perspective;
 
       projected.add(_ProjectedParticle(sx, sy, depth, pt.tone, dotR));
     }
 
     projected.sort((a, b) => a.depth.compareTo(b.depth));
 
-    final isMutedState =
-        state == OrbState.error || state == OrbState.disabled;
-
     for (var i = 0; i < projected.length; i++) {
       final q = projected[i];
-      final alpha = ((0.20 + q.depth * 0.78) * params.opacity).clamp(0.0, 1.0);
+      final alpha = ((0.20 + q.depth * 0.78) * s.opacity).clamp(0.0, 1.0);
 
-      if (isMutedState) {
-        _dotPaint.color = q.tone == 0
-            ? (isDark ? UnstuckColors.pureWhite : UnstuckColors.deepSlate)
-                .withValues(alpha: alpha * 0.65)
-            : UnstuckColors.mutedBlueGrey.withValues(alpha: alpha);
-      } else if (q.tone == 0) {
-        _dotPaint.color =
-            (isDark ? const Color(0xFFD6E6F2) : UnstuckColors.deepSlate)
-                .withValues(alpha: alpha);
+      Color activeColor;
+      if (q.tone == 0) {
+        activeColor =
+            (isDark ? const Color(0xFFD6E6F2) : UnstuckColors.deepSlate);
       } else if (q.tone == 1) {
-        _dotPaint.color =
-            UnstuckColors.electricCyan.withValues(alpha: alpha);
+        activeColor = UnstuckColors.electricCyan;
       } else {
-        _dotPaint.color = q.depth > 0.68
-            ? UnstuckColors.ribbonCyanSoft.withValues(alpha: alpha * 0.88)
-            : (isDark ? const Color(0xFF4A718C) : UnstuckColors.pureBlack)
-                .withValues(alpha: alpha * 0.92);
+        activeColor = q.depth > 0.68
+            ? UnstuckColors.ribbonCyanSoft
+            : (isDark ? const Color(0xFF4A718C) : UnstuckColors.pureBlack);
       }
 
+      final mutedColor = q.tone == 0
+          ? (isDark ? UnstuckColors.pureWhite : UnstuckColors.deepSlate)
+          : UnstuckColors.mutedBlueGrey;
+
+      _dotPaint.color = Color.lerp(activeColor, mutedColor, s.muteMix)!
+          .withValues(alpha: alpha);
       canvas.drawCircle(Offset(q.sx, q.sy), q.radius, _dotPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _ParticleSpherePainter oldDelegate) =>
-      oldDelegate.state != state ||
-      oldDelegate.isDark != isDark ||
-      oldDelegate.params.rotSpeed != params.rotSpeed;
+      oldDelegate.isDark != isDark;
 }
