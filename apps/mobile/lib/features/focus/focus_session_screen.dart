@@ -53,6 +53,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
   Timer? _tickTimer;
   bool _loading = true;
   bool _busy = false;
+  bool _switchingTaskBlocked = false;
   ApiException? _error;
 
   late final AnimationController _haloController = AnimationController(
@@ -100,12 +101,17 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       FocusSessionItem? active = widget.initialSession;
       active ??= await widget.focusApi.getActiveSession();
 
+      bool differentTaskActive = false;
       if (active == null && widget.taskIdToStart != null) {
         active = await widget.focusApi.startSession(
           taskId: widget.taskIdToStart!,
           firstAction: widget.firstAction,
           plannedMinutes: widget.plannedMinutes,
         );
+      } else if (active != null &&
+          widget.taskIdToStart != null &&
+          active.taskId != widget.taskIdToStart) {
+        differentTaskActive = true;
       } else if (active != null &&
           active.status == FocusStatus.paused &&
           widget.taskIdToStart == active.taskId) {
@@ -115,6 +121,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       if (!mounted) return;
       setState(() {
         _session = active;
+        _switchingTaskBlocked = differentTaskActive;
         _loading = false;
       });
       _startTickTimer();
@@ -448,6 +455,35 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
                                   const SizedBox(
                                     height: UnstuckSpacing.gutterLg,
                                   ),
+                                  if (_switchingTaskBlocked) ...<Widget>[
+                                    GlassSurface(
+                                      variant: GlassVariant.quiet,
+                                      padding: const EdgeInsets.all(
+                                        UnstuckSpacing.gutterMd,
+                                      ),
+                                      child: Row(
+                                        children: <Widget>[
+                                          Icon(
+                                            Icons.info_outline_rounded,
+                                            size: 16,
+                                            color: palette.accentText,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              'Another focus session is active. Pause or finish it before starting a new task.',
+                                              style: UnstuckTypography.labelSm(
+                                                color: palette.textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      height: UnstuckSpacing.gutterMd,
+                                    ),
+                                  ],
                                   Text(
                                     session.title,
                                     textAlign: TextAlign.center,

@@ -63,17 +63,23 @@ class TaskUnderstandingResponse {
   factory TaskUnderstandingResponse.fromJson(Map<String, dynamic> json) {
     final transcription = json['transcription'];
     final draftMap = json['draft'];
+    // Backend returns top-level `transcript` and `languageCode` (with nested
+    // `transcription` kept as a backwards-compatible fallback).
+    final topTranscript = json['transcript'] as String?;
+    final topLanguage = json['languageCode'] as String?;
     return TaskUnderstandingResponse(
       source: (json['source'] as String?) ?? 'text',
       draft: TaskDraftData.fromJson(
         draftMap is Map<String, dynamic> ? draftMap : <String, dynamic>{},
       ),
-      transcript: transcription is Map<String, dynamic>
-          ? transcription['transcript'] as String?
-          : null,
-      detectedLanguageCode: transcription is Map<String, dynamic>
-          ? transcription['languageCode'] as String?
-          : null,
+      transcript: topTranscript ??
+          (transcription is Map<String, dynamic>
+              ? transcription['transcript'] as String?
+              : null),
+      detectedLanguageCode: topLanguage ??
+          (transcription is Map<String, dynamic>
+              ? transcription['languageCode'] as String?
+              : null),
     );
   }
 }

@@ -206,7 +206,8 @@ class _MainAppShellState extends State<_MainAppShell> {
           onAdjustPlan: (detail) {
             Navigator.of(restartContext).pop();
             _openEditTaskReview(
-              TaskDraftData(
+              existingTaskId: detail.taskId,
+              draft: TaskDraftData(
                 title: detail.taskTitle,
                 description: detail.taskDescription,
                 priority: TaskPriority.medium,
@@ -269,11 +270,15 @@ class _MainAppShellState extends State<_MainAppShell> {
     );
   }
 
-  void _openEditTaskReview(TaskDraftData draft) {
+  void _openEditTaskReview({
+    String? existingTaskId,
+    required TaskDraftData draft,
+  }) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
           captureApi: widget.captureApi,
+          existingTaskId: existingTaskId,
           draft: draft,
           onBack: () => Navigator.of(reviewContext).pop(),
           onClose: () => Navigator.of(reviewContext).pop(),
@@ -330,7 +335,8 @@ class _MainAppShellState extends State<_MainAppShell> {
               _openRestart(taskId: task.id);
             } else {
               _openEditTaskReview(
-                TaskDraftData(
+                existingTaskId: task.id,
+                draft: TaskDraftData(
                   title: task.title,
                   description: task.description,
                   dueAt: task.dueAt?.toIso8601String(),

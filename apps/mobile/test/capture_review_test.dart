@@ -18,6 +18,11 @@ class _FakeCaptureApi extends CaptureApi {
   String? lastConfirmedBlocker;
   int? lastConfirmedMinutes;
   TaskPriority? lastConfirmedPriority;
+  String? lastUpdatedTaskId;
+  String? lastUpdatedTitle;
+  String? lastUpdatedDueAt;
+  bool updateCalled = false;
+  bool confirmCalled = false;
 
   @override
   Future<TaskUnderstandingResponse> understandText({
@@ -55,6 +60,7 @@ class _FakeCaptureApi extends CaptureApi {
     String? nextAction,
     required String idempotencyKey,
   }) async {
+    confirmCalled = true;
     lastConfirmedTitle = title;
     lastConfirmedBlocker = blocker;
     lastConfirmedMinutes = estimatedMinutes;
@@ -66,6 +72,37 @@ class _FakeCaptureApi extends CaptureApi {
       description: description,
       estimatedMinutes: estimatedMinutes,
       priority: priority,
+      blocker: blocker,
+      nextAction: nextAction,
+      status: TaskStatus.todo,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  @override
+  Future<TaskItem> updateTask({
+    required String taskId,
+    required String title,
+    String? description,
+    int? estimatedMinutes,
+    required TaskPriority priority,
+    String? dueAt,
+    required String blocker,
+    String? nextAction,
+  }) async {
+    updateCalled = true;
+    lastUpdatedTaskId = taskId;
+    lastUpdatedTitle = title;
+    lastUpdatedDueAt = dueAt;
+    final now = DateTime(2026, 12, 27);
+    return TaskItem(
+      id: taskId,
+      title: title,
+      description: description,
+      estimatedMinutes: estimatedMinutes,
+      priority: priority,
+      dueAt: dueAt != null ? DateTime.tryParse(dueAt) : null,
       blocker: blocker,
       nextAction: nextAction,
       status: TaskStatus.todo,
@@ -201,5 +238,74 @@ void main() {
     expect(api.lastConfirmedMinutes, 45);
     expect(confirmedTask?.id, 'task_123');
     expect(confirmedMinutes, 45);
+  });
+
+  test('TaskUnderstandingResponse parses top-level transcript & languageCode',
+      () {
+    final parsed = TaskUnderstandingResponse.fromJson(<String, dynamic>{
+      'source': 'voice',
+      'transcript': 'Finish my DBMS assignment tomorrow',
+      'languageCode': 'hi-IN',
+      'draft': <String, dynamic>{
+        'title': 'Finish DBMS assignment',
+        'blocker': 'OVERWHELM',
+        'priority': 'HIGH',
+        'dueAt': '2026-12-28T18:00:00Z',
+        'uncertainties': <String>['no exact time specified'],
+      },
+    });
+
+    expect(parsed.source, 'voice');
+    expect(parsed.transcript, 'Finish my DBMS assignment tomorrow');
+    expect(parsed.detectedLanguageCode, 'hi-IN');
+    expect(parsed.draft.uncertainties, contains('no exact time specified'));
+  });
+
+  testWidgets('ReviewScreen updates existing task instead of duplicating',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeCaptureApi();
+    TaskItem? savedTask;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: ReviewScreen(
+          captureApi: api,
+          existingTaskId: 'task_existing',
+          draft: const TaskDraftData(
+            title: 'Old Title',
+            estimatedMinutes: 25,
+            priority: TaskPriority.medium,
+            blocker: 'OVERWHELM',
+            dueAt: '2026-12-28T18:00:00Z',
+            firstAction: 'Open notes.',
+          ),
+          onBack: () {},
+          onClose: () {},
+          onSavedToTasks: (task) => savedTask = task,
+          onConfirmAndFocus: (_, __) {},
+        ),
+      ),
+    );
+
+    // Ensure only one Target date row is rendered
+    expect(find.text('Target date'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Updated Title');
+    await tester.tap(find.text('Save to Tasks'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(api.updateCalled, isTrue);
+    expect(api.confirmCalled, isFalse);
+    expect(api.lastUpdatedTaskId, 'task_existing');
+    expect(api.lastUpdatedTitle, 'Updated Title');
+    expect(api.lastUpdatedDueAt, '2026-12-28T18:00:00Z');
+    expect(savedTask?.id, 'task_existing');
   });
 }

@@ -89,6 +89,40 @@ class CaptureApi {
     );
   }
 
+  /// Updates an existing task (`PATCH /api/tasks/:id`) instead of creating a duplicate.
+  Future<TaskItem> updateTask({
+    required String taskId,
+    required String title,
+    String? description,
+    int? estimatedMinutes,
+    required TaskPriority priority,
+    String? dueAt,
+    required String blocker,
+    String? nextAction,
+  }) {
+    return _client.patch<TaskItem>(
+      '/api/tasks/$taskId',
+      body: <String, dynamic>{
+        'title': title.trim(),
+        'description':
+            description != null && description.trim().isNotEmpty
+                ? description.trim()
+                : null,
+        'estimatedMinutes': estimatedMinutes,
+        'priority': priority.apiValue,
+        'dueAt': dueAt != null && dueAt.trim().isNotEmpty ? dueAt.trim() : null,
+        'blocker': blocker,
+        'nextAction':
+            nextAction != null && nextAction.trim().isNotEmpty
+                ? nextAction.trim()
+                : null,
+      },
+      parser: (data) => TaskItem.fromJson(
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
+      ),
+    );
+  }
+
   /// On-demand Bulbul v3 TTS synthesis (only called when user taps to hear).
   Future<SynthesizedAudioResponse> synthesizeSpeech({
     required String text,

@@ -163,12 +163,14 @@ class RecommendedTaskItem {
   const RecommendedTaskItem({
     required this.task,
     required this.durationMinutes,
+    this.slotWindow,
     required this.explanation,
     required this.suggestedFirstAction,
   });
 
   final TaskItem task;
   final int durationMinutes;
+  final String? slotWindow;
   final String explanation;
   final String suggestedFirstAction;
 
@@ -177,11 +179,19 @@ class RecommendedTaskItem {
     final slotDuration = slot is Map<String, dynamic>
         ? (slot['durationMinutes'] as num?)?.toInt() ?? 0
         : 0;
+    final localStart =
+        slot is Map<String, dynamic> ? slot['localStart'] as String? : null;
+    final localEnd =
+        slot is Map<String, dynamic> ? slot['localEnd'] as String? : null;
+    final window = (localStart != null && localEnd != null)
+        ? '$localStart–$localEnd'
+        : null;
     return RecommendedTaskItem(
       task: TaskItem.fromJson(
         (json['task'] as Map<String, dynamic>?) ?? <String, dynamic>{},
       ),
       durationMinutes: slotDuration,
+      slotWindow: window,
       explanation: (json['explanation'] as String?) ?? '',
       suggestedFirstAction: (json['suggestedFirstAction'] as String?) ?? '',
     );

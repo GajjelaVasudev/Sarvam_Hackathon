@@ -138,11 +138,11 @@ Reference local date: ${referenceDate} (timezone: ${timeZone}).
 Return strict JSON with exact keys:
 - "title": concise task title.
 - "description": brief extra context explicitly stated by the user, or null.
-- "dueAt": ISO-8601 timestamp ONLY when an explicit date or "today"/"tomorrow" is clearly stated, interpreted relative to ${referenceDate} in ${timeZone}. For vague phrases like "next week", "soon", or missing dates, return null and note it in "uncertainties".
+- "dueAt": ISO-8601 timestamp ONLY when an explicit date or "today"/"tomorrow" is clearly stated, interpreted relative to ${referenceDate} in ${timeZone}. Do NOT invent an exact clock time when none is given (if only a date like "tomorrow" or "next Monday" is given without a time, note "no exact time specified" in "uncertainties"). For vague ranges like "this weekend", "next week", "soon", or missing dates, return null and note it in "uncertainties".
 - "estimatedMinutes": integer duration in minutes (5–720) ONLY when clearly stated (e.g., "two hours" = 120). Otherwise return null.
 - "priority": one of ${TASK_PRIORITIES.join(', ')}. Default to "MEDIUM" when unclear. NEVER assign "CRITICAL" unless the user explicitly describes an immediate crisis or hard imminent deadline.
 - "blocker": one of ${BLOCKER_CATEGORIES.join(', ')}. Use "OTHER" when evidence is insufficient.
-- "firstAction": one small, concrete, verb-first action to start right away (no motivational phrases).
+- "firstAction": one small, concrete, verb-first action to start right away (tailored to the blocker: shrink step for OVERWHELM, clarify question for UNCERTAINTY, rough imperfect start for FEAR_PERFECTIONISM, remove distraction for DISTRACTION, tiny low-effort step for LOW_ENERGY, concrete short sprint for BOREDOM). No motivational phrases.
 - "confidence": number between 0 and 1 if clearly supported, otherwise null.
 - "uncertainties": array of short notes for missing or ambiguous details (e.g. deadline, duration).
 

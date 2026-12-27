@@ -232,6 +232,9 @@ describe('Tasks & POST /api/calendar/recommendations HTTP integration', () => {
       encryptionKey: TEST_ENC_KEY,
       store: calStore,
     });
+    const futureDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date(Date.now() + 86_400_000));
     const client = new CalendarClient({
       fetchImpl: async () =>
         new Response(
@@ -240,8 +243,8 @@ describe('Tasks & POST /api/calendar/recommendations HTTP integration', () => {
               {
                 id: 'busy-1',
                 summary: 'Lecture',
-                start: { dateTime: '2026-12-26T10:00:00+05:30' },
-                end: { dateTime: '2026-12-26T12:00:00+05:30' },
+                start: { dateTime: `${futureDate}T10:00:00+05:30` },
+                end: { dateTime: `${futureDate}T12:00:00+05:30` },
               },
             ],
           }),
@@ -275,7 +278,7 @@ describe('Tasks & POST /api/calendar/recommendations HTTP integration', () => {
         title: 'Finish DBMS assignment',
         estimatedMinutes: 30,
         priority: 'HIGH',
-        dueAt: '2026-12-26T18:00:00+05:30',
+        dueAt: `${futureDate}T18:00:00+05:30`,
         nextAction: 'Answer the first two normalization questions.',
       }),
     });
@@ -285,7 +288,7 @@ describe('Tasks & POST /api/calendar/recommendations HTTP integration', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        date: '2026-12-26',
+        date: futureDate,
         timezone: 'Asia/Kolkata',
         workingStart: '09:00',
         workingEnd: '15:00',

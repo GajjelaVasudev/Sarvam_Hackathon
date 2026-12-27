@@ -317,6 +317,9 @@ describe('calculateFreeSlots (deterministic engine)', () => {
       encryptionKey: TEST_ENC_KEY,
       store,
     });
+    const futureDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date(Date.now() + 86_400_000));
     const client = new CalendarClient({
       fetchImpl: async () =>
         new Response(
@@ -325,8 +328,8 @@ describe('calculateFreeSlots (deterministic engine)', () => {
               {
                 id: 'm1',
                 summary: 'Class',
-                start: { dateTime: '2026-12-26T11:00:00+05:30' },
-                end: { dateTime: '2026-12-26T12:00:00+05:30' },
+                start: { dateTime: `${futureDate}T11:00:00+05:30` },
+                end: { dateTime: `${futureDate}T12:00:00+05:30` },
               },
             ],
           }),
@@ -351,7 +354,7 @@ describe('calculateFreeSlots (deterministic engine)', () => {
     assert.equal(badTz.status, 400);
 
     const okRes = await fetch(
-      `${baseUrl}/api/calendar/free-slots?date=2026-12-26&timezone=Asia/Kolkata&workingStart=09:00&workingEnd=14:00&minMinutes=15&bufferBefore=5&bufferAfter=5`,
+      `${baseUrl}/api/calendar/free-slots?date=${futureDate}&timezone=Asia/Kolkata&workingStart=09:00&workingEnd=14:00&minMinutes=15&bufferBefore=5&bufferAfter=5`,
     );
     const body = (await okRes.json()) as {
       success: boolean;

@@ -331,4 +331,51 @@ void main() {
     expect(api.interrupted, isTrue);
     expect(endedSessionId, 'sess_1');
   });
+
+  testWidgets('FocusSessionScreen warns when another task session is active',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+    api.session = FocusSessionItem(
+      id: 'sess_old',
+      taskId: 'task_old',
+      title: 'Existing Active Task',
+      status: FocusStatus.active,
+      firstAction: 'Finish existing step.',
+      plannedMinutes: 25,
+      startedAt: DateTime.now().toUtc(),
+      lastResumedAt: DateTime.now().toUtc(),
+      activeSeconds: 60,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_new',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (_, __) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(
+      find.text(
+        'Another focus session is active. Pause or finish it before starting a new task.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Existing Active Task'), findsOneWidget);
+  });
 }

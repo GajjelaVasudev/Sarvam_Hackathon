@@ -24,6 +24,7 @@ class ReviewScreen extends StatefulWidget {
     super.key,
     required this.captureApi,
     required this.draft,
+    this.existingTaskId,
     this.transcript,
     required this.onBack,
     required this.onClose,
@@ -33,6 +34,10 @@ class ReviewScreen extends StatefulWidget {
 
   final CaptureApi captureApi;
   final TaskDraftData draft;
+
+  /// When non-null, saving updates this existing task (`PATCH /api/tasks/:id`)
+  /// instead of creating a duplicate via `POST /api/tasks/confirm`.
+  final String? existingTaskId;
   final String? transcript;
   final VoidCallback onBack;
   final VoidCallback onClose;
@@ -54,6 +59,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late String _blocker = widget.draft.blocker;
   late TaskPriority _priority = widget.draft.priority;
   late int _minutes = _nearestPreset(widget.draft.estimatedMinutes);
+  late String? _dueAt = widget.draft.dueAt;
   late final String _idempotencyKey =
       'mobile_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -75,6 +81,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
     (code: 'DISTRACTION', label: 'Distracted'),
     (code: 'OTHER', label: 'Other'),
   ];
+
+  String _formatDueDateLabel(String? iso) {
+    if (iso == null || iso.isEmpty) return 'No date set';
+    final dt = DateTime.tryParse(iso)?.toLocal();
+    if (dt == null) return 'No date set';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(dt.year, dt.month, dt.day);
+    final diff = target.difference(today).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Tomorrow';
+    return '${dt.day}/${dt.month}/${dt.year}';
+  }
 
   int _nearestPreset(int? minutes) {
     if (minutes == null) return 25;
@@ -112,16 +131,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
     });
 
     try {
-      final saved = await widget.captureApi.confirmTaskDraft(
-        title: title,
-        description: _descController.text.trim(),
-        estimatedMinutes: _minutes,
-        priority: _priority,
-        dueAt: widget.draft.dueAt,
-        blocker: _blocker,
-        nextAction: _firstActionController.text.trim(),
-        idempotencyKey: _idempotencyKey,
-      );
+      final saved = widget.existingTaskId != null
+          ? await widget.captureApi.updateTask(
+              taskId: widget.existingTaskId!,
+              title: title,
+              description: _descController.text.trim(),
+              estimatedMinutes: _minutes,
+              priority: _priority,
+              dueAt: _dueAt,
+              blocker: _blocker,
+              nextAction: _firstActionController.text.trim(),
+            )
+          : await widget.captureApi.confirmTaskDraft(
+              title: title,
+              description: _descController.text.trim(),
+              estimatedMinutes: _minutes,
+              priority: _priority,
+              dueAt: _dueAt,
+              blocker: _blocker,
+              nextAction: _firstActionController.text.trim(),
+              idempotencyKey: _idempotencyKey,
+            );
       if (!mounted) return;
       if (startFocus) {
         widget.onConfirmAndFocus(saved, _minutes);
@@ -370,22 +400,38 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 color: palette.textSecondary,
                               ),
                             ),
-                            const Spacer(),
-                            _SegmentedControl<TaskPriority>(
-                              options: <({TaskPriority value, String label})>[
-                                if (_priority == TaskPriority.critical)
-                                  (
-                                    value: TaskPriority.critical,
-                                    label: 'Crit'
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: _SegmentedControl<TaskPriority>(
+                                    options: <({
+                                      TaskPriority value,
+                                      String label
+                                    })>[
+                                      if (_priority == TaskPriority.critical)
+                                        (
+                                          value: TaskPriority.critical,
+                                          label: 'Crit'
+                                        ),
+                                      (value: TaskPriority.high, label: 'High'),
+                                      (
+                                        value: TaskPriority.medium,
+                                        label: 'Medium'
+                                      ),
+                                      (value: TaskPriority.low, label: 'Low'),
+                                    ],
+                                    selected: _priority,
+                                    activeColor: UnstuckColors.deepSlate,
+                                    activeTextColor: UnstuckColors.pureWhite,
+                                    onChanged: (v) =>
+                                        setState(() => _priority = v),
                                   ),
-                                (value: TaskPriority.high, label: 'High'),
-                                (value: TaskPriority.medium, label: 'Medium'),
-                                (value: TaskPriority.low, label: 'Low'),
-                              ],
-                              selected: _priority,
-                              activeColor: UnstuckColors.deepSlate,
-                              activeTextColor: UnstuckColors.pureWhite,
-                              onChanged: (v) => setState(() => _priority = v),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -400,18 +446,105 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 color: palette.textSecondary,
                               ),
                             ),
-                            const Spacer(),
-                            _SegmentedControl<int>(
-                              options: const <({int value, String label})>[
-                                (value: 15, label: '15m'),
-                                (value: 25, label: '25m'),
-                                (value: 45, label: '45m'),
-                              ],
-                              selected: _minutes,
-                              activeColor: UnstuckColors.electricCyan,
-                              activeTextColor: UnstuckColors.pureBlack,
-                              onChanged: (v) => setState(() => _minutes = v),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: _SegmentedControl<int>(
+                                    options: const <({
+                                      int value,
+                                      String label
+                                    })>[
+                                      (value: 15, label: '15m'),
+                                      (value: 25, label: '25m'),
+                                      (value: 45, label: '45m'),
+                                    ],
+                                    selected: _minutes,
+                                    activeColor: UnstuckColors.electricCyan,
+                                    activeTextColor: UnstuckColors.pureBlack,
+                                    onChanged: (v) =>
+                                        setState(() => _minutes = v),
+                                  ),
+                                ),
+                              ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: UnstuckSpacing.gutterMd),
+                        Divider(color: palette.borderSubtle, height: 1),
+                        const SizedBox(height: UnstuckSpacing.gutterMd),
+                        // Optional date row (never forces an exact clock time)
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              'Target date',
+                              style: UnstuckTypography.bodyMd(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: () async {
+                                final now = DateTime.now();
+                                final initial = _dueAt != null
+                                    ? (DateTime.tryParse(_dueAt!)?.toLocal() ??
+                                        now)
+                                    : now;
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: initial.isBefore(now)
+                                      ? now
+                                      : initial,
+                                  firstDate: now.subtract(
+                                    const Duration(days: 1),
+                                  ),
+                                  lastDate: now.add(
+                                    const Duration(days: 365),
+                                  ),
+                                );
+                                if (picked != null && mounted) {
+                                  setState(() {
+                                    _dueAt = DateTime.utc(
+                                      picked.year,
+                                      picked.month,
+                                      picked.day,
+                                      18,
+                                    ).toIso8601String();
+                                  });
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: palette.surfaceInset,
+                                  borderRadius: UnstuckRadii.fullRadius,
+                                ),
+                                child: Text(
+                                  _formatDueDateLabel(_dueAt),
+                                  style: UnstuckTypography.labelSm(
+                                    color: palette.accentText,
+                                    tabular: true,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_dueAt != null) ...<Widget>[
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: () => setState(() => _dueAt = null),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 16,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ],

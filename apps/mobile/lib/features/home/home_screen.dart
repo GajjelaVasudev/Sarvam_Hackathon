@@ -222,6 +222,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.timer_outlined,
                   label: '$badgeMinutes min focus',
                 ),
+              if (rec?.slotWindow != null)
+                _HeroPill(
+                  icon: Icons.calendar_today_outlined,
+                  label: rec!.slotWindow!,
+                ),
             ],
           ),
           const SizedBox(height: UnstuckSpacing.gutterMd),
