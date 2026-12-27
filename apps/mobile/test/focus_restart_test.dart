@@ -233,4 +233,102 @@ void main() {
     await tester.tap(find.text('Adjust plan or blocker'));
     expect(adjusted, isTrue);
   });
+
+  testWidgets(
+      'End session completes cleanly without disposed controller or duplicate progress',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+    String? endedSessionId;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_1',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (sid, _) => endedSessionId = sid,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Open Record progress sheet
+    await tester.tap(find.text('End session'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Record progress'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'Completed normalization notes.',
+    );
+    await tester.tap(find.text('Complete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Confirm completion dialog
+    expect(find.text('Complete this session?'), findsOneWidget);
+    await tester.tap(find.text('Save & finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(api.completed, isTrue);
+    expect(api.lastProgress, isNull); // No duplicate recordProgress before completeSession
+    expect(endedSessionId, 'sess_1');
+  });
+
+  testWidgets('End session Save & pause records progress and interrupts',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _FakeFocusApi();
+    String? endedSessionId;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UnstuckTheme.light(),
+        home: Scaffold(
+          body: FocusSessionScreen(
+            focusApi: api,
+            taskIdToStart: 'task_1',
+            plannedMinutes: 25,
+            onBack: () {},
+            onSessionEnded: (sid, _) => endedSessionId = sid,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.text('End session'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.enterText(
+      find.byType(TextField).first,
+      'Sketched 1NF table.',
+    );
+    await tester.tap(find.text('Save & pause'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(api.lastProgress, 'Sketched 1NF table.');
+    expect(api.interrupted, isTrue);
+    expect(endedSessionId, 'sess_1');
+  });
 }

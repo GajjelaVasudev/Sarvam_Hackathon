@@ -188,62 +188,19 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
     final session = _session;
     if (session == null || _busy) return;
 
-    final completedController = TextEditingController();
-    final nextActionController = TextEditingController(
-      text: session.nextAction ?? session.firstAction ?? '',
-    );
-
-    final action = await UnstuckOverlays.showBottomSheet<String>(
-      context,
-      title: 'Record progress',
-      badge: 'End session',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          UnstuckInput(
-            controller: completedController,
-            hintText: 'What did you finish?',
-            maxLines: 2,
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterSm),
-          UnstuckInput(
-            controller: nextActionController,
-            hintText: 'Next small step to pick up later (optional)',
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterLg),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: UnstuckButton(
-                  label: 'Save & pause',
-                  variant: UnstuckButtonVariant.secondary,
-                  compact: true,
-                  onPressed: () => Navigator.of(context).pop('interrupt'),
-                ),
-              ),
-              const SizedBox(width: UnstuckSpacing.gutterSm),
-              Expanded(
-                child: UnstuckButton(
-                  label: 'Complete',
-                  compact: true,
-                  onPressed: () => Navigator.of(context).pop('complete'),
-                ),
-              ),
-            ],
-          ),
-        ],
+    final result = await showModalBottomSheet<_EndSessionSheetResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _RecordProgressSheet(
+        initialNextAction: session.nextAction ?? session.firstAction ?? '',
+        canInterrupt: session.status != FocusStatus.interrupted,
       ),
     );
 
-    final summary = completedController.text.trim();
-    final nextAction = nextActionController.text.trim();
-    completedController.dispose();
-    nextActionController.dispose();
+    if (result == null || !mounted) return;
 
-    if (action == null || !mounted) return;
-
-    if (action == 'complete') {
+    if (result.action == 'complete') {
       final confirm = await UnstuckOverlays.showConfirmationDialog(
         context,
         eyebrow: 'Confirmation dialog',
@@ -255,24 +212,40 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
       if (!confirm || !mounted) return;
     }
 
+    await _submitEndSession(
+      session: session,
+      action: result.action,
+      summary: result.summary,
+      nextAction: result.nextAction,
+    );
+  }
+
+  Future<void> _submitEndSession({
+    required FocusSessionItem session,
+    required String action,
+    required String summary,
+    required String nextAction,
+  }) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
-      if (summary.isNotEmpty) {
-        await widget.focusApi.recordProgress(
-          sessionId: session.id,
-          completed: summary,
-          nextAction: nextAction.isEmpty ? null : nextAction,
-          idempotencyKey: 'prog_${session.id}_${DateTime.now().millisecondsSinceEpoch}',
-        );
-      }
-
       if (action == 'complete') {
+        // Backend inserts the progress entry when summary is provided (no duplicate row)
         await widget.focusApi.completeSession(
           sessionId: session.id,
           summary: summary.isEmpty ? null : summary,
           markTaskDone: true,
         );
       } else {
+        if (summary.isNotEmpty) {
+          await widget.focusApi.recordProgress(
+            sessionId: session.id,
+            completed: summary,
+            nextAction: nextAction.isEmpty ? null : nextAction,
+            idempotencyKey:
+                'prog_${session.id}_${DateTime.now().millisecondsSinceEpoch}',
+          );
+        }
         await widget.focusApi.interruptSession(
           sessionId: session.id,
           reason: 'Saved restart point',
@@ -290,6 +263,28 @@ class _FocusSessionScreenState extends State<FocusSessionScreen>
         context,
         message: e.message,
         variant: UnstuckToastVariant.error,
+        actionLabel: 'Retry',
+        onAction: () => _submitEndSession(
+          session: session,
+          action: action,
+          summary: summary,
+          nextAction: nextAction,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      UnstuckOverlays.showToast(
+        context,
+        message: 'Could not save your session right now. Please try again.',
+        variant: UnstuckToastVariant.error,
+        actionLabel: 'Retry',
+        onAction: () => _submitEndSession(
+          session: session,
+          action: action,
+          summary: summary,
+          nextAction: nextAction,
+        ),
       );
     }
   }
@@ -790,4 +785,140 @@ class _FocusDialPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.tickColor != tickColor;
+}
+
+class _EndSessionSheetResult {
+  const _EndSessionSheetResult({
+    required this.action,
+    required this.summary,
+    required this.nextAction,
+  });
+
+  final String action; // 'interrupt' | 'complete'
+  final String summary;
+  final String nextAction;
+}
+
+/// Owns and disposes its TextEditingControllers safely inside State.dispose()
+/// so modal exit animations never access disposed controllers.
+class _RecordProgressSheet extends StatefulWidget {
+  const _RecordProgressSheet({
+    required this.initialNextAction,
+    required this.canInterrupt,
+  });
+
+  final String initialNextAction;
+  final bool canInterrupt;
+
+  @override
+  State<_RecordProgressSheet> createState() => _RecordProgressSheetState();
+}
+
+class _RecordProgressSheetState extends State<_RecordProgressSheet> {
+  final TextEditingController _completedController = TextEditingController();
+  late final TextEditingController _nextActionController =
+      TextEditingController(text: widget.initialNextAction);
+
+  @override
+  void dispose() {
+    _completedController.dispose();
+    _nextActionController.dispose();
+    super.dispose();
+  }
+
+  void _submit(String action) {
+    Navigator.of(context).pop(
+      _EndSessionSheetResult(
+        action: action,
+        summary: _completedController.text.trim(),
+        nextAction: _nextActionController.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = UnstuckPalette.of(context);
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: UnstuckSpacing.gutterMd,
+        right: UnstuckSpacing.gutterMd,
+        bottom: bottomInset + UnstuckSpacing.gutterMd,
+      ),
+      child: GlassSurface(
+        variant: GlassVariant.light,
+        blurBackground: true,
+        padding: const EdgeInsets.all(UnstuckSpacing.gutterLg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: palette.borderSubtle,
+                  borderRadius: UnstuckRadii.fullRadius,
+                ),
+              ),
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterMd),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'Record progress',
+                    style: UnstuckTypography.headlineMd(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                Text(
+                  'End session',
+                  style: UnstuckTypography.labelSm(color: palette.accentText),
+                ),
+              ],
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterMd),
+            UnstuckInput(
+              controller: _completedController,
+              hintText: 'What did you finish?',
+              maxLines: 2,
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterSm),
+            UnstuckInput(
+              controller: _nextActionController,
+              hintText: 'Next small step to pick up later (optional)',
+            ),
+            const SizedBox(height: UnstuckSpacing.gutterLg),
+            Row(
+              children: <Widget>[
+                if (widget.canInterrupt) ...<Widget>[
+                  Expanded(
+                    child: UnstuckButton(
+                      label: 'Save & pause',
+                      variant: UnstuckButtonVariant.secondary,
+                      compact: true,
+                      onPressed: () => _submit('interrupt'),
+                    ),
+                  ),
+                  const SizedBox(width: UnstuckSpacing.gutterSm),
+                ],
+                Expanded(
+                  child: UnstuckButton(
+                    label: 'Complete',
+                    compact: true,
+                    onPressed: () => _submit('complete'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
