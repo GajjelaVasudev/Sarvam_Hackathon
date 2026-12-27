@@ -437,10 +437,30 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     final palette = UnstuckPalette.of(context);
 
+    final showAurora =
+        _stage == _VoiceStage.listening || _stage == _VoiceStage.speaking;
+
     return Scaffold(
       body: UnstuckCanvas(
         safeAreaBottom: true,
-        child: Column(
+        child: Stack(
+          children: <Widget>[
+            // Canonical Stitch 02 wavy bottom aurora (active ONLY in Listening & Speaking)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 360,
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: showAurora ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 480),
+                  curve: Curves.easeOutCubic,
+                  child: _VoiceAuroraBackdrop(active: showAurora),
+                ),
+              ),
+            ),
+            Column(
           children: <Widget>[
             // Top bar: Back | unstuck. | Mic permission sheet
             Padding(
@@ -830,7 +850,161 @@ class _CaptureScreenState extends State<CaptureScreen> {
             ),
           ],
         ),
+        ],
+        ),
       ),
     );
   }
+}
+
+/// Canonical Stitch 02 bottom-to-half-screen wavy aurora lighting.
+/// Uses subtle Electric Cyan (#00B4F0), Turquoise (#00E5C8), Ice Blue (#7ADBFD),
+/// and a soft Violet counter-wave (#7C5CFF at low alpha) — strictly active
+/// during Listening and Speaking states on Screen 02 only.
+class _VoiceAuroraBackdrop extends StatefulWidget {
+  const _VoiceAuroraBackdrop({required this.active});
+
+  final bool active;
+
+  @override
+  State<_VoiceAuroraBackdrop> createState() => _VoiceAuroraBackdropState();
+}
+
+class _VoiceAuroraBackdropState extends State<_VoiceAuroraBackdrop>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _VoiceAuroraBackdrop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.active && !reduceMotion) {
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    } else {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = _controller.value;
+          return CustomPaint(
+            painter: _AuroraWavePainter(phase: t),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AuroraWavePainter extends CustomPainter {
+  const _AuroraWavePainter({required this.phase});
+
+  final double phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Base luminous bottom gradient
+    final basePaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0, 1.05),
+        radius: 1.05,
+        colors: <Color>[
+          UnstuckColors.electricCyan.withValues(alpha: 0.48),
+          const Color(0xFF00E5C8).withValues(alpha: 0.24),
+          UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.08),
+          Colors.transparent,
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, basePaint);
+
+    final shift1 = (phase - 0.5) * 32;
+    final wave1 = Path()
+      ..moveTo(-20, h * (0.62 + phase * 0.05))
+      ..cubicTo(
+        w * 0.25 + shift1,
+        h * 0.36,
+        w * 0.65 - shift1,
+        h * 0.72,
+        w + 20,
+        h * 0.42,
+      )
+      ..lineTo(w + 20, h)
+      ..lineTo(-20, h)
+      ..close();
+
+    canvas.drawPath(
+      wave1,
+      Paint()
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24)
+        ..shader = LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: <Color>[
+            UnstuckColors.electricCyan.withValues(alpha: 0.46),
+            const Color(0xFF00E5C8).withValues(alpha: 0.32),
+            UnstuckColors.ribbonCyanSoft.withValues(alpha: 0.12),
+          ],
+        ).createShader(Offset.zero & size),
+    );
+
+    final wave2 = Path()
+      ..moveTo(-20, h * 0.48)
+      ..cubicTo(
+        w * 0.32 - shift1,
+        h * 0.70,
+        w * 0.68 + shift1,
+        h * 0.34,
+        w + 20,
+        h * (0.56 - phase * 0.06),
+      )
+      ..lineTo(w + 20, h)
+      ..lineTo(-20, h)
+      ..close();
+
+    canvas.drawPath(
+      wave2,
+      Paint()
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28)
+        ..shader = LinearGradient(
+          begin: Alignment.bottomRight,
+          end: Alignment.topLeft,
+          colors: <Color>[
+            const Color(0xFF7C5CFF).withValues(alpha: 0.26),
+            UnstuckColors.electricCyan.withValues(alpha: 0.34),
+            const Color(0xFF00E5C8).withValues(alpha: 0.14),
+          ],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _AuroraWavePainter oldDelegate) =>
+      oldDelegate.phase != phase;
 }
