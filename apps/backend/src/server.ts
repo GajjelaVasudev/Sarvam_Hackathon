@@ -91,6 +91,8 @@ const taskUnderstandingService = new TaskUnderstandingService(
 
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
+  aiRateLimitMax: config.AI_RATE_LIMIT_MAX,
+  aiRateLimitWindowMs: config.AI_RATE_LIMIT_WINDOW_MS,
   sessionStore,
   sarvamService,
   saarasService,
@@ -119,8 +121,9 @@ const app = createApp({
   },
 });
 
-const server = app.listen(config.PORT, () => {
+const server = app.listen(config.PORT, config.HOST, () => {
   logger.info('Backend server started', {
+    host: config.HOST,
     port: config.PORT,
     env: config.NODE_ENV,
     sqliteDbPath: config.SQLITE_DB_PATH,

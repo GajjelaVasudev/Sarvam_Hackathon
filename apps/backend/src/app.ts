@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createRateLimiter } from './middleware/rateLimit.js';
 import { AgentService } from './modules/agent/agent.service.js';
 import { InMemorySessionStore, type SessionRepository } from './modules/agent/session.store.js';
 import { BulbulClient } from './modules/bulbul/bulbul.client.js';
@@ -36,6 +37,8 @@ import type { TaskUnderstandingService } from './modules/tasks/task-understandin
 
 export interface CreateAppOptions {
   corsOrigin?: string;
+  aiRateLimitMax?: number;
+  aiRateLimitWindowMs?: number;
   sarvamService?: SarvamService;
   saarasService?: SaarasService;
   bulbulService?: BulbulService;
@@ -70,11 +73,24 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(
-    cors({
-      origin: options.corsOrigin === '*' || !options.corsOrigin ? true : options.corsOrigin,
-    }),
-  );
+  const parsedOrigins =
+    !options.corsOrigin || options.corsOrigin === '*'
+      ? true
+      : options.corsOrigin.split(',').map((s) => s.trim()).filter(Boolean);
+  app.use(cors({ origin: parsedOrigins }));
+
+  const aiRateLimiter = createRateLimiter({
+    maxRequests: options.aiRateLimitMax ?? 60,
+    windowMs: options.aiRateLimitWindowMs ?? 60_000,
+    keyPrefix: 'ai',
+  });
+
+  // Protect credit-consuming AI routes from abuse or retry storms
+  app.use('/api/speech', aiRateLimiter);
+  app.use('/api/agent', aiRateLimiter);
+  app.use('/api/tasks/understand', aiRateLimiter);
+  app.use('/api/tasks/:id/next-step', aiRateLimiter);
+  app.use('/api/sessions/:id/stuck', aiRateLimiter);
 
   // Larger JSON body limit for endpoints carrying base64 audio
   app.use('/api/speech', express.json({ limit: '8mb' }));

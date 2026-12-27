@@ -7,7 +7,10 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  HOST: z.string().trim().min(1).default('0.0.0.0'),
   CORS_ORIGIN: z.string().trim().min(1).default('*'),
+  AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10000).default(60),
+  AI_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3600000).default(60000),
 
   // Shared Sarvam AI credential (kept exclusively on the backend)
   SARVAM_API_KEY: z.string().trim().optional().default(''),
