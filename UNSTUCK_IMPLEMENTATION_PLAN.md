@@ -224,14 +224,17 @@ Locked in for Phase 1 implementation:
   - No `On time %` metric or multi-user `Sign out` (`U-006`) backend APIs exist yet.
   - Calendar remains read-only (no focus-block event writes on backend).
 
-### Phase 7: Contextual Loading, Dialogs, Empty & Error States (`10`, `11`, `12`)
+### Phase 7: Contextual Loading, Dialogs, Empty & Error States (`10`, `11`, `12`, `13`) (**Implemented — Verifying**)
 - **Dependencies:** Phases 2–6.
-- **Files/modules:** `lib/core/widgets/unstuck_loading_states.dart`, `lib/core/widgets/unstuck_overlays.dart`, `lib/core/widgets/unstuck_empty_states.dart`.
-- **Backend integration:** Mapped to real failure modes (`401`/`403`, `409 DUPLICATE_SEND`, `429`, `502`/`503`, timeouts, offline socket errors, Calendar disconnected, empty task list, empty session history, Saaras transcription failure).
-- **Acceptance criteria:**
-  - Every async screen renders contextual shimmer skeletons (`2.4s`) or the hero live progress card (`10`) during Sarvam/API waits.
-  - All 3 toast variants (`Success` dark-slate + Undo, `Offline` ice-blue, `Error` pure-black + Retry) are wired via a global toast controller.
-  - All 5 recovery cards from `12` (`No tasks yet`, `Calendar not connected`, `No internet connection`, `Transcription failed`, `No previous sessions`) appear cleanly in real error/empty paths.
+- **Files/modules:**
+  - `lib/core/widgets/unstuck_loading_states.dart` (`UnstuckShimmerBar`, `UnstuckHeroLoadingCard`, `UnstuckDashboardSkeleton`, `UnstuckLoadingRow`)
+  - `lib/core/widgets/unstuck_empty_states.dart` (`UnstuckEmptyHeroCard`, `UnstuckRecoveryCard`)
+  - `lib/core/widgets/unstuck_overlays.dart` + lifecycle-safe `_RecordProgressSheet` in `focus_session_screen.dart`
+  - Wired into `home_screen.dart` & `tasks_screen.dart`
+  - `test/supporting_states_test.dart`, regression tests in `test/focus_restart_test.dart`
+- **End Session bug fix (2026-12-27):**
+  - Root cause: `completedController.dispose()` / `nextActionController.dispose()` ran synchronously right after `showBottomSheet()` returned (while exit animation was still rendering TextFields) — causing `TextEditingController was used after being disposed`; plus `recordProgress` + `completeSession` duplicated progress rows on completion.
+  - Fixed by extracting `_RecordProgressSheet` (`StatefulWidget` owning & safely disposing controllers), popping via sheet-local `context`, passing `summary` only once to `completeSession()`, and adding retryable error toasts without local fake completion.
 
 ### Phase 8: Dark Mode, Animations, Accessibility & Final Polish (`13` + QA)
 - **Dependencies:** Phases 1–7.

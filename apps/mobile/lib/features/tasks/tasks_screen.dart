@@ -10,7 +10,9 @@ import '../../core/services/unstuck_api.dart';
 import '../../core/widgets/glass_surface.dart';
 import '../../core/widgets/unstuck_button.dart';
 import '../../core/widgets/unstuck_canvas.dart';
+import '../../core/widgets/unstuck_empty_states.dart';
 import '../../core/widgets/unstuck_input.dart';
+import '../../core/widgets/unstuck_loading_states.dart';
 import '../../core/widgets/unstuck_overlays.dart';
 
 enum TaskFilterTab { all, today, inProgress, upcoming, completed }
@@ -226,26 +228,37 @@ class _TasksScreenState extends State<TasksScreen> {
             const SizedBox(height: UnstuckSpacing.gutterLg),
 
             if (_loading)
-              Column(
+              const Column(
                 children: <Widget>[
-                  _TaskSkeleton(color: palette.surfaceInset),
-                  const SizedBox(height: UnstuckSpacing.gutterMd),
-                  _TaskSkeleton(color: palette.surfaceInset),
+                  UnstuckShimmerBar(height: 82),
+                  SizedBox(height: UnstuckSpacing.gutterMd),
+                  UnstuckShimmerBar(height: 82),
                 ],
               )
             else if (_error != null)
-              _TasksErrorCard(message: _error!.message, onRetry: _load)
+              UnstuckRecoveryCard(
+                icon: Icons.cloud_off_rounded,
+                title: 'Unable to load tasks',
+                message: _error!.message,
+                actionLabel: 'Retry',
+                buttonVariant: UnstuckButtonVariant.primary,
+                onAction: _load,
+              )
             else if (_tasks.isEmpty)
-              _TasksEmptyCard(
+              UnstuckEmptyHeroCard(
+                icon: Icons.check_circle_outline_rounded,
                 title: 'No tasks yet',
-                subtitle: 'Capture what is on your mind to get a first step.',
-                actionLabel: 'Add task',
+                message:
+                    "Share one thing you've been putting off and we'll find a gentle first step.",
+                actionLabel: 'Capture a task',
+                actionIcon: Icons.mic_none_rounded,
                 onAction: widget.onAddTask,
               )
             else if (filtered.isEmpty)
-              _TasksEmptyCard(
+              UnstuckEmptyHeroCard(
+                icon: Icons.filter_list_off_rounded,
                 title: 'No matching tasks found.',
-                subtitle: 'Try a different filter or search phrase.',
+                message: 'Try a different filter or search phrase.',
                 actionLabel: 'Show all',
                 onAction: () => setState(() {
                   _filter = TaskFilterTab.all;
@@ -619,121 +632,6 @@ class _CompletedTaskCard extends StatelessWidget {
                 tabular: true,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TaskSkeleton extends StatelessWidget {
-  const _TaskSkeleton({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 82,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: UnstuckRadii.xlRadius,
-      ),
-    );
-  }
-}
-
-class _TasksEmptyCard extends StatelessWidget {
-  const _TasksEmptyCard({
-    required this.title,
-    required this.subtitle,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String title;
-  final String subtitle;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = UnstuckPalette.of(context);
-    return GlassSurface(
-      variant: GlassVariant.light,
-      padding: const EdgeInsets.all(UnstuckSpacing.gutterXl),
-      child: Column(
-        children: <Widget>[
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: palette.surfaceInset,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.check_box_outlined,
-              size: 24,
-              color: palette.accentText,
-            ),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterMd),
-          Text(
-            title,
-            style: UnstuckTypography.titleLg(color: palette.textPrimary),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterXs),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: UnstuckTypography.bodyMd(color: palette.textSecondary),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterLg),
-          UnstuckButton(
-            label: actionLabel,
-            compact: true,
-            onPressed: onAction,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TasksErrorCard extends StatelessWidget {
-  const _TasksErrorCard({
-    required this.message,
-    required this.onRetry,
-  });
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = UnstuckPalette.of(context);
-    return GlassSurface(
-      variant: GlassVariant.light,
-      padding: const EdgeInsets.all(UnstuckSpacing.gutterXl),
-      child: Column(
-        children: <Widget>[
-          Icon(
-            Icons.error_outline_rounded,
-            size: 28,
-            color: palette.accentText,
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterSm),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: UnstuckTypography.bodyMd(color: palette.textSecondary),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterLg),
-          UnstuckButton(
-            label: 'Retry',
-            compact: true,
-            onPressed: onRetry,
-          ),
         ],
       ),
     );

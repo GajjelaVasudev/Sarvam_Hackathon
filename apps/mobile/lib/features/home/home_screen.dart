@@ -11,6 +11,8 @@ import '../../core/services/unstuck_api.dart';
 import '../../core/widgets/glass_surface.dart';
 import '../../core/widgets/unstuck_button.dart';
 import '../../core/widgets/unstuck_canvas.dart';
+import '../../core/widgets/unstuck_empty_states.dart';
+import '../../core/widgets/unstuck_loading_states.dart';
 import '../../core/widgets/unstuck_overlays.dart';
 import '../../core/widgets/unstuck_wordmark.dart';
 
@@ -160,11 +162,15 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: UnstuckSpacing.gutterLg),
 
             if (_loading)
-              const _HomeLoadingSkeleton()
+              const UnstuckDashboardSkeleton()
             else if (_error != null)
-              _HomeErrorCard(
+              UnstuckRecoveryCard(
+                icon: Icons.cloud_off_rounded,
+                title: 'Could not reach Unstuck',
                 message: _error!.message,
-                onRetry: _load,
+                actionLabel: 'Retry',
+                buttonVariant: UnstuckButtonVariant.primary,
+                onAction: _load,
               )
             else ...<Widget>[
               _buildHeroCard(palette, _data!),
@@ -664,86 +670,4 @@ class _FreeTimeRingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.arcColor != arcColor;
-}
-
-class _HomeLoadingSkeleton extends StatelessWidget {
-  const _HomeLoadingSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = UnstuckPalette.of(context);
-    return Column(
-      children: <Widget>[
-        _SkeletonBox(height: 172, color: palette.surfaceInset),
-        const SizedBox(height: UnstuckSpacing.gutterLg),
-        _SkeletonBox(height: 140, color: palette.surfaceInset),
-        const SizedBox(height: UnstuckSpacing.gutterLg),
-        _SkeletonBox(height: 78, color: palette.surfaceInset),
-      ],
-    );
-  }
-}
-
-class _SkeletonBox extends StatelessWidget {
-  const _SkeletonBox({required this.height, required this.color});
-
-  final double height;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: UnstuckRadii.xlRadius,
-      ),
-    );
-  }
-}
-
-class _HomeErrorCard extends StatelessWidget {
-  const _HomeErrorCard({
-    required this.message,
-    required this.onRetry,
-  });
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = UnstuckPalette.of(context);
-    return GlassSurface(
-      variant: GlassVariant.light,
-      padding: const EdgeInsets.all(UnstuckSpacing.gutterXl),
-      child: Column(
-        children: <Widget>[
-          Icon(
-            Icons.cloud_off_rounded,
-            size: 28,
-            color: palette.accentText,
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterSm),
-          Text(
-            'Could not reach Unstuck',
-            style: UnstuckTypography.titleLg(color: palette.textPrimary),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterXs),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: UnstuckTypography.bodyMd(color: palette.textSecondary),
-          ),
-          const SizedBox(height: UnstuckSpacing.gutterLg),
-          UnstuckButton(
-            label: 'Retry',
-            compact: true,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
-    );
-  }
 }

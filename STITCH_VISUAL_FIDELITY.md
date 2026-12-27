@@ -16,10 +16,10 @@
 | 07 | Profile & Preferences | `lib/features/profile/profile_screen.dart` | High (cyan banner hero card, local editable name, real weekly/completed stats, Calendar & Gmail live status pills, Gentle nudges switch, Appearance/Language/Default duration) | Smooth pill/switch transitions, `RefreshIndicator`, resume re-poll after OAuth browser handoff | **Implemented** |
 | 08 | Splash (Light & Dark) | `lib/features/splash_onboarding/splash_screen.dart` | High (3-part emblem, `unstuck.`, `"Get unstuck. Get moving."`, 4 glass planes; test controls removed) | 6 floating glass icons converging along curved arcs (`3000ms`), drifting glass planes, emblem unfold, reduced-motion respected | **Implemented** |
 | 09 | Onboarding Flow (1–3) | `lib/features/splash_onboarding/onboarding_screen.dart` | High (all 3 canonical steps, isolated glass stage, dots, Back/Next/Skip/Get Started) | Animated Step 1 waveform, Step 3 progress bar fill (`750ms`), step `AnimatedSwitcher` transitions | **Implemented** |
-| 10 | Contextual Loading States | Inline skeletons / spinners | Partial | Dedicated shimmer skeleton & hero progress card planned for **Phase 7** | **Partial** |
-| 11 | Dialogs, Sheets & Toasts | `lib/core/widgets/unstuck_overlays.dart` | High (dialog, draggable-handle bottom sheet, 3 toast variants) | Material enter/exit transitions | **Implemented** |
-| 12 | Empty & Error States | Inline empty/error cards on `01`, `04`, `05`, `06`, `02` | High | Unified standalone recovery cards planned for **Phase 7** | **Partial** |
-| 13 | Component Interaction States | Shared primitives in `lib/core/widgets/` | High | Button press/focus/loading/disabled, input focus/error | **Implemented** |
+| 10 | Contextual Loading States | `lib/core/widgets/unstuck_loading_states.dart` | High (`UnstuckShimmerBar`, `UnstuckHeroLoadingCard`, `UnstuckDashboardSkeleton`, `UnstuckLoadingRow`) | Calm `2.4s` opacity shimmer respecting `MediaQuery.disableAnimations`, wired into Home (`01`) & Tasks (`06`) | **Implemented** |
+| 11 | Dialogs, Sheets & Toasts | `lib/core/widgets/unstuck_overlays.dart`, `_RecordProgressSheet` | High (dialog, lifecycle-safe bottom sheet, 3 toast variants) | Material enter/exit transitions, retryable error toasts | **Implemented** |
+| 12 | Empty & Error States | `lib/core/widgets/unstuck_empty_states.dart` | High (`UnstuckEmptyHeroCard`, `UnstuckRecoveryCard`) | Wired into Home (`01`) & Tasks (`06`) with clear recovery actions | **Implemented** |
+| 13 | Component Interaction States | Shared primitives in `lib/core/widgets/` | High | Button press/focus/loading/disabled, input focus/error, filter chips, switches | **Implemented** |
 
 ## 2. Aurora Lighting Locations (Strict Stitch Parity)
 - **ONLY on Screen `02 · Voice & Text Capture`** — bottom-to-half-screen wavy aurora (`_VoiceAuroraBackdrop`), fading in strictly during **`Listening`** and **`Speaking`** states (`480ms` opacity transition), stopped under `MediaQuery.disableAnimations`.
