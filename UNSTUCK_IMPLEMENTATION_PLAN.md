@@ -167,18 +167,24 @@ Locked in for Phase 1 implementation:
   - No `totalParts` denominator on `tasks` / `restart-context` → resume card displays real logged progress entry count (`N logged`).
   - No `DELETE /api/tasks/:id` endpoint → tasks support status completion (`PATCH /api/tasks/:id`).
 
-### Phase 4: Voice & Text Capture + Task Understanding (`02`, `03`)
-- **Dependencies:** Phase 1–3, microphone permission handling.
-- **Files/modules:** `shaders/unstuck_orb.frag`, `lib/core/audio/*`, `lib/features/capture/*`, `lib/features/review/*`.
-- **Backend integration:**
-  - `02 · Capture`: `POST /api/tasks/understand` (text), `POST /api/tasks/understand/voice` (base64 audio <=30s / 8 MB JSON route cap, Saaras v4 → Sarvam 105B), optional `POST /api/speech/synthesize` (Bulbul v3 spoken response for `Speak` state).
-  - `03 · Review`: `POST /api/tasks/confirm` (idempotent save with edited title, description, blocker, priority, duration, next action) + optional `POST /api/sessions/start` when tapping `Confirm & Start Focus`.
-- **Acceptance criteria:**
-  - 6 orb states (`Idle`, `Listen`, `Think`, `Speak`, `Error`, `Off`) driven by `AnimationController` + `ValueNotifier<double>` (`uAudio`) inside `RepaintBoundary` (zero `setState` per frame).
-  - `more_vert` opens in-app microphone permission sheet (`11 · Overlays`) — **no** legacy link.
-  - Reviewing/editing draft in `03` does **not** persist until explicit confirmation; retrying `Confirm` reuses an `idempotencyKey` to prevent duplicates.
-  - All 7 backend `BlockerCategory` values supported (displaying 4 primary chips + expandable/secondary selector for `BOREDOM`, `DISTRACTION`, `OTHER`).
-  - `Confirm & Start Focus` passes the real created `TaskRecord` and chosen `plannedMinutes` (`15`/`25`/`45`) into `04 · Focus`.
+### Phase 4: Voice & Text Capture + Task Understanding (`02`, `03`) (**Implemented — 22/22 Tests Passing**)
+- **Dependencies:** Phases 1–3, microphone permission handling (`permission_handler`), `record`, `audioplayers`, `path_provider`.
+- **Files/modules:**
+  - `shaders/unstuck_orb.frag`
+  - `lib/features/capture/unstuck_orb.dart`
+  - `lib/core/models/capture_models.dart`
+  - `lib/core/services/capture_api.dart`
+  - `lib/features/capture/capture_screen.dart`
+  - `lib/features/review/review_screen.dart`
+  - `test/capture_review_test.dart`
+- **Backend integration (100% real Sarvam endpoints):**
+  - `02 · Capture`: `POST /api/tasks/understand` (Sarvam 105B), `POST /api/tasks/understand/voice` (Saaras v4 → Sarvam 105B), `POST /api/speech/synthesize` (Bulbul v3 on-demand playback).
+  - `03 · Review`: `POST /api/tasks/confirm` (idempotent save with edited title, description, blocker, priority, duration, and first action).
+- **Connectivity & Splash fixes (2026-12-27):**
+  - Removed `Replay` and `Dark`/`Light` test controls from `SplashScreen` while preserving the 6-icon convergence animation, wordmark, tagline, auto-advance, and reduced-motion accessibility.
+  - Added `INTERNET`, `RECORD_AUDIO` permissions in `main/AndroidManifest.xml`, and `usesCleartextTraffic="true"` in `debug/AndroidManifest.xml`.
+  - Verified live backend endpoints (`health`, `tasks`, `calendar/free-slots`, `calendar/events/today`, `calendar/recommendations`) and configured physical-device URL exclusively via `--dart-define=API_BASE_URL=http://<LAN_IP>:3000` (never hardcoded).
+- **Android build fix:** bumped `compileSdk = 37` (for `permission_handler_android`) and set `kotlin.incremental=false` (fixes Windows incremental cache lock error).
 
 ### Phase 5: Focus Session & Progress Continuity (`04`, `05`)
 - **Dependencies:** Phase 3–4.

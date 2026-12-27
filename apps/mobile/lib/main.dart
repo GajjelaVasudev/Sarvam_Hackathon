@@ -5,7 +5,9 @@ import 'app/theme/unstuck_motion.dart';
 import 'app/theme/unstuck_spacing.dart';
 import 'app/theme/unstuck_theme.dart';
 import 'app/theme/unstuck_typography.dart';
+import 'core/models/capture_models.dart';
 import 'core/network/api_client.dart';
+import 'core/services/capture_api.dart';
 import 'core/services/unstuck_api.dart';
 import 'core/storage/local_prefs.dart';
 import 'core/widgets/glass_surface.dart';
@@ -13,7 +15,9 @@ import 'core/widgets/unstuck_bottom_dock.dart';
 import 'core/widgets/unstuck_canvas.dart';
 import 'core/widgets/unstuck_overlays.dart';
 import 'core/widgets/unstuck_wordmark.dart';
+import 'features/capture/capture_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/review/review_screen.dart';
 import 'features/splash_onboarding/onboarding_screen.dart';
 import 'features/splash_onboarding/splash_screen.dart';
 import 'features/tasks/tasks_screen.dart';
@@ -26,19 +30,21 @@ Future<void> main() async {
 
 enum _LaunchStage { splash, onboarding, mainShell }
 
-/// Root Unstuck app wiring Light/Dark themes and Phase 2–3 launch flow:
-/// - First launch: Splash → Onboarding (persists completion) → Main Shell (Home / Tasks)
-/// - Returning launch: Splash → Main Shell (Home / Tasks)
+/// Root Unstuck app wiring Light/Dark themes and Phases 1–4 flows:
+/// - First launch: Splash → Onboarding (persists completion) → Main Shell
+/// - Returning launch: Splash → Main Shell (Home / Tasks / Capture → Review)
 class UnstuckApp extends StatefulWidget {
   const UnstuckApp({
     super.key,
     this.prefs,
     this.api,
+    this.captureApi,
     this.splashAutoAdvanceDelay,
   });
 
   final LocalPrefs? prefs;
   final UnstuckApi? api;
+  final CaptureApi? captureApi;
   final Duration? splashAutoAdvanceDelay;
 
   @override
@@ -46,7 +52,9 @@ class UnstuckApp extends StatefulWidget {
 }
 
 class _UnstuckAppState extends State<UnstuckApp> {
-  late final UnstuckApi _api = widget.api ?? UnstuckApi(ApiClient());
+  late final ApiClient _client = ApiClient();
+  late final UnstuckApi _api = widget.api ?? UnstuckApi(_client);
+  late final CaptureApi _captureApi = widget.captureApi ?? CaptureApi(_client);
   late ThemeMode _themeMode = widget.prefs?.themeMode == ThemeMode.system
       ? ThemeMode.light
       : (widget.prefs?.themeMode ?? ThemeMode.light);
@@ -90,7 +98,6 @@ class _UnstuckAppState extends State<UnstuckApp> {
           _LaunchStage.splash => SplashScreen(
               key: const ValueKey<String>('splash'),
               isDark: isDark,
-              onToggleTheme: _toggleTheme,
               onFinished: _handleSplashFinished,
               autoAdvanceDelay: widget.splashAutoAdvanceDelay,
             ),
@@ -101,6 +108,7 @@ class _UnstuckAppState extends State<UnstuckApp> {
           _LaunchStage.mainShell => _MainAppShell(
               key: const ValueKey<String>('mainShell'),
               api: _api,
+              captureApi: _captureApi,
               isDark: isDark,
               onToggleTheme: _toggleTheme,
             ),
@@ -114,11 +122,13 @@ class _MainAppShell extends StatefulWidget {
   const _MainAppShell({
     super.key,
     required this.api,
+    required this.captureApi,
     required this.isDark,
     required this.onToggleTheme,
   });
 
   final UnstuckApi api;
+  final CaptureApi captureApi;
   final bool isDark;
   final VoidCallback onToggleTheme;
 
@@ -128,12 +138,92 @@ class _MainAppShell extends StatefulWidget {
 
 class _MainAppShellState extends State<_MainAppShell> {
   UnstuckDockTab _activeTab = UnstuckDockTab.home;
+  int _refreshSeed = 0;
 
-  void _openCaptureNotice() {
-    UnstuckOverlays.showToast(
-      context,
-      message: 'Voice & text capture starts in Phase 4.',
-      variant: UnstuckToastVariant.offline,
+  void _bumpRefresh() {
+    setState(() => _refreshSeed += 1);
+  }
+
+  Future<void> _openCaptureFlow({bool initialTextMode = false}) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (captureContext) => CaptureScreen(
+          captureApi: widget.captureApi,
+          initialTextMode: initialTextMode,
+          onClose: () => Navigator.of(captureContext).pop(),
+          onDraftReady: (draft, transcript) {
+            Navigator.of(captureContext).push<void>(
+              MaterialPageRoute<void>(
+                builder: (reviewContext) => ReviewScreen(
+                  captureApi: widget.captureApi,
+                  draft: draft,
+                  transcript: transcript,
+                  onBack: () => Navigator.of(reviewContext).pop(),
+                  onClose: () => Navigator.of(reviewContext)
+                    ..pop()
+                    ..pop(),
+                  onSavedToTasks: (saved) {
+                    Navigator.of(reviewContext)
+                      ..pop()
+                      ..pop();
+                    _bumpRefresh();
+                    setState(() => _activeTab = UnstuckDockTab.tasks);
+                    UnstuckOverlays.showToast(
+                      context,
+                      message: 'Saved "${saved.title}" to Tasks.',
+                    );
+                  },
+                  onConfirmAndFocus: (saved, plannedMinutes) {
+                    Navigator.of(reviewContext)
+                      ..pop()
+                      ..pop();
+                    _bumpRefresh();
+                    setState(() => _activeTab = UnstuckDockTab.focus);
+                    UnstuckOverlays.showToast(
+                      context,
+                      message:
+                          'Saved "${saved.title}" (${plannedMinutes}m). Focus timer starts in Phase 5.',
+                      variant: UnstuckToastVariant.offline,
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openEditTaskReview(TaskDraftData draft) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (reviewContext) => ReviewScreen(
+          captureApi: widget.captureApi,
+          draft: draft,
+          onBack: () => Navigator.of(reviewContext).pop(),
+          onClose: () => Navigator.of(reviewContext).pop(),
+          onSavedToTasks: (saved) {
+            Navigator.of(reviewContext).pop();
+            _bumpRefresh();
+            UnstuckOverlays.showToast(
+              context,
+              message: 'Saved "${saved.title}".',
+            );
+          },
+          onConfirmAndFocus: (saved, plannedMinutes) {
+            Navigator.of(reviewContext).pop();
+            _bumpRefresh();
+            setState(() => _activeTab = UnstuckDockTab.focus);
+            UnstuckOverlays.showToast(
+              context,
+              message:
+                  'Saved "${saved.title}" (${plannedMinutes}m). Focus timer starts in Phase 5.',
+              variant: UnstuckToastVariant.offline,
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -141,9 +231,10 @@ class _MainAppShellState extends State<_MainAppShell> {
   Widget build(BuildContext context) {
     final Widget body = switch (_activeTab) {
       UnstuckDockTab.home => HomeScreen(
+          key: ValueKey<String>('home_$_refreshSeed'),
           api: widget.api,
           onOpenTasks: () => setState(() => _activeTab = UnstuckDockTab.tasks),
-          onOpenCapture: _openCaptureNotice,
+          onOpenCapture: _openCaptureFlow,
           onStartFocus: (task) {
             setState(() => _activeTab = UnstuckDockTab.focus);
             if (task != null) {
@@ -158,13 +249,20 @@ class _MainAppShellState extends State<_MainAppShell> {
               setState(() => _activeTab = UnstuckDockTab.profile),
         ),
       UnstuckDockTab.tasks => TasksScreen(
+          key: ValueKey<String>('tasks_$_refreshSeed'),
           api: widget.api,
-          onAddTask: _openCaptureNotice,
+          onAddTask: _openCaptureFlow,
           onSelectTask: (task) {
-            UnstuckOverlays.showToast(
-              context,
-              message: 'Selected "${task.title}". Review flow starts in Phase 4.',
-              variant: UnstuckToastVariant.offline,
+            _openEditTaskReview(
+              TaskDraftData(
+                title: task.title,
+                description: task.description,
+                dueAt: task.dueAt?.toIso8601String(),
+                estimatedMinutes: task.estimatedMinutes,
+                priority: task.priority,
+                blocker: task.blocker ?? 'OTHER',
+                firstAction: task.nextAction,
+              ),
             );
           },
         ),
@@ -185,7 +283,7 @@ class _MainAppShellState extends State<_MainAppShell> {
       bottomNavigationBar: UnstuckBottomDock(
         activeTab: _activeTab,
         onTabSelected: (tab) => setState(() => _activeTab = tab),
-        onCapturePressed: _openCaptureNotice,
+        onCapturePressed: _openCaptureFlow,
       ),
     );
   }
