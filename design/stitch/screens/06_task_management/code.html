@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Task Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-pill {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(234, 245, 251, 0.84) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 6px 16px -10px rgba(14, 26, 36, 0.12);
+    }
+    .glass-surface {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 251, 255, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 12px 28px -12px rgba(14, 26, 36, 0.11),
+        0 2px 8px rgba(0, 180, 240, 0.05);
+    }
+    .glass-surface-active {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(234, 245, 251, 0.92) 100%);
+      border: 1px solid rgba(0, 180, 240, 0.30);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 12px 28px -12px rgba(0, 180, 240, 0.16),
+        0 2px 8px rgba(0, 180, 240, 0.06);
+    }
+    .glass-quiet {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+    }
+    .glass-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(234, 245, 251, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 10px 26px -10px rgba(14, 26, 36, 0.16),
+        0 2px 10px rgba(0, 180, 240, 0.10);
+    }
+    .filter-tab-active {
+      background: linear-gradient(180deg, #162836 0%, #0E1A24 100%);
+      border: 1px solid rgba(0, 180, 240, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 6px 14px -6px rgba(14, 26, 36, 0.28);
+    }
+    .progress-track {
+      background: rgba(216, 229, 238, 0.65);
+    }
+    .progress-fill-primary {
+      background: linear-gradient(90deg, #00A6DE 0%, #26C5F8 100%);
+      box-shadow: 0 0 8px rgba(0, 180, 240, 0.24);
+    }
+    .progress-fill-secondary {
+      background: rgba(0, 166, 222, 0.72);
+    }
+    .task-card {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease-out, border-color 200ms ease-out;
+    }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-pill, .dark .glass-surface, .dark .glass-quiet {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .dark .glass-surface-active {
+      background: linear-gradient(145deg, rgba(16, 34, 48, 0.96) 0%, rgba(14, 26, 36, 0.94) 100%);
+      border: 1px solid rgba(0, 180, 240, 0.35);
+    }
+    .dark .glass-dock {
+      background: linear-gradient(180deg, rgba(14, 26, 36, 0.90) 0%, rgba(5, 8, 11, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    @keyframes taskFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    .reveal-1 { animation: taskFadeIn 260ms ease-out 0ms backwards; }
+    .reveal-2 { animation: taskFadeIn 280ms ease-out 50ms backwards; }
+    .reveal-3 { animation: taskFadeIn 280ms ease-out 100ms backwards; }
+    .reveal-4 { animation: taskFadeIn 280ms ease-out 150ms backwards; }
+    .filter-fade { animation: taskFadeIn 200ms ease-out backwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-1, .reveal-2, .reveal-3, .reveal-4, .filter-fade {
+        animation: none !important;
+      }
+      .task-card {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden pb-24">
+
+    <!-- Crisp Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop (Consistent with 01–05) -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <svg class="w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="tasksRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.34"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.20"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.06"></stop>
+          </linearGradient>
+          <linearGradient id="tasksRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.46"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.24"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.08"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M390 74C302 96 242 156 224 240C206 324 266 394 390 418V74Z" fill="url(#tasksRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M0 432C84 458 132 520 116 598C100 668 46 704 0 722V432Z" fill="#7ADBFD" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+        <path d="M84 844C154 770 256 738 390 726V844H84Z" fill="url(#tasksRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <!-- Android Status Bar & Header -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <div class="flex items-baseline gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-pure-black">Tasks</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">3 active</span>
+        </div>
+        <a href="../unstuck-capture/Capture.html" class="min-h-[44px] bg-electric-cyan text-pure-black rounded-md px-gutter-lg inline-flex items-center gap-gutter-xs shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.95]">
+          <span class="material-symbols-outlined text-title-md text-pure-black" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Add task</span>
+        </a>
+      </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col gap-gutter-lg px-page-margin pt-gutter-sm pb-gutter-lg">
+
+      <!-- Search & Frosted-Glass Category Filters -->
+      <section aria-label="Search and filter" class="reveal-1 flex flex-col gap-gutter-sm">
+        <label class="glass-surface rounded-full px-gutter-md min-h-[44px] flex items-center gap-gutter-sm transition-colors duration-200 focus-within:border-electric-cyan/50">
+          <span class="material-symbols-outlined text-title-lg text-secondary-text" aria-hidden="true">search</span>
+          <input id="task-search-input" type="search" placeholder="Search tasks or blockers..." data-design-text-token="body-md" class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-pure-black placeholder:text-secondary-text focus:ring-0">
+        </label>
+
+        <div class="flex items-center gap-gutter-xs overflow-x-auto py-0.5" role="tablist" aria-label="Task categories">
+          <button type="button" data-filter="all" role="tab" aria-selected="true" class="filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full filter-tab-active text-pure-white shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]">
+            <span class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Today</span>
+          </button>
+          <button type="button" data-filter="in-progress" role="tab" aria-selected="false" class="filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full glass-pill text-deep-slate shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">In progress</span>
+          </button>
+          <button type="button" data-filter="upcoming" role="tab" aria-selected="false" class="filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full glass-pill text-deep-slate shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Upcoming</span>
+          </button>
+          <button type="button" data-filter="completed" role="tab" aria-selected="false" class="filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full glass-pill text-deep-slate shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Completed</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- In Progress Section: Strong Visual Hierarchy -->
+      <section data-section="in-progress" aria-label="In progress tasks" class="reveal-2 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-1">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">In progress</h2>
+          <span class="inline-flex items-center gap-1 text-cyan-deep">
+            <span class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Tap to resume</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </span>
+        </div>
+
+        <!-- Primary In-Progress Task (Subtle Cyan Highlight) -->
+        <a href="../unstuck-restart/Restart.html" data-task-item="in-progress" data-search="dbms assignment overwhelmed today" class="task-card glass-surface-active rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:shadow-lg active:scale-[0.985]">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black leading-snug">DBMS Assignment</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep tabular-nums shrink-0 pt-0.5">Today · 25m</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-full bg-ice-blue/90 border border-white text-deep-slate">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Overwhelmed</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-deep-slate">
+                <span class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">High priority</span>
+              </span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep tabular-nums">66%</span>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+            <div class="h-full w-2/3 rounded-full progress-fill-primary"></div>
+          </div>
+        </a>
+
+        <!-- Secondary In-Progress Task (Neutral Frosted Glass) -->
+        <a href="../unstuck-restart/Restart.html" data-task-item="in-progress" data-search="os lab record unclear start tomorrow" class="task-card glass-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:shadow-lg active:scale-[0.985]">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black leading-snug">OS Lab Record</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text tabular-nums shrink-0 pt-0.5">Tomorrow · 20m</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-full bg-ice-blue/90 border border-white text-deep-slate">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Unclear start</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-secondary-text">
+                <span class="w-1.5 h-1.5 rounded-full bg-muted-blue-grey" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Medium</span>
+              </span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-deep-slate tabular-nums">60%</span>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+            <div class="h-full w-3/5 rounded-full progress-fill-secondary"></div>
+          </div>
+        </a>
+      </section>
+
+      <!-- Upcoming Section: Compact & Clean -->
+      <section data-section="upcoming" aria-label="Upcoming tasks" class="reveal-3 flex flex-col gap-gutter-sm pt-gutter-xs">
+        <div class="flex items-center justify-between px-1">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Upcoming</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text tabular-nums">1 queued</span>
+        </div>
+        <a href="../unstuck-review/Review.html" data-task-item="upcoming" data-search="linear algebra quiz prep perfectionism monday" class="task-card glass-surface rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:shadow-md active:scale-[0.985]">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black leading-snug">Linear Algebra Quiz Prep</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Due Mon · 15m · Perfectionism</span>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-deep-slate shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+
+      <!-- Completed Section: Visually Quieter -->
+      <section data-section="completed" aria-label="Completed tasks" class="reveal-4 flex flex-col gap-gutter-sm pt-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-secondary-text px-1">Completed</h2>
+        <div data-task-item="completed" data-search="networks lab setup" class="glass-quiet rounded-lg px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-cyan-deep/80" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-secondary-text line-through">Networks Lab Setup</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text tabular-nums">15m</span>
+        </div>
+      </section>
+
+      <p id="empty-filter-msg" hidden data-design-text-token="body-md" class="font-body text-body-md text-secondary-text text-center py-gutter-lg">
+        No matching tasks found.
+      </p>
+    </main>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Dock -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pb-gutter-md pt-gutter-xs pointer-events-none z-30">
+      <nav aria-label="Primary navigation" class="glass-dock pointer-events-auto rounded-full px-2 py-1 grid grid-cols-5 items-center">
+        <a href="../unstuck-home/Home.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-electric-cyan/20 border border-electric-cyan/30 text-cyan-deep">
+          <span class="material-symbols-outlined text-title-lg text-cyan-deep" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_box</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../unstuck-capture/Capture.html" aria-label="Capture" class="-my-2 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-pure-black text-electric-cyan border-2 border-electric-cyan shadow-md flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../unstuck-focus/Focus.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+        </a>
+        <a href="../unstuck-profile/Profile.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- Calm Toast Feedback (Consistent with 11 Overlays) -->
+  <div id="tasks-toast" role="status" aria-live="polite" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-max max-w-[342px] px-gutter-md py-2.5 rounded-full bg-deep-slate/95 dark:bg-pure-white/95 text-pure-white dark:text-pure-black shadow-lg flex items-center gap-2 transition-opacity duration-300">
+    <span class="w-2 h-2 rounded-full bg-electric-cyan shrink-0" aria-hidden="true"></span>
+    <span id="tasks-toast-text" data-design-text-token="label-sm" class="font-label text-label-sm">Task saved</span>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('unstuck_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      var toastEl = document.getElementById('tasks-toast');
+      var toastText = document.getElementById('tasks-toast-text');
+      var pendingToast = localStorage.getItem('unstuck_toast');
+      if (pendingToast && toastEl && toastText) {
+        toastText.textContent = pendingToast;
+        toastEl.classList.remove('hidden');
+        localStorage.removeItem('unstuck_toast');
+        window.setTimeout(function () {
+          toastEl.style.opacity = '0';
+          window.setTimeout(function () {
+            toastEl.classList.add('hidden');
+            toastEl.style.opacity = '';
+          }, 300);
+        }, 2800);
+      }
+
+      // Render any user-saved tasks from localStorage('unstuck_tasks')
+      var inProgressSection = document.querySelector('[data-section="in-progress"]');
+      var savedTasks = [];
+      try {
+        savedTasks = JSON.parse(localStorage.getItem('unstuck_tasks') || '[]');
+      } catch (e) {}
+
+      if (inProgressSection && Array.isArray(savedTasks) && savedTasks.length > 0) {
+        savedTasks.forEach(function (t) {
+          if (!t || !t.title) return;
+          var card = document.createElement('a');
+          card.href = '../unstuck-restart/Restart.html';
+          card.setAttribute('data-task-item', 'in-progress');
+          card.setAttribute('data-search', (t.title + ' ' + (t.blockerLabel || '') + ' saved').toLowerCase());
+          card.className = 'task-card glass-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-sm hover:shadow-lg active:scale-[0.985]';
+          var dur = t.durationMin || 25;
+          var pct = t.pct || 15;
+          var blockerText = t.blockerLabel || 'Unclear start';
+          var prioText = t.priority || 'Normal';
+          card.innerHTML =
+            '<div class="flex items-start justify-between gap-gutter-sm">' +
+              '<h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black leading-snug"></h3>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep tabular-nums shrink-0 pt-0.5">Saved · ' + dur + 'm</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<div class="flex items-center gap-gutter-sm">' +
+                '<span class="px-gutter-sm py-0.5 rounded-full bg-ice-blue/90 border border-white text-deep-slate">' +
+                  '<span data-design-text-token="label-sm" class="font-label text-label-sm"></span>' +
+                '</span>' +
+                '<span class="inline-flex items-center gap-1.5 text-deep-slate">' +
+                  '<span class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>' +
+                  '<span data-design-text-token="label-sm" class="font-label text-label-sm"></span>' +
+                '</span>' +
+              '</div>' +
+              '<span data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep tabular-nums">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 rounded-full progress-track overflow-hidden">' +
+              '<div class="h-full rounded-full progress-fill-primary" style="width:' + pct + '%"></div>' +
+            '</div>';
+          card.querySelector('h3').textContent = t.title;
+          var labelSpans = card.querySelectorAll('.px-gutter-sm span, .inline-flex span:last-child');
+          if (labelSpans[0]) labelSpans[0].textContent = blockerText;
+          if (labelSpans[1]) labelSpans[1].textContent = prioText;
+
+          card.addEventListener('click', function () {
+            localStorage.setItem('unstuck_restart_task', JSON.stringify({
+              title: t.title,
+              blocker: t.blocker || 'unclear',
+              blockerLabel: blockerText,
+              durationMin: dur,
+              loggedMin: t.loggedMin || 5,
+              savedAt: 'Saved from review',
+              completedParts: 1,
+              totalParts: 3,
+              pct: pct,
+              completedNote: 'Task captured and broken down into a small first step.',
+              pickupNote: t.step || 'Start with the first small action for ' + t.title + '.',
+              remainingNote: 'Complete the main block and wrap up.'
+            }));
+          });
+          inProgressSection.appendChild(card);
+        });
+      }
+
+      // Wire static task cards to preserve context on navigation
+      var staticCards = document.querySelectorAll('a.task-card');
+      staticCards.forEach(function (card) {
+        if (card.dataset.wired) return;
+        card.dataset.wired = '1';
+        card.addEventListener('click', function () {
+          var cat = card.getAttribute('data-task-item');
+          var h3 = card.querySelector('h3');
+          var title = h3 ? h3.textContent.trim() : (card.querySelector('.font-title') ? card.querySelector('.font-title').textContent.trim() : 'Task');
+          if (cat === 'in-progress') {
+            var isOS = title.toLowerCase().indexOf('os lab') !== -1;
+            localStorage.setItem('unstuck_restart_task', JSON.stringify(isOS ? {
+              title: 'OS Lab Record',
+              blocker: 'unclear',
+              blockerLabel: 'Unclear start',
+              durationMin: 20,
+              loggedMin: 25,
+              savedAt: 'Saved today · 11:20 AM',
+              completedParts: 2,
+              totalParts: 3,
+              pct: 60,
+              completedNote: 'Fork & exec system call diagrams and observations added.',
+              pickupNote: 'Write the brief conclusion and attach terminal output.',
+              remainingNote: 'Export PDF and upload to lab portal.'
+            } : {
+              title: 'DBMS Assignment',
+              blocker: 'overwhelmed',
+              blockerLabel: 'Overwhelmed',
+              durationMin: 25,
+              loggedMin: 50,
+              savedAt: 'Saved yesterday · 7:15 PM',
+              completedParts: 2,
+              totalParts: 3,
+              pct: 67,
+              completedNote: '1NF and 2NF notes finished, plus the student-course table sketch.',
+              pickupNote: 'Work through one 3NF example using your existing 2NF table.',
+              remainingNote: 'Transitive dependency check for 3NF and final ER-to-table verification.'
+            }));
+          } else if (cat === 'upcoming') {
+            localStorage.setItem('unstuck_review_task', JSON.stringify({
+              title: title,
+              blocker: 'perfectionism',
+              blockerLabel: 'Perfectionism',
+              durationMin: 15,
+              step: 'Skim the 3 core eigenvalue problems and solve just the first one.'
+            }));
+          }
+        });
+      });
+
+      var activeFilter = 'all';
+      var query = '';
+      var tabs = document.querySelectorAll('.filter-tab');
+      var sections = document.querySelectorAll('[data-section]');
+      var items = document.querySelectorAll('[data-task-item]');
+      var searchInput = document.getElementById('task-search-input');
+      var emptyMsg = document.getElementById('empty-filter-msg');
+
+      function applyFilters(animate) {
+        var visibleCount = 0;
+        items.forEach(function (item) {
+          var cat = item.getAttribute('data-task-item');
+          var text = (item.getAttribute('data-search') || '').toLowerCase();
+          var matchesCat = activeFilter === 'all' || cat === activeFilter;
+          var matchesQuery = !query || text.indexOf(query) !== -1;
+          var show = matchesCat && matchesQuery;
+          item.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        sections.forEach(function (section) {
+          var sectionItems = section.querySelectorAll('[data-task-item]');
+          var anyVisible = false;
+          sectionItems.forEach(function (it) {
+            if (!it.hidden) anyVisible = true;
+          });
+          section.hidden = !anyVisible;
+          if (animate && anyVisible) {
+            section.classList.remove('filter-fade');
+            void section.offsetWidth;
+            section.classList.add('filter-fade');
+          }
+        });
+
+        if (emptyMsg) {
+          emptyMsg.hidden = visibleCount > 0;
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeFilter = tab.getAttribute('data-filter') || 'all';
+          tabs.forEach(function (t) {
+            var isSelected = t === tab;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            t.className = isSelected
+              ? 'filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full filter-tab-active text-pure-white shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]'
+              : 'filter-tab min-h-[36px] px-gutter-md py-1.5 rounded-full glass-pill text-deep-slate shrink-0 inline-flex items-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.96]';
+
+            var existingDot = t.querySelector('.w-1\\.5');
+            if (isSelected && !existingDot) {
+              var dot = document.createElement('span');
+              dot.className = 'w-1.5 h-1.5 rounded-full bg-electric-cyan';
+              dot.setAttribute('aria-hidden', 'true');
+              t.insertBefore(dot, t.firstChild);
+            } else if (!isSelected && existingDot) {
+              existingDot.remove();
+            }
+          });
+          applyFilters(true);
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          query = (searchInput.value || '').trim().toLowerCase();
+          applyFilters(false);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

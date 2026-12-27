@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Unstuck Home Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-light {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(247, 250, 252, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 10px 26px -10px rgba(14, 26, 36, 0.12),
+        0 2px 8px rgba(0, 180, 240, 0.06);
+      isolation: isolate;
+    }
+    .glass-dark-hero {
+      background: linear-gradient(145deg, rgba(14, 26, 36, 0.96) 0%, rgba(5, 8, 11, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 20px 38px -12px rgba(5, 8, 11, 0.38),
+        0 6px 20px -8px rgba(0, 180, 240, 0.2);
+      isolation: isolate;
+    }
+    .glass-inset {
+      background: rgba(234, 245, 251, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 2px rgba(14, 26, 36, 0.04);
+    }
+    .glass-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(234, 245, 251, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 10px 26px -10px rgba(14, 26, 36, 0.16),
+        0 2px 10px rgba(0, 180, 240, 0.10);
+    }
+    .dark body, body.dark-mode { background-color: #05080B; color: #FFFFFF; }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-light {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -12px rgba(0, 0, 0, 0.5);
+    }
+    .dark .glass-inset {
+      background: rgba(14, 26, 36, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .dark .glass-dock {
+      background: linear-gradient(180deg, rgba(14, 26, 36, 0.90) 0%, rgba(5, 8, 11, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    .dark .border-slate-border { border-color: rgba(255, 255, 255, 0.12); }
+    .dark .bg-ice-blue { background-color: rgba(14, 26, 36, 0.9); }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Crisp Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <svg class="w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="bgRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.46"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.28"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.1"></stop>
+          </linearGradient>
+          <linearGradient id="bgRibbonMid" x1="0%" y1="15%" x2="90%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.26"></stop>
+            <stop offset="60%" stop-color="#9DE6FE" stop-opacity="0.18"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.06"></stop>
+          </linearGradient>
+          <linearGradient id="bgRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.62"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.38"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.14"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Upper-right crisp glass ribbon -->
+        <path d="M390 92C298 112 232 172 212 260C192 348 252 422 390 448V92Z" fill="url(#bgRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M390 132C322 150 274 198 258 262C242 326 292 384 390 406V132Z" fill="#FFFFFF" fill-opacity="0.22"></path>
+
+        <!-- Mid-left crisp glass wave -->
+        <path d="M0 376C94 402 150 470 132 556C116 632 54 672 0 692V376Z" fill="url(#bgRibbonMid)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+
+        <!-- Lower-right crisp cyan wave under the floating glass dock -->
+        <path d="M76 844C148 764 252 728 390 714V844H76Z" fill="url(#bgRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+        <path d="M144 844C206 786 292 758 390 750V844H144Z" fill="#00B4F0" fill-opacity="0.18"></path>
+      </svg>
+    </div>
+
+    <!-- Android Status Bar & Header -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <a href="../unstuck-home/Home.html" class="inline-flex items-baseline focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-cyan rounded-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black">unstuck</span><span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5" aria-hidden="true"></span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="notif-btn" aria-label="Notifications" aria-haspopup="dialog" class="relative w-11 h-11 rounded-full glass-light flex items-center justify-center text-deep-slate transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+            <span id="notif-dot" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-electric-cyan ring-2 ring-pure-white"></span>
+          </button>
+          <a href="../unstuck-profile/Profile.html" aria-label="Vasudev&#39;s profile" class="w-11 h-11 rounded-full overflow-hidden border border-pure-white shadow-sm transition-transform duration-state-change ease-state-change active:scale-95">
+            <img src="images/image_1.png" alt="Vasudev" class="w-full h-full object-cover">
+          </a>
+        </div>
+      </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col gap-gutter-lg px-page-margin pt-gutter-sm pb-28">
+
+      <!-- Greeting -->
+      <section aria-label="Greeting" class="flex flex-col gap-gutter-xs">
+        <h1 id="home-greeting" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-pure-black text-balance">
+          Good morning, Vasudev.
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">
+          Let’s turn your plans into progress.
+        </p>
+      </section>
+
+      <!-- Hero Recommended Task Card -->
+      <section aria-label="Recommended next step">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative overflow-hidden glass-dark-hero rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+          <!-- Luminous Cyan Glass Wave Accent -->
+          <svg class="pointer-events-none absolute -right-4 -bottom-6 w-48 h-48 opacity-75" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroCyanWave" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"></stop>
+                <stop offset="45%" stop-color="#00B4F0" stop-opacity="0.65"></stop>
+                <stop offset="100%" stop-color="#0E1A24" stop-opacity="0"></stop>
+              </linearGradient>
+              <linearGradient id="heroCyanGlow" x1="20%" y1="10%" x2="90%" y2="90%">
+                <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.45"></stop>
+                <stop offset="100%" stop-color="#05080B" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M90 236C112 156 164 96 250 62C228 134 184 194 126 244L90 236Z" fill="url(#heroCyanWave)"></path>
+            <path d="M124 248C148 178 194 128 258 108C242 168 202 222 146 254L124 248Z" fill="url(#heroCyanGlow)"></path>
+          </svg>
+
+          <div class="relative z-10 flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-pure-white/10 border border-pure-white/15">
+              <span class="w-2 h-2 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-pure-white">Your next best step</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-pure-white/10 border border-pure-white/15 text-pure-white">
+              <span class="material-symbols-outlined text-body-md text-electric-cyan" aria-hidden="true">timer</span>
+              <span id="hero-task-duration" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">25 min focus</span>
+            </span>
+          </div>
+
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h2 id="hero-task-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-pure-white">DBMS Assignment</h2>
+            <p id="hero-task-step" data-design-text-token="body-md" class="font-body text-body-md text-ice-blue">Start with normalization (1NF, 2NF, 3NF).</p>
+          </div>
+
+          <div class="relative z-10 flex items-center gap-gutter-sm pt-gutter-xs">
+            <a id="hero-start-focus" href="../unstuck-focus/Focus.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="flex-1 bg-electric-cyan text-pure-black rounded-full px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm transition-transform duration-state-change ease-state-change active:scale-95">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Focus</span>
+            </a>
+            <a id="hero-review-btn" href="../unstuck-review/Review.html" aria-label="Review task plan" class="w-11 h-11 rounded-md bg-pure-white/10 border border-pure-white/15 text-pure-white flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Daily Overview (Circular Free Time + Compact Stat Cards) -->
+      <section aria-label="Daily overview" class="glass-light rounded-xl p-gutter-lg grid grid-cols-2 items-center gap-gutter-md">
+        <!-- Left Circular Free Time Ring -->
+        <div class="flex items-center justify-center py-gutter-xs border-r border-slate-border pr-gutter-md">
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#EAF5FB" stroke-width="8"></circle>
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#00B4F0" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="110"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black tabular-nums">3h 40m</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Free time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Stacked Stat Rows -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-DEFAULT glass-inset text-cyan-deep flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">calendar_today</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black tabular-nums">2</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Events today</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-DEFAULT glass-inset text-cyan-deep flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">bolt</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black tabular-nums">2</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">In progress</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resume Section -->
+      <section aria-label="Pick up where you left off" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Pick up where you left off</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep tabular-nums">60%</span>
+        </div>
+
+        <a href="../unstuck-restart/Restart.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-light rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-transform duration-state-change ease-state-change active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-DEFAULT bg-deep-slate text-pure-white flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">description</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">OS Lab Record</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">Completed 3 / 5 parts</span>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-ice-blue text-deep-slate flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            </span>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-ice-blue overflow-hidden" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="OS Lab Record progress">
+            <div class="h-full w-3/5 rounded-full bg-electric-cyan"></div>
+          </div>
+        </a>
+      </section>
+
+      <!-- Quick Capture Capsule -->
+      <section aria-label="Quick capture">
+        <a href="../unstuck-capture/Capture.html" class="glass-light rounded-full pl-gutter-sm pr-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm transition-transform duration-state-change ease-state-change active:scale-[0.99]">
+          <span class="w-9 h-9 rounded-full bg-deep-slate text-electric-cyan flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-lg">mic</span>
+          </span>
+          <span data-design-text-token="body-md" class="flex-1 font-body text-body-md text-secondary-text">Tell Unstuck what you want to do...</span>
+          <span class="material-symbols-outlined text-title-lg text-cyan-deep" aria-hidden="true">graphic_eq</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Dock -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pb-gutter-md pt-gutter-xs pointer-events-none z-30">
+      <nav aria-label="Primary navigation" class="glass-dock pointer-events-auto rounded-full px-2 py-1 grid grid-cols-5 items-center">
+        <a href="../unstuck-home/Home.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-electric-cyan/20 border border-electric-cyan/30 text-cyan-deep">
+          <span class="material-symbols-outlined text-title-lg text-cyan-deep" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_box</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../unstuck-capture/Capture.html" aria-label="Capture" class="-my-2 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-pure-black text-electric-cyan border-2 border-electric-cyan shadow-md flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../unstuck-focus/Focus.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+        </a>
+        <a href="../unstuck-profile/Profile.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Notifications Popup Sheet -->
+    <div id="notif-modal" role="dialog" aria-modal="true" aria-labelledby="notif-sheet-title" class="fixed inset-0 z-50 flex items-end justify-center bg-pure-black/45 backdrop-blur-sm px-page-margin pb-gutter-xl" hidden>
+      <div class="w-full max-w-[358px] glass-light rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-slate-border mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="notif-sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black">Notifications</h2>
+          <button type="button" id="notif-clear-btn" class="px-gutter-sm py-1 rounded-md bg-ice-blue text-deep-slate active:scale-95 transition-transform">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Clear all</span>
+          </button>
+        </div>
+
+        <div id="notif-list" class="flex flex-col gap-gutter-sm">
+          <div class="rounded-lg bg-ice-blue/70 border border-slate-border/60 p-gutter-md flex items-start gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-electric-cyan text-pure-black flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+            </span>
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Free 35m slot open</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">Good window for DBMS Assignment normalization.</p>
+            </div>
+          </div>
+          <div class="rounded-lg bg-ice-blue/50 border border-slate-border/60 p-gutter-md flex items-start gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-deep-slate text-pure-white flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_added</span>
+            </span>
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Saved spot ready</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">OS Lab Record is at 60% · Step 3 waiting.</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="notif-empty" hidden data-design-text-token="body-md" class="font-body text-body-md text-secondary-text text-center py-gutter-md">
+          You’re all caught up.
+        </p>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" id="notif-close-btn" class="py-gutter-sm rounded-md bg-deep-slate text-pure-white active:scale-[0.98] transition-transform">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Close</span>
+          </button>
+          <a href="../unstuck-focus/Focus.html" id="notif-focus-btn" class="py-gutter-sm rounded-md bg-electric-cyan text-pure-black flex items-center justify-center active:scale-[0.98] transition-transform">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Start Focus</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    if (localStorage.getItem('unstuck_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    (function () {
+      // Sync user name from Profile
+      try {
+        var profile = JSON.parse(localStorage.getItem('unstuck_profile') || 'null');
+        if (profile && profile.name) {
+          var greetingEl = document.getElementById('home-greeting');
+          if (greetingEl) greetingEl.textContent = 'Good morning, ' + profile.name + '.';
+        }
+      } catch (e) {}
+
+      // Sync active task from Review/Focus
+      var activeTask = {
+        title: 'DBMS Assignment',
+        context: 'Database Management Systems · Due Friday',
+        step: 'Start with normalization (1NF, 2NF, 3NF).',
+        blocker: 'Overwhelmed',
+        priority: 'high',
+        durationMin: 25
+      };
+      try {
+        var stored = JSON.parse(localStorage.getItem('unstuck_active_task') || 'null');
+        if (stored && stored.title) {
+          activeTask = Object.assign(activeTask, stored);
+        }
+      } catch (e) {}
+
+      var titleEl = document.getElementById('hero-task-title');
+      var stepEl = document.getElementById('hero-task-step');
+      var durEl = document.getElementById('hero-task-duration');
+      if (titleEl) titleEl.textContent = activeTask.title;
+      if (stepEl && activeTask.step) stepEl.textContent = activeTask.step;
+      if (durEl && activeTask.durationMin) durEl.textContent = activeTask.durationMin + ' min focus';
+
+      var startFocusBtn = document.getElementById('hero-start-focus');
+      if (startFocusBtn) {
+        startFocusBtn.addEventListener('click', function () {
+          localStorage.setItem('unstuck_active_task', JSON.stringify(activeTask));
+        });
+      }
+
+      var reviewBtn = document.getElementById('hero-review-btn');
+      if (reviewBtn) {
+        reviewBtn.addEventListener('click', function () {
+          localStorage.setItem('unstuck_review_task', JSON.stringify(activeTask));
+        });
+      }
+
+      var resumeCard = document.getElementById('resume-card');
+      if (resumeCard) {
+        resumeCard.addEventListener('click', function () {
+          localStorage.setItem('unstuck_restart_task', JSON.stringify({
+            title: 'OS Lab Record',
+            blocker: 'Unclear start',
+            loggedMin: 35,
+            completedParts: 3,
+            totalParts: 5,
+            pct: 60,
+            completedNote: 'Process scheduling table & FCFS trace completed.',
+            pickupNote: 'Write SJF turnaround calculation using your FCFS table.',
+            remainingNote: 'Final Gantt chart export and PDF check.',
+            durationMin: 20
+          }));
+        });
+      }
+
+      // Notifications Popup
+      var notifBtn = document.getElementById('notif-btn');
+      var notifDot = document.getElementById('notif-dot');
+      var notifModal = document.getElementById('notif-modal');
+      var notifClose = document.getElementById('notif-close-btn');
+      var notifClear = document.getElementById('notif-clear-btn');
+      var notifList = document.getElementById('notif-list');
+      var notifEmpty = document.getElementById('notif-empty');
+
+      if (notifBtn && notifModal) {
+        notifBtn.addEventListener('click', function () {
+          notifModal.hidden = false;
+          if (notifDot) notifDot.hidden = true;
+        });
+      }
+      if (notifClose && notifModal) {
+        notifClose.addEventListener('click', function () {
+          notifModal.hidden = true;
+        });
+      }
+      if (notifClear && notifList && notifEmpty) {
+        notifClear.addEventListener('click', function () {
+          notifList.hidden = true;
+          notifEmpty.hidden = false;
+          if (notifDot) notifDot.hidden = true;
+        });
+      }
+      if (notifModal) {
+        notifModal.addEventListener('click', function (e) {
+          if (e.target === notifModal) notifModal.hidden = true;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

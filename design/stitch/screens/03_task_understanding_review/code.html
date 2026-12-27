@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 · Task Understanding &amp; Review</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 245, 251, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 20px -10px rgba(14, 26, 36, 0.12);
+      isolation: isolate;
+    }
+    .glass-surface {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(247, 250, 252, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 14px 32px -12px rgba(14, 26, 36, 0.12),
+        0 2px 8px rgba(0, 180, 240, 0.06);
+      isolation: isolate;
+    }
+    .glass-segment {
+      background: rgba(234, 245, 251, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-pill, .dark .glass-surface {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+      color: #FFFFFF;
+    }
+    .dark .glass-segment {
+      background: rgba(14, 26, 36, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Crisp Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <svg class="w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="reviewRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.38"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.08"></stop>
+          </linearGradient>
+          <linearGradient id="reviewRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.46"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.26"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.10"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M390 76C302 98 242 158 224 242C206 326 266 396 390 420V76Z" fill="url(#reviewRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M0 440C84 466 132 528 116 606C100 676 46 712 0 730V440Z" fill="#7ADBFD" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+        <path d="M88 844C158 770 258 738 390 726V844H88Z" fill="url(#reviewRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <!-- Top Chrome: Status Bar + Navigation -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <a href="../unstuck-capture/Capture.html" aria-label="Back to capture" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-transform duration-state-change active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <a href="../unstuck-home/Home.html" class="inline-flex items-baseline rounded-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black">unstuck</span><span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5" aria-hidden="true"></span>
+        </a>
+        <a href="../unstuck-home/Home.html" aria-label="Close review" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-transform duration-state-change active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </a>
+      </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col justify-between gap-gutter-lg px-page-margin pt-gutter-md pb-section">
+
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Hero Task Focus & Natural First-Step Suggestion -->
+        <section aria-label="Task details" class="glass-surface rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <input id="task-title-input" type="text" value="DBMS Assignment" aria-label="Task title" data-design-text-token="display-lg-mobile" class="w-full bg-transparent border-0 border-b border-transparent focus:border-electric-cyan p-0 pb-1 font-display text-display-lg-mobile text-pure-black focus:ring-0">
+            <input id="task-context-input" type="text" value="Database Management Systems · Due Friday" aria-label="Task context" data-design-text-token="body-md" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-secondary-text focus:ring-0">
+          </div>
+
+          <div class="h-px bg-slate-border/60" aria-hidden="true"></div>
+
+          <p id="first-step-note" contenteditable="true" role="textbox" aria-label="Suggested first step" data-design-text-token="body-lg" class="font-body text-body-lg text-deep-slate text-pretty leading-relaxed rounded-sm focus:outline-none focus:ring-1 focus:ring-electric-cyan/50">Start by reviewing the basic concepts of normalization (1NF, 2NF and 3NF), then write down one example.</p>
+        </section>
+
+        <!-- Selectable Blocker Chips -->
+        <section aria-label="What&#39;s holding you back" class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-pure-black px-1">What’s getting in the way</h2>
+          <div class="flex flex-wrap gap-gutter-sm" id="blocker-group">
+            <button type="button" data-blocker="overwhelmed" aria-pressed="true" class="blocker-chip px-gutter-md py-gutter-sm rounded-full bg-deep-slate text-pure-white border border-deep-slate transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Feeling overwhelmed</span>
+            </button>
+            <button type="button" data-blocker="unclear" aria-pressed="false" class="blocker-chip px-gutter-md py-gutter-sm rounded-full glass-pill text-deep-slate transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Unclear start</span>
+            </button>
+            <button type="button" data-blocker="energy" aria-pressed="false" class="blocker-chip px-gutter-md py-gutter-sm rounded-full glass-pill text-deep-slate transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Low energy</span>
+            </button>
+            <button type="button" data-blocker="perfectionism" aria-pressed="false" class="blocker-chip px-gutter-md py-gutter-sm rounded-full glass-pill text-deep-slate transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Perfectionism</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact Priority & Focus Duration Controls -->
+        <section aria-label="Priority and focus duration" class="glass-surface rounded-xl px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Priority</span>
+            <div class="glass-segment rounded-full p-1 flex items-center gap-1" id="priority-group">
+              <button type="button" data-priority="high" aria-pressed="true" class="priority-btn px-gutter-md py-1 rounded-full bg-deep-slate text-pure-white transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">High</span>
+              </button>
+              <button type="button" data-priority="medium" aria-pressed="false" class="priority-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Medium</span>
+              </button>
+              <button type="button" data-priority="low" aria-pressed="false" class="priority-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Low</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="h-px bg-slate-border/50" aria-hidden="true"></div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Focus session</span>
+            <div class="glass-segment rounded-full p-1 flex items-center gap-1" id="duration-group">
+              <button type="button" data-duration="15" aria-pressed="false" class="duration-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">15m</span>
+              </button>
+              <button type="button" data-duration="25" aria-pressed="true" class="duration-btn px-gutter-md py-1 rounded-full bg-electric-cyan text-pure-black transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">25m</span>
+              </button>
+              <button type="button" data-duration="45" aria-pressed="false" class="duration-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">45m</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Primary & Secondary Actions -->
+      <section aria-label="Actions" class="flex flex-col items-center gap-gutter-sm pt-gutter-sm">
+        <a id="confirm-focus-btn" href="../unstuck-focus/Focus.html" class="w-full min-h-[52px] rounded-full bg-electric-cyan text-pure-black px-gutter-xl flex items-center justify-center gap-gutter-sm shadow-lg transition-transform duration-state-change active:scale-[0.98]">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirm &amp; Start Focus</span>
+          <span class="material-symbols-outlined text-title-md text-pure-black" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a id="save-tasks-btn" href="../unstuck-tasks/Tasks.html" class="w-full min-h-[48px] rounded-full bg-deep-slate text-pure-white px-gutter-xl flex items-center justify-center transition-transform duration-state-change active:scale-[0.98]">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Save to Tasks</span>
+        </a>
+      </section>
+    </main>
+
+  </div>
+  <script>
+    if (localStorage.getItem('unstuck_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    (function () {
+      var titleInput = document.getElementById('task-title-input');
+      var contextInput = document.getElementById('task-context-input');
+      var stepNote = document.getElementById('first-step-note');
+      var chips = document.querySelectorAll('.blocker-chip');
+      var priorities = document.querySelectorAll('.priority-btn');
+      var durations = document.querySelectorAll('.duration-btn');
+
+      var selectedBlocker = 'overwhelmed';
+      var selectedPriority = 'high';
+      var selectedDuration = Number(localStorage.getItem('unstuck_default_duration')) || 25;
+
+      function selectBlocker(val) {
+        selectedBlocker = val;
+        chips.forEach(function (c) {
+          var active = c.getAttribute('data-blocker') === val;
+          c.className = active
+            ? 'blocker-chip px-gutter-md py-gutter-sm rounded-full bg-deep-slate text-pure-white border border-deep-slate transition-colors duration-state-change'
+            : 'blocker-chip px-gutter-md py-gutter-sm rounded-full glass-pill text-deep-slate transition-colors duration-state-change';
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function selectPriority(val) {
+        selectedPriority = val;
+        priorities.forEach(function (b) {
+          var active = b.getAttribute('data-priority') === val;
+          b.className = active
+            ? 'priority-btn px-gutter-md py-1 rounded-full bg-deep-slate text-pure-white transition-colors duration-state-change'
+            : 'priority-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function selectDuration(val) {
+        selectedDuration = Number(val) || 25;
+        durations.forEach(function (b) {
+          var active = Number(b.getAttribute('data-duration')) === selectedDuration;
+          b.className = active
+            ? 'duration-btn px-gutter-md py-1 rounded-full bg-electric-cyan text-pure-black transition-colors duration-state-change'
+            : 'duration-btn px-gutter-md py-1 rounded-full text-secondary-text transition-colors duration-state-change';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      // Hydrate from Capture or Tasks/Restart
+      try {
+        var rawCap = localStorage.getItem('unstuck_captured_task');
+        var rawRev = localStorage.getItem('unstuck_review_task');
+        var incoming = rawCap ? JSON.parse(rawCap) : (rawRev ? JSON.parse(rawRev) : null);
+        if (rawCap) localStorage.removeItem('unstuck_captured_task');
+        if (incoming) {
+          if (incoming.title && titleInput) titleInput.value = incoming.title;
+          if (incoming.context && contextInput) contextInput.value = incoming.context;
+          if (incoming.step && stepNote) stepNote.textContent = incoming.step;
+          if (incoming.blocker) selectBlocker(incoming.blocker.toLowerCase());
+          if (incoming.priority) selectPriority(incoming.priority.toLowerCase());
+          if (incoming.durationMin) selectDuration(incoming.durationMin);
+        } else {
+          selectDuration(selectedDuration);
+        }
+      } catch (e) {
+        selectDuration(selectedDuration);
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          selectBlocker(chip.getAttribute('data-blocker'));
+        });
+      });
+
+      priorities.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectPriority(btn.getAttribute('data-priority'));
+        });
+      });
+
+      durations.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectDuration(btn.getAttribute('data-duration'));
+        });
+      });
+
+      function buildTaskPayload() {
+        var activeChip = document.querySelector('.blocker-chip[aria-pressed="true"]');
+        var blockerLabel = activeChip ? activeChip.textContent.trim() : 'Overwhelmed';
+        return {
+          title: (titleInput && titleInput.value.trim()) || 'DBMS Assignment',
+          context: (contextInput && contextInput.value.trim()) || 'Today',
+          step: (stepNote && stepNote.textContent.trim()) || 'Start with one small step.',
+          blocker: selectedBlocker,
+          blockerLabel: blockerLabel,
+          priority: selectedPriority,
+          durationMin: selectedDuration,
+          isFreshStart: true
+        };
+      }
+
+      var confirmBtn = document.getElementById('confirm-focus-btn');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function () {
+          localStorage.setItem('unstuck_active_task', JSON.stringify(buildTaskPayload()));
+        });
+      }
+
+      var saveBtn = document.getElementById('save-tasks-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var task = buildTaskPayload();
+          try {
+            var list = JSON.parse(localStorage.getItem('unstuck_tasks') || '[]');
+            var filtered = list.filter(function (t) { return t.title !== task.title; });
+            filtered.unshift(task);
+            localStorage.setItem('unstuck_tasks', JSON.stringify(filtered));
+          } catch (e) {
+            localStorage.setItem('unstuck_tasks', JSON.stringify([task]));
+          }
+          localStorage.setItem('unstuck_toast', 'Saved "' + task.title + '" to Tasks');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

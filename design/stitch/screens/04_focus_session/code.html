@@ -1,0 +1,541 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 · Focus Session</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 245, 251, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 20px -10px rgba(14, 26, 36, 0.12);
+      isolation: isolate;
+    }
+    .glass-dial {
+      background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.96) 0%, rgba(234, 245, 251, 0.90) 68%, rgba(218, 242, 253, 0.84) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 1),
+        0 20px 44px -16px rgba(14, 26, 36, 0.16),
+        0 6px 24px -4px rgba(0, 180, 240, 0.18);
+      isolation: isolate;
+    }
+    .glass-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(234, 245, 251, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 10px 26px -10px rgba(14, 26, 36, 0.16),
+        0 2px 10px rgba(0, 180, 240, 0.10);
+    }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-pill {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .dark .glass-dial {
+      background: radial-gradient(circle at 35% 25%, rgba(20, 36, 48, 0.96) 0%, rgba(14, 26, 36, 0.94) 68%, rgba(5, 8, 11, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 44px -16px rgba(0, 0, 0, 0.65);
+    }
+    .dark .glass-dock {
+      background: linear-gradient(180deg, rgba(14, 26, 36, 0.90) 0%, rgba(5, 8, 11, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    @keyframes ringGlowPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 180, 240, 0.36)); }
+      50% { filter: drop-shadow(0 0 15px rgba(0, 180, 240, 0.56)); }
+    }
+    @keyframes dialBreath {
+      0%, 100% { transform: scale(0.97); opacity: 0.55; }
+      50% { transform: scale(1.06); opacity: 0.92; }
+    }
+    @keyframes ambientDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(8px, -12px, 0) scale(1.04); }
+    }
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.72; }
+    }
+    .timer-ring-glow {
+      animation: ringGlowPulse 3.8s ease-in-out infinite;
+    }
+    .dial-breathing-halo {
+      animation: dialBreath 4.4s ease-in-out infinite;
+    }
+    .ambient-light-drift {
+      animation: ambientDrift 16s ease-in-out infinite;
+    }
+    .status-dot-active {
+      animation: statusPulse 2.4s ease-in-out infinite;
+    }
+    .is-paused .dial-breathing-halo {
+      animation-play-state: paused;
+      opacity: 0.18;
+      transform: scale(0.95);
+    }
+    .is-paused .timer-ring-glow {
+      animation-play-state: paused;
+      opacity: 0.62;
+      filter: drop-shadow(0 0 4px rgba(0, 180, 240, 0.18));
+    }
+    .is-paused .status-dot-active {
+      animation: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .timer-ring-glow, .dial-breathing-halo, .ambient-light-drift, .status-dot-active { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body antialiased">
+  <div id="focus-shell" class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden pb-24 transition-[opacity,transform] duration-300 ease-out">
+
+    <!-- Crisp Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop + Gentle Ambient Drift -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <div class="ambient-light-drift absolute -inset-6" style="
+        background:
+          radial-gradient(60% 42% at 72% 24%, rgba(122, 219, 253, 0.22) 0%, rgba(234, 245, 251, 0.08) 55%, rgba(247, 250, 252, 0) 100%),
+          radial-gradient(55% 44% at 24% 62%, rgba(0, 180, 240, 0.14) 0%, rgba(234, 245, 251, 0.06) 52%, rgba(247, 250, 252, 0) 100%);
+      "></div>
+      <svg class="relative w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="focusRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.34"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.20"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.06"></stop>
+          </linearGradient>
+          <linearGradient id="focusRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.48"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.26"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.08"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M390 82C302 104 242 164 224 248C206 332 266 402 390 426V82Z" fill="url(#focusRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M0 436C84 462 132 524 116 602C100 672 46 708 0 726V436Z" fill="#7ADBFD" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+        <path d="M84 844C154 770 256 738 390 726V844H84Z" fill="url(#focusRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <!-- Top Chrome: Status Bar + Header -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <a href="../unstuck-review/Review.html" aria-label="Back to review" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.94]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <a href="../unstuck-home/Home.html" class="inline-flex items-baseline rounded-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black">unstuck</span><span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5" aria-hidden="true"></span>
+        </a>
+        <a id="close-session-btn" href="../unstuck-restart/Restart.html" aria-label="End focus session" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.94]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </a>
+      </header>
+    </div>
+
+    <!-- Centerpiece: Task Title, Circular Glowing Timer & Natural Step -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center gap-gutter-lg px-page-margin py-gutter-md">
+      <!-- Task Title -->
+      <div class="text-center flex flex-col items-center gap-gutter-xs">
+        <h1 id="focus-task-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-pure-black text-balance">DBMS Assignment</h1>
+        <span id="focus-task-duration" data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep">25 min focus session</span>
+      </div>
+
+      <!-- Large Circular Countdown Timer with Soft Breathing Halo, Tick Markings & Glowing Cyan Ring -->
+      <div class="relative flex items-center justify-center">
+        <div id="dial-breathing-halo" aria-hidden="true" class="dial-breathing-halo pointer-events-none absolute -inset-7 rounded-full transition-[opacity,transform] duration-500 ease-out" style="background: radial-gradient(circle, rgba(0, 180, 240, 0.24) 0%, rgba(122, 219, 253, 0.12) 48%, rgba(234, 245, 251, 0) 74%);"></div>
+
+        <div class="relative w-[264px] h-[264px] rounded-full glass-dial flex items-center justify-center transition-transform duration-500 ease-out">
+          <svg class="absolute inset-0 w-[264px] h-[264px] -rotate-90" viewBox="0 0 264 264" aria-hidden="true">
+            <defs>
+              <linearGradient id="focusCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#45CCF9"></stop>
+                <stop offset="55%" stop-color="#00B4F0"></stop>
+                <stop offset="100%" stop-color="#008CC0"></stop>
+              </linearGradient>
+            </defs>
+
+            <!-- Subtle Frosted Base Track -->
+            <circle cx="132" cy="132" r="110" fill="none" stroke="rgba(216, 229, 238, 0.55)" stroke-width="14"></circle>
+
+            <!-- Precision Radial Tick Markings -->
+            <circle cx="132" cy="132" r="110" fill="none" stroke="rgba(82, 101, 116, 0.28)" stroke-width="8" stroke-dasharray="1.5 9.98"></circle>
+
+            <!-- Glowing Electric Cyan Progress Arc -->
+            <circle id="progress-ring" cx="132" cy="132" r="110" fill="none" stroke="url(#focusCyanGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="691.15" stroke-dashoffset="174" class="timer-ring-glow transition-opacity duration-300 ease-out"></circle>
+          </svg>
+
+          <!-- Dial Quarter Markings (60 / 15 / 30 / 45) -->
+          <span data-design-text-token="label-sm" class="absolute top-9 left-1/2 -translate-x-1/2 font-label text-label-sm text-secondary-text tabular-nums" aria-hidden="true">60</span>
+          <span data-design-text-token="label-sm" class="absolute right-9 top-1/2 -translate-y-1/2 font-label text-label-sm text-secondary-text tabular-nums" aria-hidden="true">15</span>
+          <span data-design-text-token="label-sm" class="absolute bottom-9 left-1/2 -translate-x-1/2 font-label text-label-sm text-secondary-text tabular-nums" aria-hidden="true">30</span>
+          <span data-design-text-token="label-sm" class="absolute left-9 top-1/2 -translate-y-1/2 font-label text-label-sm text-secondary-text tabular-nums" aria-hidden="true">45</span>
+
+          <!-- Center Time Readout -->
+          <div class="relative z-10 flex flex-col items-center justify-center gap-0.5 text-center">
+            <div class="inline-flex items-center gap-1.5 pb-1">
+              <span id="status-dot" class="status-dot-active w-2 h-2 rounded-full bg-electric-cyan transition-colors duration-300 ease-out" aria-hidden="true"></span>
+              <span id="timer-state-label" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep transition-colors duration-300 ease-out">Focusing</span>
+            </div>
+            <span id="countdown-display" data-design-text-token="display-lg" class="font-display text-display-lg text-pure-black tabular-nums leading-none">18:42</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text pt-1">remaining</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Actionable Step (Natural Companion Note, No AI Card) -->
+      <p id="focus-step-note" data-design-text-token="body-md" class="font-body text-body-md text-secondary-text text-center max-w-[310px] text-pretty leading-relaxed">
+        Start by reviewing the basic concepts of normalization (1NF, 2NF and 3NF), then write down one example.
+      </p>
+
+      <!-- Focused Session Controls -->
+      <div class="flex items-center justify-center gap-gutter-sm pt-gutter-xs">
+        <button type="button" id="pause-resume-btn" class="min-h-[48px] rounded-md bg-deep-slate text-pure-white px-gutter-xl inline-flex items-center justify-center gap-gutter-xs shadow-lg transition-[transform,box-shadow,background-color] duration-200 ease-out hover:shadow-xl active:scale-[0.95]">
+          <span id="pause-icon" class="material-symbols-outlined text-title-lg text-electric-cyan transition-transform duration-200 ease-out" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          <span id="pause-label" data-design-text-token="label-lg" class="font-label text-label-lg">Pause</span>
+        </button>
+
+        <a id="end-session-btn" href="../unstuck-restart/Restart.html" class="min-h-[48px] rounded-md glass-pill text-deep-slate px-gutter-lg inline-flex items-center justify-center gap-gutter-xs transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.95]">
+          <span data-design-text-token="label-md" class="font-label text-label-md">End session</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Dock (Consistent with Home) -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pb-gutter-md pt-gutter-xs pointer-events-none z-30">
+      <nav aria-label="Primary navigation" class="glass-dock pointer-events-auto rounded-full px-2 py-1 grid grid-cols-5 items-center">
+        <a href="../unstuck-home/Home.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_box</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../unstuck-capture/Capture.html" aria-label="Capture" class="-my-2 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-pure-black text-electric-cyan border-2 border-electric-cyan shadow-md flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../unstuck-focus/Focus.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-electric-cyan/20 border border-electric-cyan/30 text-cyan-deep">
+          <span class="material-symbols-outlined text-title-lg text-cyan-deep" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+        </a>
+        <a href="../unstuck-profile/Profile.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- Complete Session / Record Progress Popup Modal (Consistent with 11 Overlays) -->
+  <div id="end-session-modal" role="dialog" aria-modal="true" aria-labelledby="end-modal-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-end justify-center p-page-margin bg-pure-black/35 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">Session wrap-up</span>
+        <h2 id="end-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">Complete this session?</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text dark:text-muted-blue-grey leading-relaxed">
+          Save a quick note so you can pick up right where you left off.
+        </p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="restart-note-input" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-slate dark:text-ice-blue">Next pickup note (optional)</label>
+        <input id="restart-note-input" type="text" placeholder="e.g. Finished 2NF table, start 3NF example next" class="w-full rounded-lg bg-ice-blue/70 dark:bg-pure-black/40 border border-slate-border dark:border-white/15 px-3 py-2.5 font-body text-body-md text-pure-black dark:text-pure-white placeholder:text-secondary-text/70 focus-visible:ring-2 focus-visible:ring-electric-cyan focus:border-electric-cyan">
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+        <button type="button" id="keep-going-btn" class="min-h-[44px] rounded-md bg-deep-slate text-pure-white dark:bg-white/10 dark:text-pure-white px-gutter-md font-label text-label-md transition-transform duration-150 active:scale-[0.97]">
+          Keep going
+        </button>
+        <a href="../unstuck-restart/Restart.html" id="save-finish-btn" class="min-h-[44px] rounded-md bg-electric-cyan text-pure-black px-gutter-md font-label text-label-md flex items-center justify-center transition-transform duration-150 active:scale-[0.97]">
+          Save &amp; finish
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('unstuck_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      var activeTask = null;
+      try {
+        activeTask = JSON.parse(localStorage.getItem('unstuck_active_task') || 'null');
+      } catch (e) {}
+
+      var defaultDuration = parseInt(localStorage.getItem('unstuck_default_duration') || '25', 10) || 25;
+      var taskDurationMin = (activeTask && activeTask.durationMin) ? parseInt(activeTask.durationMin, 10) : defaultDuration;
+      var totalMs = taskDurationMin * 60 * 1000;
+      var remainingMs = (activeTask && typeof activeTask.remainingMs === 'number' && activeTask.remainingMs > 0 && activeTask.isFreshStart !== true)
+        ? Math.min(totalMs, activeTask.remainingMs)
+        : (activeTask && activeTask.isFreshStart === true)
+          ? totalMs
+          : Math.round(totalMs * 0.75);
+
+      var titleEl = document.getElementById('focus-task-title');
+      var durationEl = document.getElementById('focus-task-duration');
+      var stepEl = document.getElementById('focus-step-note');
+
+      if (activeTask) {
+        if (titleEl && activeTask.title) titleEl.textContent = activeTask.title;
+        if (durationEl) durationEl.textContent = taskDurationMin + ' min focus session';
+        if (stepEl && activeTask.step) stepEl.textContent = activeTask.step;
+      }
+
+      var paused = false;
+      var wasPausedBeforeModal = false;
+      var ending = false;
+      var circumference = 2 * Math.PI * 110;
+      var lastDisplayedSec = -1;
+      var lastFrameTime = null;
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var focusShell = document.getElementById('focus-shell');
+      var btn = document.getElementById('pause-resume-btn');
+      var icon = document.getElementById('pause-icon');
+      var label = document.getElementById('pause-label');
+      var stateLabel = document.getElementById('timer-state-label');
+      var statusDot = document.getElementById('status-dot');
+      var countdown = document.getElementById('countdown-display');
+      var ring = document.getElementById('progress-ring');
+      var endBtn = document.getElementById('end-session-btn');
+      var closeBtn = document.getElementById('close-session-btn');
+      var endModal = document.getElementById('end-session-modal');
+      var keepGoingBtn = document.getElementById('keep-going-btn');
+      var saveFinishBtn = document.getElementById('save-finish-btn');
+      var restartNoteInput = document.getElementById('restart-note-input');
+
+      function applyPausedUI(isPaused) {
+        if (focusShell) focusShell.classList.toggle('is-paused', isPaused);
+        if (icon) icon.textContent = isPaused ? 'play_arrow' : 'pause';
+        if (label) label.textContent = isPaused ? 'Resume' : 'Pause';
+        if (stateLabel) {
+          stateLabel.textContent = isPaused ? 'Paused' : 'Focusing';
+          stateLabel.className = isPaused
+            ? 'font-label text-label-sm text-secondary-text transition-colors duration-300 ease-out'
+            : 'font-label text-label-sm text-cyan-deep transition-colors duration-300 ease-out';
+        }
+        if (statusDot) {
+          statusDot.className = isPaused
+            ? 'status-dot-active w-2 h-2 rounded-full bg-muted-blue-grey transition-colors duration-300 ease-out'
+            : 'status-dot-active w-2 h-2 rounded-full bg-electric-cyan transition-colors duration-300 ease-out';
+        }
+      }
+
+      function renderDial(ms) {
+        var clampedMs = Math.max(0, ms);
+        var wholeSec = Math.ceil(clampedMs / 1000);
+        if (wholeSec !== lastDisplayedSec) {
+          lastDisplayedSec = wholeSec;
+          var mins = Math.floor(wholeSec / 60);
+          var secs = wholeSec % 60;
+          countdown.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+        var progress = clampedMs / totalMs;
+        ring.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+      }
+
+      renderDial(remainingMs);
+
+      function tick(now) {
+        if (lastFrameTime !== null && !paused && !ending && remainingMs > 0) {
+          remainingMs = Math.max(0, remainingMs - (now - lastFrameTime));
+          renderDial(remainingMs);
+        }
+        lastFrameTime = now;
+        if (!ending && remainingMs > 0) {
+          window.requestAnimationFrame(tick);
+        }
+      }
+
+      if (prefersReducedMotion) {
+        setInterval(function () {
+          if (!paused && !ending && remainingMs > 0) {
+            remainingMs = Math.max(0, remainingMs - 1000);
+            renderDial(remainingMs);
+          }
+        }, 1000);
+      } else {
+        window.requestAnimationFrame(tick);
+      }
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          if (ending) return;
+          paused = !paused;
+          applyPausedUI(paused);
+        });
+      }
+
+      function openEndModal(event) {
+        event.preventDefault();
+        if (ending) return;
+        wasPausedBeforeModal = paused;
+        paused = true;
+        applyPausedUI(true);
+        if (endModal) endModal.classList.remove('hidden');
+      }
+
+      if (endBtn) endBtn.addEventListener('click', openEndModal);
+      if (closeBtn) closeBtn.addEventListener('click', openEndModal);
+
+      if (keepGoingBtn) {
+        keepGoingBtn.addEventListener('click', function () {
+          if (endModal) endModal.classList.add('hidden');
+          paused = wasPausedBeforeModal;
+          applyPausedUI(paused);
+        });
+      }
+
+      if (saveFinishBtn) {
+        saveFinishBtn.addEventListener('click', function () {
+          ending = true;
+          var loggedMin = Math.max(1, Math.round((totalMs - remainingMs) / 60000));
+          var elapsedPct = Math.min(95, Math.max(10, Math.round(((totalMs - remainingMs) / totalMs) * 100)));
+          var completedParts = elapsedPct >= 66 ? 2 : 1;
+          var customNote = restartNoteInput ? restartNoteInput.value.trim() : '';
+          var currentTitle = titleEl ? titleEl.textContent : 'DBMS Assignment';
+          var currentStep = stepEl ? stepEl.textContent : 'Work through one 3NF example using your existing 2NF table.';
+
+          var restartPayload = {
+            title: currentTitle,
+            blocker: (activeTask && activeTask.blocker) || 'overwhelmed',
+            blockerLabel: (activeTask && activeTask.blockerLabel) || 'Overwhelmed',
+            durationMin: taskDurationMin,
+            remainingMs: Math.round(remainingMs),
+            loggedMin: loggedMin,
+            savedAt: 'Saved just now',
+            completedParts: completedParts,
+            totalParts: 3,
+            pct: elapsedPct,
+            completedNote: 'Initial setup and first focused block finished.',
+            pickupNote: customNote || currentStep,
+            remainingNote: 'Final check and wrap-up.'
+          };
+          localStorage.setItem('unstuck_restart_task', JSON.stringify(restartPayload));
+          if (endModal) endModal.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

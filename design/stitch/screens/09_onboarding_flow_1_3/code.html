@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 · Onboarding Flow (1–3)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 14px 32px -14px rgba(14, 26, 36, 0.14);
+    }
+    .dark body,
+    .dark .bg-cool-white { background-color: #05080B; color: #FFFFFF; }
+    .dark .bg-pure-white { background-color: #0E1A24; }
+    .dark .bg-ice-blue { background-color: #0E1A24; }
+    .dark .text-pure-black { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-deep-slate { color: #EAF5FB; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    .dark .border-slate-border { border-color: rgba(255, 255, 255, 0.14); }
+    .dark .bg-slate-border { background-color: rgba(255, 255, 255, 0.18); }
+    .dark .glass-light {
+      background: rgba(14, 26, 36, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes obSlideUp {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes obWave {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes obProgressFill {
+      0% { width: 18%; }
+      100% { width: 60%; }
+    }
+    @keyframes obArrowPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(2px); }
+    }
+
+    .ob-stage.is-active .ob-anim-1 {
+      animation: obSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ob-stage.is-active .ob-anim-2 {
+      animation: obSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+    }
+    .ob-stage.is-active .ob-anim-3 {
+      animation: obSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+    }
+    .ob-stage.is-active .ob-wave-bar {
+      transform-origin: center;
+      animation: obWave 1.15s ease-in-out infinite;
+    }
+    .ob-stage.is-active .ob-wave-bar:nth-child(2) { animation-delay: 0.14s; }
+    .ob-stage.is-active .ob-wave-bar:nth-child(3) { animation-delay: 0.28s; }
+    .ob-stage.is-active .ob-wave-bar:nth-child(4) { animation-delay: 0.42s; }
+    .ob-stage.is-active .ob-wave-bar:nth-child(5) { animation-delay: 0.56s; }
+    .ob-stage.is-active .ob-arrow-cue {
+      animation: obArrowPulse 1.8s ease-in-out infinite;
+    }
+    .ob-stage.is-active .ob-progress-bar {
+      animation: obProgressFill 850ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ob-stage.is-active .ob-anim-1,
+      .ob-stage.is-active .ob-anim-2,
+      .ob-stage.is-active .ob-anim-3,
+      .ob-stage.is-active .ob-wave-bar,
+      .ob-stage.is-active .ob-arrow-cue,
+      .ob-stage.is-active .ob-progress-bar {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cool-white text-pure-black font-body">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-cool-white flex flex-col justify-between px-page-margin pt-gutter-md pb-gutter-xl">
+
+    <!-- Header: Wordmark + Skip -->
+    <header class="flex items-center justify-between py-gutter-xs">
+      <div class="inline-flex items-baseline">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black">unstuck</span><span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5" aria-hidden="true"></span>
+      </div>
+      <a href="../unstuck-home/Home.html" class="px-gutter-sm py-gutter-xs text-secondary-text hover:text-pure-black">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Skip</span>
+      </a>
+    </header>
+
+    <!-- Product Preview Composition + Copy -->
+    <main class="flex-1 flex flex-col justify-center gap-gutter-xl py-gutter-lg">
+      <!-- Frosted Glass Stage (backdrop-filter isolated behind text cards for crisp rendering) -->
+      <div class="rounded-xl p-gutter-lg h-72 flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="glass-light absolute inset-0 rounded-xl pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Step 1: Voice/Text Capture -> Recognized Task -->
+        <div id="ob-visual-1" class="ob-stage is-active relative z-10 flex flex-col items-center justify-center gap-gutter-sm w-full">
+          <!-- Voice Input Row -->
+          <div class="ob-anim-1 w-full rounded-lg bg-deep-slate text-pure-white p-gutter-md flex items-center gap-gutter-md shadow-sm">
+            <div class="w-9 h-9 rounded-full bg-electric-cyan/20 text-electric-cyan flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-pure-white truncate">&#34;Need to finish OS Lab...&#34;</p>
+              <div class="flex items-center gap-1 mt-1" aria-hidden="true">
+                <span class="ob-wave-bar w-0.5 h-2 rounded-full bg-electric-cyan"></span>
+                <span class="ob-wave-bar w-0.5 h-3.5 rounded-full bg-electric-cyan"></span>
+                <span class="ob-wave-bar w-0.5 h-2.5 rounded-full bg-electric-cyan"></span>
+                <span class="ob-wave-bar w-0.5 h-4 rounded-full bg-electric-cyan"></span>
+                <span class="ob-wave-bar w-0.5 h-2 rounded-full bg-electric-cyan"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-blue-grey ml-1.5">Listening</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transformation Cue -->
+          <div class="ob-anim-2 ob-arrow-cue flex items-center justify-center text-cyan-deep" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-lg">south</span>
+          </div>
+
+          <!-- Recognized Task Card -->
+          <div class="ob-anim-3 w-full rounded-lg bg-pure-white border border-slate-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">Recognized task</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black truncate">Finish OS Lab record</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-ice-blue text-deep-slate shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Voice</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 2: Understand Task + Blocker -> One Small First Step -->
+        <div id="ob-visual-2" class="ob-stage hidden relative z-10 flex-col items-center justify-center gap-gutter-sm w-full">
+          <!-- Task + Identified Blocker -->
+          <div class="ob-anim-1 w-full rounded-lg bg-pure-white border border-slate-border p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black truncate">Finish OS Lab record</span>
+              <span class="material-symbols-outlined text-title-md text-cyan-deep shrink-0" aria-hidden="true">psychology</span>
+            </div>
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-ice-blue text-deep-slate self-start">
+              <span class="material-symbols-outlined text-label-md text-cyan-deep" aria-hidden="true">block</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Blocker: Feels too big to start</span>
+            </div>
+          </div>
+
+          <!-- Transformation Cue -->
+          <div class="ob-anim-2 ob-arrow-cue flex items-center justify-center text-cyan-deep" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-lg">south</span>
+          </div>
+
+          <!-- Highlighted First Action -->
+          <div class="ob-anim-3 w-full rounded-lg bg-deep-slate text-pure-white p-gutter-md flex items-center justify-between gap-gutter-sm shadow-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-electric-cyan">First small step</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-pure-white truncate">1. Open lab doc &amp; write title</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-electric-cyan/20 text-electric-cyan shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">2 min</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 3: Focus Progress + Saved Restart Point -->
+        <div id="ob-visual-3" class="ob-stage hidden relative z-10 flex-col items-center justify-center gap-gutter-sm w-full">
+          <!-- Active Progress Card -->
+          <div class="ob-anim-1 w-full rounded-lg bg-pure-white border border-slate-border p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">OS Lab Record</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep tabular-nums">60%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-ice-blue overflow-hidden">
+              <div class="ob-progress-bar h-full w-3/5 rounded-full bg-electric-cyan"></div>
+            </div>
+            <div class="flex items-center justify-between text-secondary-text">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">2 of 3 steps complete</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">In progress</span>
+            </div>
+          </div>
+
+          <!-- Saved Restart Point -->
+          <div class="ob-anim-2 w-full rounded-lg bg-ice-blue border border-slate-border/60 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-title-md text-cyan-deep shrink-0" aria-hidden="true">bookmark_added</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-slate truncate">Saved spot · Resume at Step 3</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-electric-cyan shrink-0" aria-hidden="true"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Copy -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 id="ob-title" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-pure-black text-balance">
+          Too much on your mind?
+        </h1>
+        <p id="ob-desc" data-design-text-token="body-lg" class="font-body text-body-lg text-secondary-text text-pretty">
+          Tell Unstuck what&#39;s on your mind. Start with a voice note or a few words.
+        </p>
+      </div>
+    </main>
+
+    <!-- Progress Dots & Actions -->
+    <footer class="flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-center gap-gutter-sm" role="tablist" aria-label="Onboarding steps">
+        <button type="button" data-step="0" class="ob-dot w-6 h-2 rounded-full bg-electric-cyan" aria-label="Step 1"></button>
+        <button type="button" data-step="1" class="ob-dot w-2 h-2 rounded-full bg-slate-border" aria-label="Step 2"></button>
+        <button type="button" data-step="2" class="ob-dot w-2 h-2 rounded-full bg-slate-border" aria-label="Step 3"></button>
+      </div>
+
+      <button type="button" id="ob-next-btn" class="w-full bg-electric-cyan text-pure-black rounded-full px-gutter-xl py-gutter-md flex items-center justify-center gap-gutter-sm">
+        <span id="ob-next-label" data-design-text-token="label-lg" class="font-label text-label-lg">Continue</span>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+      </button>
+      <a href="../unstuck-home/Home.html" id="ob-start-link" class="hidden w-full bg-electric-cyan text-pure-black rounded-full px-gutter-xl py-gutter-md items-center justify-center gap-gutter-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Started</span>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+
+  </div>
+  <script>
+    if (localStorage.getItem('unstuck_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    (function () {
+      var steps = [
+        {
+          title: 'Too much on your mind?',
+          desc: "Tell Unstuck what's on your mind. Start with a voice note or a few words.",
+          vis: 'ob-visual-1'
+        },
+        {
+          title: 'Find your first step.',
+          desc: "Understand what's holding you back and find one manageable way forward.",
+          vis: 'ob-visual-2'
+        },
+        {
+          title: 'Make progress. Pick up anytime.',
+          desc: 'Start small, track real progress and return without losing your place.',
+          vis: 'ob-visual-3'
+        }
+      ];
+      var current = 0;
+      var titleEl = document.getElementById('ob-title');
+      var descEl = document.getElementById('ob-desc');
+      var nextBtn = document.getElementById('ob-next-btn');
+      var startLink = document.getElementById('ob-start-link');
+      var dots = document.querySelectorAll('.ob-dot');
+
+      function render(i) {
+        current = i;
+        titleEl.textContent = steps[i].title;
+        descEl.textContent = steps[i].desc;
+        if (i === 2) {
+          nextBtn.classList.add('hidden');
+          nextBtn.classList.remove('flex');
+          startLink.classList.remove('hidden');
+          startLink.classList.add('flex');
+        } else {
+          nextBtn.classList.remove('hidden');
+          nextBtn.classList.add('flex');
+          startLink.classList.add('hidden');
+          startLink.classList.remove('flex');
+        }
+        steps.forEach(function (s, idx) {
+          var v = document.getElementById(s.vis);
+          if (idx === i) {
+            v.classList.remove('hidden', 'is-active');
+            v.classList.add('flex');
+            void v.offsetWidth;
+            v.classList.add('is-active');
+          } else {
+            v.classList.add('hidden');
+            v.classList.remove('flex', 'is-active');
+          }
+        });
+        dots.forEach(function (d, idx) {
+          d.className = 'ob-dot h-2 rounded-full ' + (idx === i ? 'w-6 bg-electric-cyan' : 'w-2 bg-slate-border');
+        });
+      }
+
+      dots.forEach(function (d) {
+        d.addEventListener('click', function () { render(Number(d.dataset.step)); });
+      });
+      nextBtn.addEventListener('click', function () {
+        if (current < 2) render(current + 1);
+      });
+      startLink.addEventListener('click', function () {
+        localStorage.setItem('unstuck_onboarding_completed', 'true');
+      });
+      var skipLink = document.querySelector('header a[href="../unstuck-home/Home.html"]');
+      if (skipLink) {
+        skipLink.addEventListener('click', function () {
+          localStorage.setItem('unstuck_onboarding_completed', 'true');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

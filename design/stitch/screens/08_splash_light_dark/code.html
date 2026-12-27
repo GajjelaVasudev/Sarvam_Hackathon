@@ -1,0 +1,774 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08 · Splash (Light &amp; Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    /* Smooth crossfade background layers with soft ice-blue depth */
+    .splash-bg-light {
+      background-color: #F7FAFC;
+      background-image:
+        radial-gradient(ellipse 85% 55% at 50% 42%, rgba(255, 255, 255, 0.85) 0%, rgba(234, 245, 251, 0.35) 55%, transparent 100%),
+        radial-gradient(circle at 82% 14%, rgba(122, 219, 253, 0.22) 0%, rgba(234, 245, 251, 0.08) 44%, transparent 72%),
+        radial-gradient(circle at 16% 84%, rgba(0, 180, 240, 0.14) 0%, rgba(234, 245, 251, 0.06) 46%, transparent 74%),
+        linear-gradient(166deg, #FFFFFF 0%, #F3F9FD 42%, #E8F4FB 76%, #DEF0FA 100%);
+    }
+    .splash-bg-dark {
+      background-color: #05080B;
+      background-image:
+        radial-gradient(ellipse 78% 52% at 50% 42%, rgba(0, 180, 240, 0.14) 0%, rgba(0, 102, 137, 0.08) 48%, transparent 78%),
+        radial-gradient(circle at 84% 16%, rgba(0, 180, 240, 0.16) 0%, transparent 56%),
+        radial-gradient(circle at 14% 86%, rgba(0, 102, 137, 0.18) 0%, transparent 58%),
+        linear-gradient(166deg, #0E1A24 0%, #09131C 48%, #05080B 100%);
+      transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Very light tactile paper/glass grain */
+    .bg-fine-grain {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 160px 160px;
+      opacity: 0.028;
+      mix-blend-mode: overlay;
+    }
+    .glass-mark {
+      transform-style: preserve-3d;
+      transition:
+        background 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-mark-light {
+      background: linear-gradient(148deg, rgba(255, 255, 255, 0.98) 0%, rgba(234, 245, 251, 0.90) 62%, rgba(214, 239, 251, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 1);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -2px 6px rgba(0, 102, 137, 0.08),
+        0 4px 0 rgba(216, 229, 238, 0.72),
+        0 24px 48px -16px rgba(14, 26, 36, 0.20),
+        0 6px 22px rgba(0, 180, 240, 0.16);
+    }
+    .glass-mark-dark {
+      background: linear-gradient(148deg, rgba(28, 48, 66, 0.92) 0%, rgba(14, 26, 36, 0.96) 62%, rgba(7, 14, 20, 0.98) 100%);
+      border: 1px solid rgba(0, 180, 240, 0.36);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -2px 8px rgba(0, 180, 240, 0.14),
+        0 4px 0 rgba(0, 180, 240, 0.18),
+        0 24px 48px -14px rgba(0, 0, 0, 0.74),
+        0 6px 26px rgba(0, 180, 240, 0.26);
+    }
+
+    .halo-light {
+      background: radial-gradient(circle, rgba(0, 180, 240, 0.36) 0%, rgba(122, 219, 253, 0.18) 44%, transparent 72%);
+    }
+    .halo-dark {
+      background: radial-gradient(circle, rgba(0, 180, 240, 0.48) 0%, rgba(0, 102, 137, 0.20) 48%, transparent 74%);
+    }
+
+    .toggle-light {
+      background: #0E1A24;
+      color: #FFFFFF;
+      border: 1px solid rgba(14, 26, 36, 0.9);
+      box-shadow: 0 6px 16px -8px rgba(14, 26, 36, 0.28);
+    }
+    .toggle-dark {
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .pill-btn-light {
+      background: rgba(255, 255, 255, 0.88);
+      color: #0E1A24;
+      border: 1px solid #D8E5EE;
+    }
+    .pill-btn-dark {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* 3D Frosted Glass Icon Tiles */
+    .glass-icon-3d {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+    .glass-icon-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 60%);
+      pointer-events: none;
+    }
+    .glass-icon-light {
+      background: linear-gradient(148deg, rgba(255, 255, 255, 0.98) 0%, rgba(234, 245, 251, 0.92) 100%);
+      color: #006689;
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        0 3px 0 rgba(216, 229, 238, 0.85),
+        0 14px 26px -12px rgba(14, 26, 36, 0.22),
+        0 4px 12px rgba(0, 180, 240, 0.14);
+    }
+    .glass-icon-dark {
+      background: linear-gradient(148deg, rgba(26, 44, 60, 0.94) 0%, rgba(12, 22, 32, 0.98) 100%);
+      color: #00B4F0;
+      border: 1px solid rgba(0, 180, 240, 0.36);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
+        0 3px 0 rgba(0, 180, 240, 0.20),
+        0 14px 26px -10px rgba(0, 0, 0, 0.72),
+        0 4px 14px rgba(0, 180, 240, 0.22);
+    }
+
+    .stage-3d {
+      perspective: 960px;
+      transform-style: preserve-3d;
+    }
+
+    /* Realistic glass top-left specular edge on the emblem */
+    .glass-mark::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(138deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 32%, transparent 56%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .glass-mark-dark::before {
+      background: linear-gradient(138deg, rgba(122, 219, 253, 0.24) 0%, rgba(255, 255, 255, 0.08) 32%, transparent 56%);
+    }
+
+    /* ============================================================
+       TOSS-INSPIRED 3D UNFOLD + OPAL AMBIENT SPLASH (~3.0s + idle)
+       1. 6 3D glass icons enter at varied depths & rotations
+       2. Coordinated curved-arc convergence into the center
+       3. 3D emblem unfold + dual cyan pulse + glass reflections
+       4. Travelling light through logo shapes -> wordmark -> tagline
+       ============================================================ */
+
+    @keyframes floatAndConverge3D {
+      0% {
+        opacity: 0;
+        transform:
+          translate3d(calc(var(--x0) * 1.18), calc(var(--y0) * 1.18), calc(var(--z0) - 56px))
+          rotateX(calc(var(--rx) * 1.7))
+          rotateY(calc(var(--ry) * 1.7))
+          rotateZ(var(--rz))
+          scale(calc(var(--s0) * 0.58));
+      }
+      18% {
+        opacity: var(--op, 0.96);
+        transform:
+          translate3d(var(--x0), var(--y0), var(--z0))
+          rotateX(var(--rx))
+          rotateY(var(--ry))
+          rotateZ(var(--rz))
+          scale(var(--s0));
+      }
+      44% {
+        opacity: 1;
+        transform:
+          translate3d(var(--x1), var(--y1), var(--z1))
+          rotateX(calc(var(--rx) * -0.45))
+          rotateY(calc(var(--ry) * -0.55))
+          rotateZ(calc(var(--rz) * -0.35))
+          scale(calc(var(--s0) * 1.04));
+      }
+      72% {
+        opacity: 0.96;
+        transform:
+          translate3d(var(--xa), var(--ya), var(--za))
+          rotateX(8deg)
+          rotateY(-8deg)
+          rotateZ(var(--rza))
+          scale(0.62);
+      }
+      92%, 100% {
+        opacity: 0;
+        transform:
+          translate3d(0px, 0px, -10px)
+          rotateX(0deg)
+          rotateY(0deg)
+          rotateZ(calc(var(--rza) * 1.4))
+          scale(0.16);
+      }
+    }
+
+    @keyframes emblem3DUnfold {
+      0%, 42% {
+        opacity: 0;
+        transform: translate3d(0, 10px, -48px) rotateX(20deg) rotateY(-12deg) scale(0.76);
+      }
+      68% {
+        opacity: 1;
+        transform: translate3d(0, -1px, 14px) rotateX(-4deg) rotateY(3deg) scale(1.025);
+      }
+      86% {
+        opacity: 1;
+        transform: translate3d(0, 0, 3px) rotateX(1.2deg) rotateY(-0.8deg) scale(0.996);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+      }
+    }
+
+    @keyframes morphLeftShape {
+      0%, 46% {
+        opacity: 0;
+        transform: translate(-6px, 5px) scale(0.76);
+      }
+      76% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes morphRightTop {
+      0%, 50% {
+        opacity: 0;
+        transform: translate(6px, -5px) scale(0.76);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes morphRightDot {
+      0%, 54% {
+        opacity: 0;
+        transform: translate(5px, 6px) scale(0.70);
+      }
+      84% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes glassSpecularGlide {
+      0% {
+        opacity: 0;
+        transform: translateX(-140%) translateY(-10%) skewX(-22deg);
+      }
+      28% {
+        opacity: 0.72;
+      }
+      74% {
+        opacity: 0.55;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(155%) translateY(8%) skewX(-22deg);
+      }
+    }
+
+    @keyframes logoHaloReveal {
+      0%, 42% {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      78% {
+        opacity: 0.72;
+        transform: scale(1.01);
+      }
+      100% {
+        opacity: 0.65;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes haloBreathe {
+      0% {
+        opacity: 0.60;
+        transform: scale(0.98);
+      }
+      100% {
+        opacity: 0.76;
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes emblemFloat {
+      0% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+      100% { transform: translateY(-2.5px) rotateX(1.2deg) rotateY(-0.8deg); }
+    }
+
+    @keyframes brandWordmarkReveal {
+      0%, 72% {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      92%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes brandTaglineReveal {
+      0%, 78% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      96%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes ambientDriftTop {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(-10px, 12px) scale(1.04); }
+    }
+    @keyframes ambientDriftBottom {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(10px, -10px) scale(1.04); }
+    }
+
+    .play-sequence .seq-icon-3d {
+      animation: floatAndConverge3D 2.05s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+    }
+    .play-sequence .seq-emblem-stage {
+      animation:
+        emblem3DUnfold 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both,
+        emblemFloat 4.8s ease-in-out 2.65s infinite alternate;
+    }
+    .play-sequence .seq-left {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: morphLeftShape 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+    }
+    .play-sequence .seq-right-top {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: morphRightTop 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+    }
+    .play-sequence .seq-right-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: morphRightDot 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+    }
+    .play-sequence .seq-specular {
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        transparent 38%,
+        rgba(255, 255, 255, 0.36) 49%,
+        rgba(234, 245, 251, 0.18) 54%,
+        transparent 64%,
+        transparent 100%
+      );
+      animation: glassSpecularGlide 1.25s cubic-bezier(0.25, 1, 0.5, 1) 1.75s both;
+    }
+    .play-sequence .seq-glow {
+      animation:
+        logoHaloReveal 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both,
+        haloBreathe 5s ease-in-out 2.65s infinite alternate;
+    }
+    .play-sequence .seq-wordmark {
+      animation: brandWordmarkReveal 2.95s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+    }
+    .play-sequence .seq-tagline {
+      animation: brandTaglineReveal 3.05s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+    }
+
+    /* Layered Translucent Architectural Glass Planes */
+    .bg-glass-plane {
+      position: absolute;
+      pointer-events: none;
+      transition:
+        background 500ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bg-glass-plane::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .bg-glass-plane-light {
+      background: linear-gradient(142deg, rgba(255, 255, 255, 0.62) 0%, rgba(234, 245, 251, 0.34) 55%, rgba(122, 219, 253, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(0, 180, 240, 0.08),
+        0 24px 54px -18px rgba(14, 26, 36, 0.09),
+        0 8px 24px -10px rgba(0, 180, 240, 0.10);
+    }
+    .bg-glass-plane-light::before {
+      background: linear-gradient(132deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 62%);
+    }
+    .bg-glass-plane-dark {
+      background: linear-gradient(142deg, rgba(26, 46, 64, 0.46) 0%, rgba(14, 26, 36, 0.32) 58%, rgba(0, 180, 240, 0.09) 100%);
+      border: 1px solid rgba(122, 219, 253, 0.16);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 180, 240, 0.08),
+        0 26px 56px -16px rgba(0, 0, 0, 0.52),
+        0 8px 26px -10px rgba(0, 180, 240, 0.14);
+    }
+    .bg-glass-plane-dark::before {
+      background: linear-gradient(132deg, rgba(122, 219, 253, 0.14) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 62%);
+    }
+
+    @keyframes glassPlaneFlowIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--fx0, 0px), var(--fy0, 0px), 0) rotate(var(--fr, 0deg)) scale(1.04);
+      }
+      100% {
+        opacity: var(--fo, 1);
+        transform: translate3d(0px, 0px, 0) rotate(var(--fr, 0deg)) scale(1);
+      }
+    }
+    @keyframes glassPlaneIdle {
+      0% {
+        transform: translate3d(0px, 0px, 0) rotate(var(--fr, 0deg));
+      }
+      100% {
+        transform: translate3d(var(--ix, 6px), var(--iy, -6px), 0) rotate(calc(var(--fr, 0deg) + 1.5deg));
+      }
+    }
+
+    .play-sequence .seq-bg-plane {
+      animation:
+        glassPlaneFlowIn 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--fdelay, 0s) both,
+        glassPlaneIdle 16s ease-in-out 2.5s infinite alternate;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .play-sequence .seq-icon-3d,
+      .play-sequence .seq-emblem-stage,
+      .play-sequence .seq-left,
+      .play-sequence .seq-right-top,
+      .play-sequence .seq-right-dot,
+      .play-sequence .seq-specular,
+      .play-sequence .seq-glow,
+      .play-sequence .seq-wordmark,
+      .play-sequence .seq-tagline,
+      .play-sequence .seq-bg-plane {
+        animation: none !important;
+      }
+      .seq-icon-3d {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cool-white text-pure-black font-body">
+  <div id="splash-root" class="play-sequence relative min-h-[884px] w-full max-w-[390px] mx-auto splash-bg-light flex flex-col justify-between overflow-hidden">
+
+    <!-- Dark Mode Crossfade Layer -->
+    <div id="dark-bg-layer" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 splash-bg-dark opacity-0"></div>
+
+    <!-- Layered Translucent Architectural Glass Planes (Flowing Toward Center) -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      <!-- Depth 1 (Back-most, Top-Left sweeping inward) -->
+      <div class="bg-glass-plane bg-glass-plane-light seq-bg-plane -top-28 -left-32 w-[340px] h-[360px]" style="border-radius: 112px; --fr: -24deg; --fx0: -18px; --fy0: -18px; --fo: 0.72; --ix: 8px; --iy: 6px; --fdelay: 0.00s;"></div>
+
+      <!-- Depth 2 (Mid-Back, Top-Right overlapping & angling toward center) -->
+      <div class="bg-glass-plane bg-glass-plane-light seq-bg-plane -top-16 -right-36 w-[320px] h-[390px]" style="border-radius: 120px; --fr: 28deg; --fx0: 20px; --fy0: -16px; --fo: 0.88; --ix: -7px; --iy: 7px; --fdelay: 0.12s;"></div>
+
+      <!-- Depth 3 (Mid-Front, Bottom-Left sweeping upward toward center) -->
+      <div class="bg-glass-plane bg-glass-plane-light seq-bg-plane -bottom-28 -left-28 w-[350px] h-[350px]" style="border-radius: 116px; --fr: 22deg; --fx0: -18px; --fy0: 18px; --fo: 0.84; --ix: 7px; --iy: -7px; --fdelay: 0.18s;"></div>
+
+      <!-- Depth 4 (Foreground Edge, Bottom-Right framing the stage) -->
+      <div class="bg-glass-plane bg-glass-plane-light seq-bg-plane -bottom-20 -right-32 w-[300px] h-[320px]" style="border-radius: 104px; --fr: -26deg; --fx0: 16px; --fy0: 16px; --fo: 0.94; --ix: -6px; --iy: -6px; --fdelay: 0.26s;"></div>
+    </div>
+
+    <!-- Ultra-Light Tactile Texture -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 bg-fine-grain"></div>
+
+    <!-- ============================================================
+         SPLASH SCREEN ANIMATION (6 3D Glass Icons -> Converge -> 3D Unfold)
+         ============================================================ -->
+    <div class="relative z-10 flex-1 flex flex-col justify-between px-page-margin pt-gutter-md pb-gutter-xl">
+
+      <!-- Top Controls: Replay & Light / Dark Toggle -->
+      <div class="flex items-center justify-end gap-gutter-xs pt-gutter-xs">
+        <button type="button" id="replay-top-btn" class="min-h-[36px] px-gutter-sm py-1.5 rounded-full pill-btn-light inline-flex items-center gap-1 active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">replay</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Replay</span>
+        </button>
+        <button type="button" id="theme-toggle" class="min-h-[36px] px-gutter-md py-1.5 rounded-full toggle-light inline-flex items-center gap-1.5 active:scale-95">
+          <span id="toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          <span id="toggle-text" data-design-text-token="label-sm" class="font-label text-label-sm">Dark</span>
+        </button>
+      </div>
+
+      <!-- Center 3D Stage: 6 Floating Glass Icons -> Merge -> Unstuck 3D Emblem -->
+      <main class="flex-1 flex flex-col items-center justify-center gap-section text-center pb-12 relative">
+        <div class="stage-3d relative flex items-center justify-center">
+
+          <!-- 6 Individual 3D Glass Productivity Icons: Varied Depths, Staggered Entrance & Spiral-Arc Convergence -->
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center z-20">
+            <!-- 1. Calendar (Foreground Left-Top) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: -94px; --y0: -98px; --z0: 32px; --s0: 1.06; --op: 1; --x1: -76px; --y1: -84px; --z1: 24px; --xa: -24px; --ya: -46px; --za: 12px; --rx: 14deg; --ry: -18deg; --rz: -9deg; --rza: 14deg; --delay: 0.00s;">
+              <span class="material-symbols-outlined text-title-lg">calendar_today</span>
+            </span>
+            <!-- 2. Email (Mid-Depth Right-Top) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: 88px; --y0: -92px; --z0: 8px; --s0: 0.96; --op: 0.94; --x1: 74px; --y1: -74px; --z1: 14px; --xa: 44px; --ya: -24px; --za: 10px; --rx: 12deg; --ry: 18deg; --rz: 8deg; --rza: 16deg; --delay: 0.09s;">
+              <span class="material-symbols-outlined text-title-lg">mail</span>
+            </span>
+            <!-- 3. Clock (Foreground Right) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: 114px; --y0: 6px; --z0: 28px; --s0: 1.04; --op: 1; --x1: 96px; --y1: -6px; --z1: 20px; --xa: 40px; --ya: 32px; --za: 8px; --rx: -10deg; --ry: 20deg; --rz: 5deg; --rza: 14deg; --delay: 0.18s;">
+              <span class="material-symbols-outlined text-title-lg">schedule</span>
+            </span>
+            <!-- 4. Checklist (Deeper Background Right-Bottom) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: 82px; --y0: 96px; --z0: -24px; --s0: 0.88; --op: 0.88; --x1: 68px; --y1: 80px; --z1: -8px; --xa: 18px; --ya: 46px; --za: 6px; --rx: -14deg; --ry: 14deg; --rz: -6deg; --rza: 15deg; --delay: 0.26s;">
+              <span class="material-symbols-outlined text-title-lg">checklist</span>
+            </span>
+            <!-- 5. Book (Mid-Depth Left-Bottom) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: -86px; --y0: 94px; --z0: 10px; --s0: 0.96; --op: 0.95; --x1: -72px; --y1: 78px; --z1: 16px; --xa: -44px; --ya: 24px; --za: 10px; --rx: -12deg; --ry: -18deg; --rz: 8deg; --rza: 16deg; --delay: 0.34s;">
+              <span class="material-symbols-outlined text-title-lg">menu_book</span>
+            </span>
+            <!-- 6. Focus Target (Deeper Background Left) -->
+            <span class="glass-icon-3d glass-icon-light seq-icon-3d absolute w-10 h-10 rounded-xl inline-flex items-center justify-center" style="--x0: -112px; --y0: 2px; --z0: -20px; --s0: 0.90; --op: 0.90; --x1: -92px; --y1: -10px; --z1: -4px; --xa: -42px; --ya: -30px; --za: 8px; --rx: 10deg; --ry: -20deg; --rz: -5deg; --rza: 14deg; --delay: 0.42s;">
+              <span class="material-symbols-outlined text-title-lg">center_focus_strong</span>
+            </span>
+          </div>
+
+          <!-- Gentle Ambient Halo -->
+          <div id="logo-halo" aria-hidden="true" class="seq-glow absolute w-52 h-52 rounded-full halo-light pointer-events-none"></div>
+
+          <!-- Unstuck Emblem Container (Subtle 3D Settle + Natural Glass Specular Highlight) -->
+          <div class="seq-emblem-stage relative flex items-center justify-center">
+            <div id="symbol-card" class="absolute inset-0 w-28 h-28 rounded-3xl glass-mark glass-mark-light overflow-hidden">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 seq-specular"></div>
+            </div>
+
+            <!-- Unstuck Symbol -->
+            <div class="relative z-10 w-28 h-28 flex items-center justify-center">
+              <svg width="56" height="56" viewBox="0 0 44 44" fill="none" overflow="visible" aria-hidden="true">
+                <defs>
+                  <linearGradient id="cyanBlockGrad" x1="22" y1="10" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#29C7FA"></stop>
+                    <stop offset="100%" stop-color="#009CD4"></stop>
+                  </linearGradient>
+                </defs>
+                <rect id="mark-left" class="seq-left" x="6" y="10" width="15" height="24" rx="5" fill="#0E1A24"></rect>
+                <rect id="mark-right-top" class="seq-right-top" x="23" y="10" width="15" height="16" rx="5" fill="url(#cyanBlockGrad)"></rect>
+                <rect id="mark-right-dot" class="seq-right-dot" x="23" y="29" width="6" height="5" rx="1.75" fill="url(#cyanBlockGrad)"></rect>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wordmark & Tagline Reveal (Staggered After Logo Settles) -->
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <div class="seq-wordmark inline-flex items-baseline">
+            <span id="wordmark-text" data-design-text-token="display-lg" class="font-display text-display-lg tracking-tight text-pure-black">unstuck</span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm bg-electric-cyan ml-1" aria-hidden="true"></span>
+          </div>
+          <p id="tagline-text" data-design-text-token="body-lg" class="seq-tagline font-body text-body-lg text-secondary-text">Get unstuck. Get moving.</p>
+        </div>
+      </main>
+
+      <div aria-hidden="true" class="h-6"></div>
+    </div>
+
+  </div>
+  <script>
+    (function () {
+      var isDark = localStorage.getItem('unstuck_theme') === 'dark';
+
+      var root = document.getElementById('splash-root');
+      var darkBgLayer = document.getElementById('dark-bg-layer');
+      var symbolCard = document.getElementById('symbol-card');
+      var logoHalo = document.getElementById('logo-halo');
+      var wordmark = document.getElementById('wordmark-text');
+      var tagline = document.getElementById('tagline-text');
+      var markLeft = document.getElementById('mark-left');
+
+      var btn = document.getElementById('theme-toggle');
+      var toggleIcon = document.getElementById('toggle-icon');
+      var toggleText = document.getElementById('toggle-text');
+      var replayTopBtn = document.getElementById('replay-top-btn');
+
+      function replaySequence() {
+        root.classList.remove('play-sequence');
+        void root.offsetWidth;
+        root.classList.add('play-sequence');
+      }
+
+      function applyTheme(dark) {
+        isDark = dark;
+        localStorage.setItem('unstuck_theme', isDark ? 'dark' : 'light');
+        darkBgLayer.style.opacity = isDark ? '1' : '0';
+        symbolCard.className = 'absolute inset-0 w-28 h-28 rounded-3xl glass-mark overflow-hidden ' + (isDark ? 'glass-mark-dark' : 'glass-mark-light');
+        logoHalo.className = 'seq-glow absolute w-52 h-52 rounded-full pointer-events-none ' + (isDark ? 'halo-dark' : 'halo-light');
+        wordmark.className = 'font-display text-display-lg tracking-tight ' + (isDark ? 'text-pure-white' : 'text-pure-black');
+        tagline.className = 'seq-tagline font-body text-body-lg ' + (isDark ? 'text-muted-blue-grey' : 'text-secondary-text');
+
+        var glassIcons = document.querySelectorAll('.glass-icon-3d');
+        for (var i = 0; i < glassIcons.length; i++) {
+          glassIcons[i].classList.toggle('glass-icon-dark', isDark);
+          glassIcons[i].classList.toggle('glass-icon-light', !isDark);
+        }
+
+        var bgPlanes = document.querySelectorAll('.bg-glass-plane');
+        for (var j = 0; j < bgPlanes.length; j++) {
+          bgPlanes[j].classList.toggle('bg-glass-plane-dark', isDark);
+          bgPlanes[j].classList.toggle('bg-glass-plane-light', !isDark);
+        }
+
+        btn.className = 'min-h-[36px] px-gutter-md py-1.5 rounded-full inline-flex items-center gap-1.5 active:scale-95 ' + (isDark ? 'toggle-dark' : 'toggle-light');
+        toggleIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        toggleText.textContent = isDark ? 'Light' : 'Dark';
+
+        replayTopBtn.className = 'min-h-[36px] px-gutter-sm py-1.5 rounded-full inline-flex items-center gap-1 active:scale-95 ' + (isDark ? 'pill-btn-dark' : 'pill-btn-light');
+        markLeft.setAttribute('fill', isDark ? '#FFFFFF' : '#0E1A24');
+      }
+
+      applyTheme(isDark);
+
+      var nextTarget = localStorage.getItem('unstuck_onboarding_completed') === 'true'
+        ? '../unstuck-home/Home.html'
+        : '../unstuck-onboarding/Onboarding.html';
+
+      var navTimer = null;
+      function scheduleAutoAdvance() {
+        if (navTimer) window.clearTimeout(navTimer);
+        navTimer = window.setTimeout(function () {
+          window.location.href = nextTarget;
+        }, 3600);
+      }
+
+      scheduleAutoAdvance();
+
+      var mainStage = document.querySelector('#splash-root main');
+      if (mainStage) {
+        mainStage.style.cursor = 'pointer';
+        mainStage.addEventListener('click', function () {
+          if (navTimer) window.clearTimeout(navTimer);
+          window.location.href = nextTarget;
+        });
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        applyTheme(!isDark);
+        replaySequence();
+        scheduleAutoAdvance();
+      });
+      replayTopBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        replaySequence();
+        scheduleAutoAdvance();
+      });
+    })();
+  </script>
+
+
+</body></html>

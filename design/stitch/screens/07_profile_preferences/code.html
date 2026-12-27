@@ -1,0 +1,798 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 · Profile &amp; Preferences</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-surface {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 250, 255, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 14px 30px -14px rgba(14, 26, 36, 0.12),
+        0 2px 10px rgba(0, 180, 240, 0.06);
+    }
+    .glass-pill {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(234, 245, 251, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 6px 16px -8px rgba(14, 26, 36, 0.14);
+    }
+    .glass-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(234, 245, 251, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 10px 26px -10px rgba(14, 26, 36, 0.16),
+        0 2px 10px rgba(0, 180, 240, 0.10);
+    }
+    .stat-tile {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(234, 245, 251, 0.72) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 12px -6px rgba(14, 26, 36, 0.08);
+    }
+    .stat-badge-cyan {
+      background: rgba(0, 180, 240, 0.14);
+      color: #006689;
+    }
+    .stat-badge-slate {
+      background: rgba(14, 26, 36, 0.08);
+      color: #0E1A24;
+    }
+    .connect-pill-on {
+      background: rgba(0, 180, 240, 0.14);
+      border: 1px solid rgba(0, 180, 240, 0.30);
+      color: #006689;
+    }
+    .connect-pill-off {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #D8E5EE;
+      color: #0E1A24;
+    }
+    .row-interactive {
+      transition: background-color 160ms ease-out;
+    }
+    .row-interactive:active {
+      background-color: rgba(234, 245, 251, 0.72);
+    }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-surface, .dark .glass-pill, .dark .stat-tile {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .dark .glass-dock {
+      background: linear-gradient(180deg, rgba(14, 26, 36, 0.90) 0%, rgba(5, 8, 11, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    .dark .connect-pill-on { color: #00B4F0; }
+    .dark .connect-pill-off {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+    @keyframes profileFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .reveal-1 { animation: profileFadeIn 260ms ease-out 0ms backwards; }
+    .reveal-2 { animation: profileFadeIn 280ms ease-out 60ms backwards; }
+    .reveal-3 { animation: profileFadeIn 280ms ease-out 120ms backwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-1, .reveal-2, .reveal-3 { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden pb-24">
+
+    <!-- Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop (Consistent with 01–06) -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <svg class="w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="profileRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.32"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.18"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.06"></stop>
+          </linearGradient>
+          <linearGradient id="profileRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.44"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.08"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M390 70C302 92 242 152 224 236C206 320 266 390 390 414V70Z" fill="url(#profileRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M0 440C84 466 132 528 116 606C100 676 46 712 0 730V440Z" fill="#7ADBFD" fill-opacity="0.15" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+        <path d="M84 844C154 770 256 738 390 726V844H84Z" fill="url(#profileRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <!-- Android Status Bar & Header -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-pure-black">Profile</h1>
+        <button id="sign-out-btn" type="button" aria-label="Sign out" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-transform duration-150 active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">logout</span>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col gap-gutter-lg px-page-margin pt-gutter-sm pb-gutter-lg">
+
+      <!-- Hero Profile Card -->
+      <section aria-label="User profile and weekly statistics" class="reveal-1 glass-surface rounded-xl p-gutter-sm flex flex-col">
+
+        <!-- Abstract Cyan & Ice-Blue Gradient Cover -->
+        <div class="relative h-24 w-full rounded-lg overflow-hidden bg-ice-blue">
+          <svg class="w-full h-full" viewBox="0 0 334 96" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="coverBase" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#EAF5FB"></stop>
+                <stop offset="48%" stop-color="#BCEAFD"></stop>
+                <stop offset="100%" stop-color="#58D2FA"></stop>
+              </linearGradient>
+              <linearGradient id="coverRibbon1" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.34"></stop>
+                <stop offset="60%" stop-color="#7ADBFD" stop-opacity="0.24"></stop>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.60"></stop>
+              </linearGradient>
+              <linearGradient id="coverRibbon2" x1="100%" y1="0%" x2="10%" y2="100%">
+                <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.40"></stop>
+                <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.10"></stop>
+              </linearGradient>
+            </defs>
+            <rect width="334" height="96" fill="url(#coverBase)"></rect>
+            <path d="M0 64C68 30 144 82 222 38C268 12 306 18 334 32V96H0V64Z" fill="url(#coverRibbon1)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+            <path d="M110 0C160 32 214 14 268 44C298 60 318 52 334 42V0H110Z" fill="url(#coverRibbon2)"></path>
+            <circle cx="290" cy="24" r="22" fill="#FFFFFF" fill-opacity="0.35"></circle>
+          </svg>
+        </div>
+
+        <!-- Overlapping Avatar & Floating Status Pill -->
+        <div class="px-gutter-sm flex items-end justify-between -mt-9 relative z-10">
+          <div class="w-[72px] h-[72px] rounded-full ring-4 ring-pure-white bg-ice-blue shadow-md overflow-hidden shrink-0">
+            <img src="images/image_1.png" alt="Vasudev" class="w-full h-full object-cover">
+          </div>
+          <div class="glass-pill rounded-full px-gutter-md py-1.5 inline-flex items-center gap-1.5 mb-1">
+            <span class="w-2 h-2 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-slate">Focus ready</span>
+          </div>
+        </div>
+
+        <!-- Identity & Edit Action -->
+        <div class="px-gutter-sm pt-gutter-md pb-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 id="profile-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black leading-snug">Vasudev</h2>
+            <p id="profile-email" data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">vasudev.cs@university.edu</p>
+          </div>
+          <button id="edit-profile-btn" type="button" aria-label="Edit profile" class="h-10 px-gutter-md rounded-full bg-ice-blue/85 border border-pure-white inline-flex items-center gap-1.5 text-deep-slate shrink-0 shadow-xs transition-transform duration-150 active:scale-95">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+          </button>
+        </div>
+
+        <!-- Three Productivity Mini-Stat Tiles -->
+        <div class="px-gutter-xs pb-gutter-xs grid grid-cols-3 gap-gutter-sm">
+          <div class="stat-tile rounded-lg p-gutter-sm flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full stat-badge-cyan flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-body-md">timer</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black tabular-nums leading-tight">4h 15m</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">This week</span>
+            </div>
+          </div>
+
+          <div class="stat-tile rounded-lg p-gutter-sm flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full stat-badge-slate flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-body-md">check_circle</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black tabular-nums leading-tight">7 tasks</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Completed</span>
+            </div>
+          </div>
+
+          <div class="stat-tile rounded-lg p-gutter-sm flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full stat-badge-cyan flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-body-md">bolt</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black tabular-nums leading-tight">100%</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">On time</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connections & Rhythm -->
+      <section aria-label="Connections and reminders" class="reveal-2 flex flex-col gap-gutter-xs">
+        <h3 data-design-text-token="label-md" class="font-label text-label-md text-secondary-text px-1">Connections &amp; rhythm</h3>
+        <div class="glass-surface rounded-xl divide-y divide-slate-border/70 overflow-hidden">
+
+          <!-- Google Calendar -->
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-ice-blue/80 border border-pure-white flex items-center justify-center text-cyan-deep shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Google Calendar</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">Syncing free slots</span>
+              </div>
+            </div>
+            <span class="connect-pill-on rounded-full px-gutter-sm py-1 inline-flex items-center gap-1.5 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Connected</span>
+            </span>
+          </div>
+
+          <!-- Gmail -->
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-ice-blue/80 border border-pure-white flex items-center justify-center text-cyan-deep shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Gmail</span>
+                <span id="gmail-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">Draft &amp; send emails</span>
+              </div>
+            </div>
+            <button id="gmail-connect-btn" type="button" aria-pressed="true" class="connect-pill-on rounded-full px-gutter-sm py-1 inline-flex items-center gap-1.5 shrink-0 transition-all duration-150 active:scale-95">
+              <span id="gmail-status-dot" class="w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+              <span id="gmail-btn-label" data-design-text-token="label-sm" class="font-label text-label-sm">Connected</span>
+            </button>
+          </div>
+
+          <!-- Gentle Nudges -->
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-ice-blue/80 border border-pure-white flex items-center justify-center text-deep-slate shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Gentle nudges</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Morning &amp; free-slot reminders</span>
+              </div>
+            </div>
+            <button id="nudges-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle gentle nudges" class="w-12 h-7 rounded-full bg-electric-cyan p-1 flex items-center justify-end shrink-0 shadow-inner transition-colors duration-200">
+              <span class="w-5 h-5 rounded-full bg-pure-white shadow-sm"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preferences & Account -->
+      <section aria-label="Preferences and account" class="reveal-3 flex flex-col gap-gutter-xs">
+        <h3 data-design-text-token="label-md" class="font-label text-label-md text-secondary-text px-1">Preferences &amp; account</h3>
+        <div class="glass-surface rounded-xl divide-y divide-slate-border/70 overflow-hidden">
+          <button id="language-btn" type="button" class="w-full text-left px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md row-interactive">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-cool-white border border-slate-border/70 flex items-center justify-center text-deep-slate shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">translate</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Language</span>
+                <span id="language-value" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">English (India)</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button id="app-prefs-btn" type="button" class="w-full text-left px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md row-interactive">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-cool-white border border-slate-border/70 flex items-center justify-center text-deep-slate shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">App preferences</span>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button id="account-settings-btn" type="button" class="w-full text-left px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md row-interactive">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-cool-white border border-slate-border/70 flex items-center justify-center text-deep-slate shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-pure-black">Account settings</span>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Dock -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pb-gutter-md pt-gutter-xs pointer-events-none z-30">
+      <nav aria-label="Primary navigation" class="glass-dock pointer-events-auto rounded-full px-2 py-1 grid grid-cols-5 items-center">
+        <a href="../unstuck-home/Home.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_box</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../unstuck-capture/Capture.html" aria-label="Capture" class="-my-2 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-pure-black text-electric-cyan border-2 border-electric-cyan shadow-md flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../unstuck-focus/Focus.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+        </a>
+        <a href="../unstuck-profile/Profile.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-electric-cyan/20 border border-electric-cyan/30 text-cyan-deep">
+          <span class="material-symbols-outlined text-title-lg text-cyan-deep" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- 1. App Preferences Sheet (Theme & Default Focus Duration) -->
+  <div id="prefs-modal" role="dialog" aria-modal="true" aria-labelledby="prefs-modal-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-end justify-center p-page-margin bg-pure-black/35 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 id="prefs-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">App preferences</h2>
+        <button type="button" data-close-modal="prefs-modal" aria-label="Close preferences" class="w-9 h-9 rounded-full bg-ice-blue/80 dark:bg-white/10 flex items-center justify-center text-deep-slate dark:text-pure-white">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text dark:text-muted-blue-grey">Appearance</span>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" data-theme-opt="light" class="theme-opt min-h-[44px] rounded-md font-label text-label-md transition-all">Light</button>
+          <button type="button" data-theme-opt="dark" class="theme-opt min-h-[44px] rounded-md font-label text-label-md transition-all">Dark</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text dark:text-muted-blue-grey">Default focus duration</span>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-dur-opt="15" class="dur-opt min-h-[44px] rounded-md font-label text-label-md tabular-nums transition-all">15 min</button>
+          <button type="button" data-dur-opt="25" class="dur-opt min-h-[44px] rounded-md font-label text-label-md tabular-nums transition-all">25 min</button>
+          <button type="button" data-dur-opt="45" class="dur-opt min-h-[44px] rounded-md font-label text-label-md tabular-nums transition-all">45 min</button>
+        </div>
+      </div>
+
+      <button type="button" data-close-modal="prefs-modal" class="w-full min-h-[48px] rounded-full bg-electric-cyan text-pure-black font-label text-label-md transition-transform duration-150 active:scale-[0.97]">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Edit Profile Sheet -->
+  <div id="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-end justify-center p-page-margin bg-pure-black/35 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 id="edit-profile-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">Edit profile</h2>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="edit-name-input" class="font-label text-label-sm text-secondary-text dark:text-muted-blue-grey">Display name</label>
+          <input id="edit-name-input" type="text" class="w-full rounded-lg bg-ice-blue/70 dark:bg-pure-black/40 border border-slate-border dark:border-white/15 px-3 py-2.5 font-body text-body-md text-pure-black dark:text-pure-white focus-visible:ring-2 focus-visible:ring-electric-cyan focus:border-electric-cyan">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="edit-email-input" class="font-label text-label-sm text-secondary-text dark:text-muted-blue-grey">Email</label>
+          <input id="edit-email-input" type="email" class="w-full rounded-lg bg-ice-blue/70 dark:bg-pure-black/40 border border-slate-border dark:border-white/15 px-3 py-2.5 font-body text-body-md text-pure-black dark:text-pure-white focus-visible:ring-2 focus-visible:ring-electric-cyan focus:border-electric-cyan">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+        <button type="button" data-close-modal="edit-profile-modal" class="min-h-[44px] rounded-md bg-deep-slate text-pure-white dark:bg-white/10 font-label text-label-md">Cancel</button>
+        <button type="button" id="save-profile-btn" class="min-h-[44px] rounded-md bg-electric-cyan text-pure-black font-label text-label-md">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Language Sheet -->
+  <div id="language-modal" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-end justify-center p-page-margin bg-pure-black/35 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 id="lang-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">Language</h2>
+      <div class="flex flex-col gap-2">
+        <button type="button" data-lang-opt="English (India)" class="lang-opt w-full text-left px-4 py-3 rounded-lg font-label text-label-md flex items-center justify-between transition-all">
+          <span>English (India)</span>
+          <span class="material-symbols-outlined text-title-md text-electric-cyan hidden" aria-hidden="true">check_circle</span>
+        </button>
+        <button type="button" data-lang-opt="English (US)" class="lang-opt w-full text-left px-4 py-3 rounded-lg font-label text-label-md flex items-center justify-between transition-all">
+          <span>English (US)</span>
+          <span class="material-symbols-outlined text-title-md text-electric-cyan hidden" aria-hidden="true">check_circle</span>
+        </button>
+        <button type="button" data-lang-opt="English (UK)" class="lang-opt w-full text-left px-4 py-3 rounded-lg font-label text-label-md flex items-center justify-between transition-all">
+          <span>English (UK)</span>
+          <span class="material-symbols-outlined text-title-md text-electric-cyan hidden" aria-hidden="true">check_circle</span>
+        </button>
+      </div>
+      <button type="button" data-close-modal="language-modal" class="w-full min-h-[44px] rounded-md bg-deep-slate text-pure-white dark:bg-white/10 font-label text-label-md">Close</button>
+    </div>
+  </div>
+
+  <!-- 4. Sign Out / Account Confirmation Dialog -->
+  <div id="signout-modal" role="dialog" aria-modal="true" aria-labelledby="signout-modal-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-center justify-center p-page-margin bg-pure-black/40 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-1">
+        <h2 id="signout-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">Sign out of Unstuck?</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text dark:text-muted-blue-grey leading-relaxed">
+          Your saved tasks and focus preferences stay safe on this device.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+        <button type="button" data-close-modal="signout-modal" class="min-h-[44px] rounded-md bg-deep-slate text-pure-white dark:bg-white/10 font-label text-label-md">Cancel</button>
+        <a href="../unstuck-splash/Splash.html" id="confirm-signout-btn" class="min-h-[44px] rounded-md bg-electric-cyan text-pure-black font-label text-label-md flex items-center justify-center">Sign out</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Gmail Connect / Disconnect Authorization Sheet -->
+  <div id="gmail-auth-modal" role="dialog" aria-modal="true" aria-labelledby="gmail-auth-title" class="hidden fixed inset-0 z-50 max-w-[390px] mx-auto flex items-end justify-center p-page-margin bg-pure-black/35 backdrop-blur-[2px]">
+    <div class="w-full rounded-xl bg-pure-white/95 dark:bg-deep-slate/95 border border-white/90 dark:border-white/10 shadow-xl p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start gap-gutter-md">
+        <span class="w-10 h-10 rounded-xl bg-ice-blue/80 dark:bg-white/10 border border-pure-white dark:border-white/10 flex items-center justify-center text-cyan-deep dark:text-electric-cyan shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+        </span>
+        <div class="flex flex-col gap-1 min-w-0">
+          <span id="gmail-auth-eyebrow" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep dark:text-electric-cyan">Google OAuth</span>
+          <h2 id="gmail-auth-title" data-design-text-token="title-lg" class="font-title text-title-lg text-pure-black dark:text-pure-white">Authorize Gmail access?</h2>
+          <p id="gmail-auth-desc" data-design-text-token="body-md" class="font-body text-body-md text-secondary-text dark:text-muted-blue-grey leading-relaxed">
+            Allow Unstuck to draft and send follow-up emails on your behalf. You can disconnect anytime.
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+        <button type="button" data-close-modal="gmail-auth-modal" id="gmail-auth-cancel" class="min-h-[44px] rounded-md bg-deep-slate text-pure-white dark:bg-white/10 font-label text-label-md">Cancel</button>
+        <button type="button" id="gmail-auth-confirm" class="min-h-[44px] rounded-md bg-electric-cyan text-pure-black font-label text-label-md">Authorize</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('unstuck_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Hydrate profile name & email
+      var nameEl = document.getElementById('profile-name');
+      var emailEl = document.getElementById('profile-email');
+      var profileData = null;
+      try {
+        profileData = JSON.parse(localStorage.getItem('unstuck_profile') || 'null');
+      } catch (e) {}
+      if (profileData) {
+        if (nameEl && profileData.name) nameEl.textContent = profileData.name;
+        if (emailEl && profileData.email) emailEl.textContent = profileData.email;
+      }
+
+      // Hydrate & persist Gentle Nudges
+      var toggle = document.getElementById('nudges-toggle');
+      function applyNudgesUI(on) {
+        if (!toggle) return;
+        toggle.setAttribute('aria-checked', on ? 'true' : 'false');
+        toggle.className = on
+          ? 'w-12 h-7 rounded-full bg-electric-cyan p-1 flex items-center justify-end shrink-0 shadow-inner transition-colors duration-200'
+          : 'w-12 h-7 rounded-full bg-slate-border p-1 flex items-center justify-start shrink-0 shadow-inner transition-colors duration-200';
+      }
+      var savedNudges = localStorage.getItem('unstuck_nudges');
+      if (savedNudges !== null) applyNudgesUI(savedNudges === 'true');
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var next = toggle.getAttribute('aria-checked') !== 'true';
+          localStorage.setItem('unstuck_nudges', next ? 'true' : 'false');
+          applyNudgesUI(next);
+        });
+      }
+
+      // Hydrate & persist Gmail Connect / Disconnect authorization state
+      var gmailBtn = document.getElementById('gmail-connect-btn');
+      var gmailStatus = document.getElementById('gmail-status-text');
+      var gmailDot = document.getElementById('gmail-status-dot');
+      var gmailLabel = document.getElementById('gmail-btn-label');
+      var gmailAuthEyebrow = document.getElementById('gmail-auth-eyebrow');
+      var gmailAuthTitle = document.getElementById('gmail-auth-title');
+      var gmailAuthDesc = document.getElementById('gmail-auth-desc');
+      var gmailAuthCancel = document.getElementById('gmail-auth-cancel');
+      var gmailAuthConfirm = document.getElementById('gmail-auth-confirm');
+      var isGmailConnected = localStorage.getItem('unstuck_gmail_connected') !== 'false';
+
+      function applyGmailUI(connected) {
+        isGmailConnected = connected;
+        if (!gmailBtn || !gmailStatus || !gmailDot || !gmailLabel) return;
+        gmailBtn.setAttribute('aria-pressed', connected ? 'true' : 'false');
+        if (connected) {
+          gmailBtn.className = 'connect-pill-on rounded-full px-gutter-sm py-1 inline-flex items-center gap-1.5 shrink-0 transition-all duration-150 active:scale-95';
+          gmailDot.className = 'w-1.5 h-1.5 rounded-full bg-electric-cyan';
+          gmailLabel.textContent = 'Connected';
+          gmailStatus.className = 'font-label text-label-sm text-cyan-deep';
+          gmailStatus.textContent = 'Authorized · Draft & send';
+        } else {
+          gmailBtn.className = 'connect-pill-off rounded-full px-gutter-sm py-1 inline-flex items-center gap-1.5 shrink-0 transition-all duration-150 active:scale-95';
+          gmailDot.className = 'w-1.5 h-1.5 rounded-full bg-muted-blue-grey';
+          gmailLabel.textContent = 'Connect';
+          gmailStatus.className = 'font-label text-label-sm text-secondary-text';
+          gmailStatus.textContent = 'Not authorized';
+        }
+      }
+      applyGmailUI(isGmailConnected);
+
+      if (gmailBtn) {
+        gmailBtn.addEventListener('click', function () {
+          if (isGmailConnected) {
+            if (gmailAuthEyebrow) gmailAuthEyebrow.textContent = 'Revoke access';
+            if (gmailAuthTitle) gmailAuthTitle.textContent = 'Disconnect Gmail?';
+            if (gmailAuthDesc) gmailAuthDesc.textContent = 'Unstuck will stop drafting or sending emails. Your saved tasks stay untouched.';
+            if (gmailAuthCancel) gmailAuthCancel.textContent = 'Keep connected';
+            if (gmailAuthConfirm) gmailAuthConfirm.textContent = 'Disconnect';
+          } else {
+            if (gmailAuthEyebrow) gmailAuthEyebrow.textContent = 'Google OAuth';
+            if (gmailAuthTitle) gmailAuthTitle.textContent = 'Authorize Gmail access?';
+            if (gmailAuthDesc) gmailAuthDesc.textContent = 'Allow Unstuck to draft and send follow-up emails on your behalf. You can disconnect anytime.';
+            if (gmailAuthCancel) gmailAuthCancel.textContent = 'Cancel';
+            if (gmailAuthConfirm) gmailAuthConfirm.textContent = 'Authorize';
+          }
+          openModal('gmail-auth-modal');
+        });
+      }
+      if (gmailAuthConfirm) {
+        gmailAuthConfirm.addEventListener('click', function () {
+          var next = !isGmailConnected;
+          localStorage.setItem('unstuck_gmail_connected', next ? 'true' : 'false');
+          applyGmailUI(next);
+          closeModal('gmail-auth-modal');
+        });
+      }
+
+      // Modal helpers
+      function openModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.add('hidden');
+      }
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      // 1. App Preferences (Theme + Default Duration)
+      var appPrefsBtn = document.getElementById('app-prefs-btn');
+      var themeOpts = document.querySelectorAll('.theme-opt');
+      var durOpts = document.querySelectorAll('.dur-opt');
+
+      function syncPrefsUI() {
+        var currentTheme = localStorage.getItem('unstuck_theme') === 'dark' ? 'dark' : 'light';
+        themeOpts.forEach(function (btn) {
+          var active = btn.getAttribute('data-theme-opt') === currentTheme;
+          btn.className = active
+            ? 'theme-opt min-h-[44px] rounded-md font-label text-label-md bg-electric-cyan text-pure-black transition-all'
+            : 'theme-opt min-h-[44px] rounded-md font-label text-label-md bg-ice-blue/80 dark:bg-white/10 text-deep-slate dark:text-pure-white transition-all';
+        });
+        var currentDur = localStorage.getItem('unstuck_default_duration') || '25';
+        durOpts.forEach(function (btn) {
+          var active = btn.getAttribute('data-dur-opt') === currentDur;
+          btn.className = active
+            ? 'dur-opt min-h-[44px] rounded-md font-label text-label-md tabular-nums bg-electric-cyan text-pure-black transition-all'
+            : 'dur-opt min-h-[44px] rounded-md font-label text-label-md tabular-nums bg-ice-blue/80 dark:bg-white/10 text-deep-slate dark:text-pure-white transition-all';
+        });
+      }
+
+      if (appPrefsBtn) {
+        appPrefsBtn.addEventListener('click', function () {
+          syncPrefsUI();
+          openModal('prefs-modal');
+        });
+      }
+
+      themeOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var t = btn.getAttribute('data-theme-opt');
+          localStorage.setItem('unstuck_theme', t);
+          document.documentElement.classList.toggle('dark', t === 'dark');
+          syncPrefsUI();
+        });
+      });
+
+      durOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          localStorage.setItem('unstuck_default_duration', btn.getAttribute('data-dur-opt'));
+          syncPrefsUI();
+        });
+      });
+
+      // 2. Edit Profile
+      var editBtn = document.getElementById('edit-profile-btn');
+      var editNameInput = document.getElementById('edit-name-input');
+      var editEmailInput = document.getElementById('edit-email-input');
+      var saveProfileBtn = document.getElementById('save-profile-btn');
+      if (editBtn) {
+        editBtn.addEventListener('click', function () {
+          if (editNameInput && nameEl) editNameInput.value = nameEl.textContent.trim();
+          if (editEmailInput && emailEl) editEmailInput.value = emailEl.textContent.trim();
+          openModal('edit-profile-modal');
+        });
+      }
+      if (saveProfileBtn) {
+        saveProfileBtn.addEventListener('click', function () {
+          var nextName = editNameInput ? editNameInput.value.trim() : '';
+          var nextEmail = editEmailInput ? editEmailInput.value.trim() : '';
+          if (nextName && nameEl) nameEl.textContent = nextName;
+          if (nextEmail && emailEl) emailEl.textContent = nextEmail;
+          localStorage.setItem('unstuck_profile', JSON.stringify({
+            name: nameEl ? nameEl.textContent : 'Vasudev',
+            email: emailEl ? emailEl.textContent : 'vasudev.cs@university.edu'
+          }));
+          closeModal('edit-profile-modal');
+        });
+      }
+
+      // 3. Language
+      var langBtn = document.getElementById('language-btn');
+      var langValue = document.getElementById('language-value');
+      var langOpts = document.querySelectorAll('.lang-opt');
+      function syncLangUI() {
+        var cur = localStorage.getItem('unstuck_language') || 'English (India)';
+        if (langValue) langValue.textContent = cur;
+        langOpts.forEach(function (btn) {
+          var active = btn.getAttribute('data-lang-opt') === cur;
+          var icon = btn.querySelector('.material-symbols-outlined');
+          btn.className = active
+            ? 'lang-opt w-full text-left px-4 py-3 rounded-lg font-label text-label-md flex items-center justify-between bg-electric-cyan/15 border border-electric-cyan/40 text-pure-black dark:text-pure-white transition-all'
+            : 'lang-opt w-full text-left px-4 py-3 rounded-lg font-label text-label-md flex items-center justify-between bg-ice-blue/60 dark:bg-white/5 text-deep-slate dark:text-muted-blue-grey transition-all';
+          if (icon) icon.classList.toggle('hidden', !active);
+        });
+      }
+      syncLangUI();
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          syncLangUI();
+          openModal('language-modal');
+        });
+      }
+      langOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          localStorage.setItem('unstuck_language', btn.getAttribute('data-lang-opt'));
+          syncLangUI();
+          closeModal('language-modal');
+        });
+      });
+
+      // 4. Sign Out / Account Settings
+      var signOutBtn = document.getElementById('sign-out-btn');
+      var accountBtn = document.getElementById('account-settings-btn');
+      if (signOutBtn) signOutBtn.addEventListener('click', function () { openModal('signout-modal'); });
+      if (accountBtn) accountBtn.addEventListener('click', function () { openModal('signout-modal'); });
+    })();
+  </script>
+
+
+</body></html>

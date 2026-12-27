@@ -1,0 +1,486 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Progress &amp; Restart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .app-canvas {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .glass-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 245, 251, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 20px -10px rgba(14, 26, 36, 0.12);
+      isolation: isolate;
+    }
+    .glass-surface {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(247, 250, 252, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 12px 28px -12px rgba(14, 26, 36, 0.12),
+        0 2px 8px rgba(0, 180, 240, 0.06);
+      isolation: isolate;
+    }
+    .glass-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(234, 245, 251, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 10px 26px -10px rgba(14, 26, 36, 0.16),
+        0 2px 10px rgba(0, 180, 240, 0.10);
+    }
+    .cta-cyan-glow {
+      box-shadow: 0 10px 24px -8px rgba(0, 180, 240, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    @keyframes ambientDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(6px, -10px, 0) scale(1.03); }
+    }
+    @keyframes progressSegmentFill {
+      0% { transform: scaleX(0); opacity: 0.4; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    @keyframes connectorDraw {
+      0% { transform: translateX(-50%) scaleY(0); opacity: 0; }
+      100% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+    }
+    @keyframes timelineStepIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes nodePopIn {
+      0% { transform: scale(0.72); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes restartHaloBreath {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.16), 0 0 10px rgba(0, 180, 240, 0.12); }
+      50% { box-shadow: 0 0 0 6px rgba(0, 180, 240, 0.24), 0 0 16px rgba(0, 180, 240, 0.22); }
+    }
+    @keyframes restartDotBreath {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.20); opacity: 1; }
+    }
+    .ambient-light-drift {
+      animation: ambientDrift 16s ease-in-out infinite;
+    }
+    .progress-fill-1 {
+      transform-origin: left center;
+      animation: progressSegmentFill 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+    .progress-fill-2 {
+      transform-origin: left center;
+      animation: progressSegmentFill 560ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+    }
+    .connector-draw {
+      transform-origin: top center;
+      animation: connectorDraw 640ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    }
+    .step-enter-1 { animation: timelineStepIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both; }
+    .step-enter-2 { animation: timelineStepIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both; }
+    .step-enter-3 { animation: timelineStepIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both; }
+    .node-enter-1 { animation: nodePopIn 400ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+    .node-enter-2 { animation: nodePopIn 400ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both; }
+    .node-enter-3 { animation: nodePopIn 400ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both; }
+    .active-step-halo {
+      box-shadow: 0 0 0 4px rgba(0, 180, 240, 0.18);
+      animation: restartHaloBreath 3.4s ease-in-out 650ms infinite;
+    }
+    .active-step-dot {
+      animation: restartDotBreath 3.4s ease-in-out 650ms infinite;
+    }
+    .active-stage-highlight {
+      background: linear-gradient(135deg, rgba(234, 245, 251, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
+      border: 1px solid rgba(0, 180, 240, 0.28);
+      box-shadow: 0 6px 16px -8px rgba(0, 180, 240, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .dark .app-canvas {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0A141D 55%, #05080B 100%);
+    }
+    .dark .glass-pill, .dark .glass-surface {
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.92) 0%, rgba(9, 17, 24, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .dark .active-stage-highlight {
+      background: linear-gradient(135deg, rgba(0, 180, 240, 0.16) 0%, rgba(14, 26, 36, 0.92) 100%);
+      border: 1px solid rgba(0, 180, 240, 0.36);
+    }
+    .dark .glass-dock {
+      background: linear-gradient(180deg, rgba(14, 26, 36, 0.90) 0%, rgba(5, 8, 11, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dark .text-pure-black, .dark .text-deep-slate { color: #FFFFFF; }
+    .dark .text-secondary-text { color: #9BAFBE; }
+    .dark .text-cyan-deep { color: #00B4F0; }
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-light-drift, .progress-fill-1, .progress-fill-2, .connector-draw,
+      .step-enter-1, .step-enter-2, .step-enter-3,
+      .node-enter-1, .node-enter-2, .node-enter-3,
+      .active-step-halo, .active-step-dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cool-white dark:bg-pure-black text-pure-black dark:text-pure-white font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto app-canvas flex flex-col justify-between overflow-x-hidden pb-24">
+
+    <!-- Crisp Sculpted Cyan & Ice-Blue Glass Ribbon Backdrop + Gentle Ambient Drift -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <div class="ambient-light-drift absolute -inset-6" style="
+        background:
+          radial-gradient(58% 40% at 76% 22%, rgba(122, 219, 253, 0.14) 0%, rgba(234, 245, 251, 0.05) 56%, rgba(247, 250, 252, 0) 100%),
+          radial-gradient(56% 42% at 20% 64%, rgba(0, 180, 240, 0.10) 0%, rgba(234, 245, 251, 0.04) 54%, rgba(247, 250, 252, 0) 100%);
+      "></div>
+      <svg class="relative w-full h-full" viewBox="0 0 390 884" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="restartRibbonTop" x1="100%" y1="0%" x2="15%" y2="85%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.34"></stop>
+            <stop offset="55%" stop-color="#7ADBFD" stop-opacity="0.20"></stop>
+            <stop offset="100%" stop-color="#EAF5FB" stop-opacity="0.06"></stop>
+          </linearGradient>
+          <linearGradient id="restartRibbonBottom" x1="20%" y1="100%" x2="95%" y2="10%">
+            <stop offset="0%" stop-color="#00B4F0" stop-opacity="0.46"></stop>
+            <stop offset="50%" stop-color="#45CCF9" stop-opacity="0.24"></stop>
+            <stop offset="100%" stop-color="#CFEFFA" stop-opacity="0.08"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M390 78C302 100 242 160 224 244C206 328 266 398 390 422V78Z" fill="url(#restartRibbonTop)" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"></path>
+        <path d="M0 436C84 462 132 524 116 602C100 672 46 708 0 726V436Z" fill="#7ADBFD" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"></path>
+        <path d="M84 844C154 770 256 738 390 726V844H84Z" fill="url(#restartRibbonBottom)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"></path>
+      </svg>
+    </div>
+
+    <!-- Top Chrome: Status Bar + Navigation -->
+    <div class="relative z-10 flex flex-col px-page-margin pt-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-md text-pure-black" aria-hidden="true">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9:41</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-title-md">wifi</span>
+          <span class="material-symbols-outlined text-title-md">battery_5_bar</span>
+        </div>
+      </div>
+
+      <header class="flex items-center justify-between py-gutter-xs">
+        <a href="../unstuck-home/Home.html" aria-label="Back to home" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.94]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <a href="../unstuck-home/Home.html" class="inline-flex items-baseline rounded-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-black">unstuck</span><span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5" aria-hidden="true"></span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" aria-label="View all tasks" class="w-11 h-11 rounded-full glass-pill flex items-center justify-center text-deep-slate transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.94]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">checklist</span>
+        </a>
+      </header>
+    </div>
+
+    <!-- Main Content: Unified Continuity Flow -->
+    <main class="relative z-10 flex-1 flex flex-col justify-between gap-gutter-lg px-page-margin pt-gutter-sm pb-gutter-lg">
+
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Reassuring Task Context & Segmented Progress -->
+        <section aria-label="Saved task summary" class="flex flex-col gap-gutter-sm px-1">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="restart-saved-at" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep">Saved yesterday · 7:15 PM</span>
+            <span id="restart-logged-min" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-slate tabular-nums">50m logged</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h1 id="restart-task-title" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-pure-black text-balance">DBMS Assignment</h1>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-ice-blue/95 border border-white text-deep-slate shrink-0">
+              <span id="restart-blocker-pill" data-design-text-token="label-sm" class="font-label text-label-sm">Overwhelmed</span>
+            </span>
+          </div>
+
+          <!-- 3-Step Visual Progress Track -->
+          <div class="flex flex-col gap-1.5 pt-1">
+            <div id="restart-progress-track" class="grid grid-cols-3 gap-1.5" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3" aria-label="2 of 3 sections completed">
+              <div class="h-2 rounded-full bg-slate-border/50 overflow-hidden">
+                <div class="progress-fill-1 h-full w-full rounded-full bg-electric-cyan"></div>
+              </div>
+              <div class="h-2 rounded-full bg-slate-border/50 overflow-hidden">
+                <div class="progress-fill-2 h-full w-full rounded-full bg-electric-cyan"></div>
+              </div>
+              <div class="h-2 rounded-full bg-slate-border/70 border border-white/80"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span id="restart-parts-label" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">2 of 3 parts done</span>
+              <span id="restart-pct-label" data-design-text-token="label-sm" class="font-label text-label-sm text-cyan-deep tabular-nums">67%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Single Unified Frosted-Glass Continuity Timeline -->
+        <section aria-label="Task continuity" class="glass-surface rounded-xl p-gutter-xl">
+          <ol class="relative flex flex-col gap-gutter-md">
+            <!-- Vertical Continuity Connector Line -->
+            <div aria-hidden="true" class="connector-draw absolute left-3 top-3 bottom-8 w-0.5 bg-gradient-to-b from-electric-cyan via-electric-cyan/55 to-slate-border/60 rounded-full"></div>
+
+            <!-- 1. Already Completed (Settled) -->
+            <li class="step-enter-1 relative flex items-start gap-gutter-md py-1">
+              <span class="node-enter-1 relative z-10 mt-0.5 w-6 h-6 rounded-full bg-electric-cyan text-pure-black flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;">check</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Completed</span>
+                <p id="restart-completed-note" data-design-text-token="body-md" class="font-body text-body-md text-secondary-text leading-relaxed">
+                  1NF and 2NF notes finished, plus the student-course table sketch.
+                </p>
+              </div>
+            </li>
+
+            <!-- 2. Pick Up Right Here (Highlighted Active Restart Point) -->
+            <li class="step-enter-2 active-stage-highlight relative flex items-start gap-gutter-md -mx-3 px-3 py-gutter-md rounded-lg">
+              <span class="node-enter-2 relative z-10 mt-0.5 w-6 h-6 rounded-full bg-pure-white border-2 border-electric-cyan active-step-halo flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="active-step-dot w-2 h-2 rounded-full bg-electric-cyan"></span>
+              </span>
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-cyan-deep">Pick up here</span>
+                <p id="restart-pickup-note" data-design-text-token="title-md" class="font-title text-title-md text-pure-black leading-snug">
+                  Work through one 3NF example using your existing 2NF table.
+                </p>
+              </div>
+            </li>
+
+            <!-- 3. Still Ahead (Quiet Preview) -->
+            <li class="step-enter-3 relative flex items-start gap-gutter-md py-1">
+              <span class="node-enter-3 relative z-10 mt-0.5 w-6 h-6 rounded-full bg-ice-blue border border-slate-border flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-muted-blue-grey"></span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Remaining</span>
+                <p id="restart-remaining-note" data-design-text-token="body-md" class="font-body text-body-md text-secondary-text leading-relaxed">
+                  Transitive dependency check for 3NF and final ER-to-table verification.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- Primary Continuation CTA + Subtle Secondary Option -->
+      <div class="flex flex-col gap-gutter-sm">
+        <a id="continue-working-btn" href="../unstuck-focus/Focus.html" class="w-full min-h-[52px] rounded-full bg-electric-cyan text-pure-black cta-cyan-glow px-gutter-xl py-gutter-md flex items-center justify-center gap-gutter-sm transition-[transform,box-shadow] duration-200 ease-out hover:shadow-xl active:scale-[0.97]">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue working</span>
+        </a>
+
+        <a id="adjust-plan-btn" href="../unstuck-review/Review.html" class="w-full min-h-[48px] rounded-full bg-deep-slate text-pure-white px-gutter-lg flex items-center justify-center gap-gutter-xs transition-[transform,box-shadow] duration-200 ease-out hover:shadow-md active:scale-[0.97]">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Adjust plan or blocker</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Floating Frosted-Glass Bottom Navigation Dock (Consistent with Home & Focus) -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pb-gutter-md pt-gutter-xs pointer-events-none z-30">
+      <nav aria-label="Primary navigation" class="glass-dock pointer-events-auto rounded-full px-2 py-1 grid grid-cols-5 items-center">
+        <a href="../unstuck-home/Home.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../unstuck-tasks/Tasks.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_box</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tasks</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../unstuck-capture/Capture.html" aria-label="Capture" class="-my-2 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-pure-black text-electric-cyan border-2 border-electric-cyan shadow-md flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../unstuck-focus/Focus.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+        </a>
+        <a href="../unstuck-profile/Profile.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-deep-slate hover:text-pure-black transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+  <script>
+    (function () {
+      if (localStorage.getItem('unstuck_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      var restartTask = null;
+      try {
+        restartTask = JSON.parse(localStorage.getItem('unstuck_restart_task') || 'null');
+      } catch (e) {}
+
+      var titleEl = document.getElementById('restart-task-title');
+      var savedAtEl = document.getElementById('restart-saved-at');
+      var loggedMinEl = document.getElementById('restart-logged-min');
+      var blockerEl = document.getElementById('restart-blocker-pill');
+      var partsEl = document.getElementById('restart-parts-label');
+      var pctEl = document.getElementById('restart-pct-label');
+      var completedEl = document.getElementById('restart-completed-note');
+      var pickupEl = document.getElementById('restart-pickup-note');
+      var remainingEl = document.getElementById('restart-remaining-note');
+
+      if (restartTask) {
+        if (titleEl && restartTask.title) titleEl.textContent = restartTask.title;
+        if (savedAtEl && restartTask.savedAt) savedAtEl.textContent = restartTask.savedAt;
+        if (loggedMinEl && restartTask.loggedMin) loggedMinEl.textContent = restartTask.loggedMin + 'm logged';
+        if (blockerEl && restartTask.blockerLabel) blockerEl.textContent = restartTask.blockerLabel;
+        if (partsEl && restartTask.completedParts && restartTask.totalParts) {
+          partsEl.textContent = restartTask.completedParts + ' of ' + restartTask.totalParts + ' parts done';
+          var track = document.getElementById('restart-progress-track');
+          if (track) {
+            track.setAttribute('aria-valuenow', String(restartTask.completedParts));
+            track.setAttribute('aria-label', restartTask.completedParts + ' of ' + restartTask.totalParts + ' sections completed');
+            var segs = track.children;
+            for (var s = 0; s < segs.length; s++) {
+              if (s < restartTask.completedParts) {
+                segs[s].className = 'h-2 rounded-full bg-slate-border/50 overflow-hidden';
+                segs[s].innerHTML = '<div class="h-full w-full rounded-full bg-electric-cyan"></div>';
+              } else {
+                segs[s].className = 'h-2 rounded-full bg-slate-border/70 border border-white/80';
+                segs[s].innerHTML = '';
+              }
+            }
+          }
+        }
+        if (pctEl && restartTask.pct !== undefined) pctEl.textContent = restartTask.pct + '%';
+        if (completedEl && restartTask.completedNote) completedEl.textContent = restartTask.completedNote;
+        if (pickupEl && restartTask.pickupNote) pickupEl.textContent = restartTask.pickupNote;
+        if (remainingEl && restartTask.remainingNote) remainingEl.textContent = restartTask.remainingNote;
+      }
+
+      var continueBtn = document.getElementById('continue-working-btn');
+      if (continueBtn) {
+        continueBtn.addEventListener('click', function () {
+          var payload = {
+            title: titleEl ? titleEl.textContent : 'DBMS Assignment',
+            blocker: (restartTask && restartTask.blocker) || 'overwhelmed',
+            blockerLabel: blockerEl ? blockerEl.textContent : 'Overwhelmed',
+            step: pickupEl ? pickupEl.textContent : 'Work through one 3NF example using your existing 2NF table.',
+            durationMin: (restartTask && restartTask.durationMin) || parseInt(localStorage.getItem('unstuck_default_duration') || '25', 10) || 25,
+            remainingMs: (restartTask && typeof restartTask.remainingMs === 'number') ? restartTask.remainingMs : undefined,
+            isFreshStart: false
+          };
+          localStorage.setItem('unstuck_active_task', JSON.stringify(payload));
+        });
+      }
+
+      var adjustBtn = document.getElementById('adjust-plan-btn');
+      if (adjustBtn) {
+        adjustBtn.addEventListener('click', function () {
+          var payload = {
+            title: titleEl ? titleEl.textContent : 'DBMS Assignment',
+            blocker: (restartTask && restartTask.blocker) || 'overwhelmed',
+            blockerLabel: blockerEl ? blockerEl.textContent : 'Overwhelmed',
+            step: pickupEl ? pickupEl.textContent : 'Work through one 3NF example using your existing 2NF table.',
+            durationMin: (restartTask && restartTask.durationMin) || parseInt(localStorage.getItem('unstuck_default_duration') || '25', 10) || 25
+          };
+          localStorage.setItem('unstuck_review_task', JSON.stringify(payload));
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
