@@ -1299,12 +1299,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Specs Grid (Verified Facts Only) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
-                <div class="font-label text-label-sm text-muted-blue-grey">App</div>
-                <div class="font-title text-title-md text-pure-white mt-0.5">Unstuck</div>
-              </div>
-              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
                 <div class="font-label text-label-sm text-muted-blue-grey">Version</div>
                 <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">1.0.0</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Size</div>
+                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">18.4 MB</div>
               </div>
               <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
                 <div class="font-label text-label-sm text-muted-blue-grey">Architecture</div>
@@ -1321,7 +1321,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex flex-wrap items-center gap-3">
                 <a id="primary-apk-cta" href="https://github.com/GajjelaVasudev/Sarvam_Hackathon/releases/download/v1.0.0/unstuck-v1.0.0-arm64.apk" download="unstuck-v1.0.0-arm64.apk" class="w-full sm:w-auto min-h-14 px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
                   <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
-                  <span>Download for Android (18.4 MB)</span>
+                  <span>Download APK</span>
                 </a>
                 <a href="https://github.com/GajjelaVasudev/Sarvam_Hackathon/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="min-h-12 px-5 rounded-full bg-transparent text-ice-blue border border-white/15 font-label text-label-md inline-flex items-center justify-center gap-1.5 hover:border-electric-cyan/50 transition-colors">
                   <span>Release notes</span>
@@ -1329,19 +1329,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </a>
               </div>
               <p class="font-body text-body-md text-muted-blue-grey">
-                Direct ARM64 APK via GitHub Releases (18.4 MB). Android may ask you to allow installation from your browser.
+                Unstuck for Android (v1.0.0 · ARM64 · 18.4 MB) distributed via GitHub Releases. Android may ask you to allow installation from your browser.
               </p>
-            </div>
-
-            <!-- Real Verified SHA-256 Checksum -->
-            <div class="rounded-xl bg-pure-black/70 border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="font-label text-label-sm text-muted-blue-grey block">SHA-256 Checksum</span>
-                <code id="sha-hash" class="font-label text-label-sm text-ice-blue block truncate">90bc189347bea2c42629be8db4b6f718bb4de6d3ea621699b248fa8615e08978</code>
-              </div>
-              <button type="button" id="copy-sha-btn" class="px-3.5 py-2 rounded-md bg-deep-slate text-pure-white border border-white/15 font-label text-label-sm shrink-0 hover:border-electric-cyan/50 transition-colors">
-                Copy
-              </button>
             </div>
           </div>
 
@@ -1764,18 +1753,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         showcaseOrbCanvas.addEventListener('click', function () {
           var idx = orbOrder.indexOf(currentOrbState);
           applyOrbState(orbOrder[(idx + 1) % orbOrder.length]);
-        });
-      }
-
-      // 6. Real SHA-256 Copy
-      var copyShaBtn = document.getElementById('copy-sha-btn');
-      var shaHash = document.getElementById('sha-hash');
-      if (copyShaBtn && shaHash) {
-        copyShaBtn.addEventListener('click', function () {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(shaHash.textContent.trim()).catch(function () {});
-          }
-          showToast('SHA-256 checksum copied');
         });
       }
 

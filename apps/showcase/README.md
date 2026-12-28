@@ -1,8 +1,8 @@
 # Unstuck Showcase Website
 
-Static product launch showcase for **Unstuck — Get unstuck. Get moving.**
+Static product showcase for **Unstuck — Get unstuck. Get moving.**
 
-Preserves the approved Stitch visual design, Sora/Manrope typography, Electric Cyan & Deep Slate surfaces, interactive 3D phone stage, and animated voice orb while reflecting **real verified product capabilities**.
+Preserves the Stitch visual design, Sora/Manrope typography, Electric Cyan & Deep Slate surfaces, interactive 3D phone stage, animated voice orb, and aurora waves while presenting **verified Unstuck features** and a **direct consumer Android APK download flow**.
 
 ## Run Locally
 
@@ -20,11 +20,29 @@ cd apps/showcase
 npm run build
 ```
 
-Outputs a clean static bundle to `apps/showcase/dist/` ready for Netlify, Vercel, GitHub Pages, or Render Static Sites.
+Outputs a self-contained static bundle to `apps/showcase/dist/`:
+- `dist/index.html`
+- `dist/images/image_1.png`
+
+## Deploying to Static Hosting
+
+No backend is required to serve this website. Deploy `apps/showcase` with:
+- **Root Directory:** `apps/showcase`
+- **Build Command:** `npm run build`
+- **Publish / Output Directory:** `dist`
+
+Compatible with **Render Static Sites**, **Vercel**, **Netlify**, and **GitHub Pages**.
+
+## APK Download Distribution
+
+The primary **Download APK** button points directly to the GitHub Release asset:
+`https://github.com/GajjelaVasudev/Sarvam_Hackathon/releases/download/v1.0.0/unstuck-v1.0.0-arm64.apk`
+
+Before public launch, publish the **`v1.0.0`** GitHub Release on `GajjelaVasudev/Sarvam_Hackathon` and upload `apps/mobile/build/app/outputs/flutter-apk/unstuck-v1.0.0-arm64.apk` (`18.4 MB`, ARM64 release build connected to `https://unstuck-backend-bhux.onrender.com`).
 
 ## Structure
 
-- `index.html` — Single-file showcase site with Tailwind styling, interactive 3D app stage, animated orb/aurora, APK build hub, Sarvam AI stack cards, and FAQ.
-- `images/image_1.png` — Avatar image asset referenced inside the showcase phone mockups.
-- `reference-screen.png` — Original full-page visual reference screenshot from the provided ZIP.
+- `index.html` — Single-file showcase website.
+- `images/image_1.png` — Avatar image asset used in showcase mockups.
+- `reference-screen.png` — Original Stitch reference screenshot.
 - `package.json` — Zero-dependency `dev` server and static `build` scripts.
