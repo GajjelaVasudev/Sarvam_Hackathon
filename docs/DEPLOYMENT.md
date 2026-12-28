@@ -12,7 +12,15 @@
 > - Server-stored Gmail & Google Calendar OAuth tokens and drafts
 >
 > **Do NOT enter real personal data or treat this deployment as production-ready.**
-> An unguessable `*.onrender.com` URL does **not** make the service private or authenticated (`U-006`).
+> **An unguessable `*.onrender.com` URL does not make the service private or authenticated (`U-006`).**
+
+## Free-Tier Limitations (`plan: free`)
+
+- **Idle sleep & cold starts:** Render free web services spin down after periods of inactivity. The first request after sleeping can take **30–60 seconds** to wake up.
+- **Temporary storage only:** No persistent disk is attached (`render.yaml` specifies no `disk:` block or paid add-ons). `/tmp/unstuck/companion.sqlite` can be wiped on any restart, redeploy, sleep/wake cycle, or instance replacement.
+- **Shared compute limits:** Free instances have limited CPU/RAM and are suitable only for private hackathon testing and demos, not sustained multi-user production traffic.
+- **CORS is not security:** Native Flutter Android apps do **not** enforce browser CORS. `CORS_ORIGIN` only governs browser cross-origin requests and does **not** authenticate callers or block direct HTTP clients.
+- **No paid Blueprint resources:** `render.yaml` explicitly declares `plan: free` with no databases, persistent disks, cron jobs, or background workers.
 
 ## Environment Variables
 
