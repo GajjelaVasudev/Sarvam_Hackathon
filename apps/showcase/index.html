@@ -1,7 +1,8 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+<!DOCTYPE html><html lang="en" class="scroll-smooth" style="scroll-padding-top: 96px;"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unstuck — Get unstuck. Get moving.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1A24'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%2300B4F0'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -412,7 +413,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Right Interactive Flagship Phone Stage -->
       <div class="lg:col-span-6 relative flex flex-col items-center">
         <!-- Floating Telemetry Pill (Top Left) -->
-        <div class="hidden sm:flex float-slow absolute -left-4 lg:-left-10 top-12 z-20 dark-glass-card rounded-xl px-4 py-3 items-center gap-3">
+        <div class="hidden sm:flex float-slow absolute -left-8 lg:-left-16 top-20 z-20 dark-glass-card rounded-xl px-4 py-3 items-center gap-3">
           <span class="w-9 h-9 rounded-full bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
           </span>
@@ -1787,7 +1788,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // 6. APK Modal & SHA-256 Copy
+      // 6. APK Modal & Endpoint Copy
       var apkModal = document.getElementById('apk-modal');
       var apkTriggers = document.querySelectorAll('[data-trigger-apk]');
       var closeApk = document.getElementById('close-apk-modal');
@@ -1820,7 +1821,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(shaHash.textContent.trim()).catch(function () {});
           }
-          showToast('SHA-256 checksum copied');
+          showToast('Backend endpoint copied');
         });
       }
 
