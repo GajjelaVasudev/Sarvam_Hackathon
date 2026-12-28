@@ -5,7 +5,7 @@
   "description": "Backend API for the Procrastination Execution Companion (Phase 1: Sarvam AI Foundation)",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",

@@ -27,7 +27,7 @@
 - Tokens are encrypted at rest with **AES-256-GCM** using `TOKEN_ENCRYPTION_KEY`.
 - OAuth CSRF state is single-use and validated before token exchange.
 - Gmail and Calendar scopes and connection tables are strictly isolated.
-- **Limitation (`U-006`):** Connections currently operate in a **single-user MVP model** (no user ID foreign key or session JWT). Do **not** deploy publicly for multiple independent users until per-user authentication and tenant-scoped token storage are added.
+- **Limitation (`U-006`):** Connections currently operate in a **single-user MVP model** (no user ID foreign key or session JWT). Keep the Render deployment strictly for **private testing / hackathon demos** — do **not** deploy publicly for multiple independent users until local-first data migration, per-user authentication, and tenant-scoped token storage are implemented.
 
 ## 4. Public AI Endpoint Abuse Protection
 - Added lightweight fixed-window IP rate limiter (`apps/backend/src/middleware/rateLimit.ts`) on `/api/speech`, `/api/agent`, `/api/tasks/understand`, `/api/tasks/:id/next-step`, and `/api/sessions/:id/stuck`.

@@ -1,0 +1,49 @@
+# Render Blueprint for the Unstuck backend (private testing deployment).
+# NOTE: Replace / fill `sync: false` secrets manually in the Render dashboard.
+# Never commit real API keys, OAuth secrets, or encryption keys.
+services:
+  - type: web
+    name: unstuck-backend
+    runtime: node
+    rootDir: apps/backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: false
+    disk:
+      name: unstuck-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SQLITE_DB_PATH
+        value: /data/companion.sqlite
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: AI_RATE_LIMIT_MAX
+        value: "60"
+      - key: AI_RATE_LIMIT_WINDOW_MS
+        value: "60000"
+      - key: SARVAM_MODEL
+        value: sarvam-105b
+      - key: SAARAS_MODEL
+        value: saaras:v4
+      - key: BULBUL_MODEL
+        value: bulbul:v3
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URL
+        sync: false
+      - key: GOOGLE_CALENDAR_REDIRECT_URL
+        sync: false
