@@ -1,0 +1,65 @@
+name: Deploy Showcase to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - apps/showcase/**
+      - .github/workflows/deploy-showcase.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Showcase
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/showcase
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build static showcase
+        run: npm run build
+
+      - name: Verify no APK files in build artifact
+        run: |
+          if find dist -type f -name "*.apk" | grep -q .; then
+            echo "Error: APK file found in dist/"
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/showcase/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

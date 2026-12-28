@@ -24,14 +24,34 @@ Outputs a self-contained static bundle to `apps/showcase/dist/`:
 - `dist/index.html`
 - `dist/images/image_1.png`
 
-## Deploying to Static Hosting
+## Deploying to GitHub Pages
+
+This repository includes an automated GitHub Actions workflow at `.github/workflows/deploy-showcase.yml` that builds `apps/showcase/` and deploys `apps/showcase/dist/` using the official GitHub Pages Actions.
+
+### One-Time Repository Setup
+
+1. Open the repository on GitHub and go to **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to `main` (or trigger **Deploy Showcase to GitHub Pages** manually from the **Actions** tab via `workflow_dispatch`).
+
+Once deployed, the showcase is served at:
+`https://gajjelavasudev.github.io/Sarvam_Hackathon/`
+
+### Workflow Details
+
+- Builds only `apps/showcase/` using Node.js 22 and `npm run build` (no `npm install` or `npm ci` is needed because `apps/showcase` has zero dependencies and no lockfile).
+- Uses the minimum required permissions (`contents: read`, `pages: write`, `id-token: write`) and the `github-pages` deployment environment.
+- Uploads only `apps/showcase/dist/` (`index.html` and `images/image_1.png`) and verifies no `.apk` files are included in the artifact.
+- All local asset paths (`images/image_1.png`), hash navigation links (`#app-screens`, `#voice-ai`, etc.), and the inline SVG favicon work under the `/Sarvam_Hackathon/` repository subpath.
+
+## Deploying to Other Static Hosts
 
 No backend is required to serve this website. Deploy `apps/showcase` with:
 - **Root Directory:** `apps/showcase`
 - **Build Command:** `npm run build`
 - **Publish / Output Directory:** `dist`
 
-Compatible with **Render Static Sites**, **Vercel**, **Netlify**, and **GitHub Pages**.
+Also compatible with **Render Static Sites**, **Vercel**, and **Netlify**.
 
 ## APK Download Distribution
 
