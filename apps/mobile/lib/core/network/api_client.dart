@@ -127,7 +127,8 @@ class ApiClient {
       DioExceptionType.transformTimeout =>
         ApiException(
           code: 'CONNECTION_TIMEOUT',
-          message: 'The request timed out. Please try again.',
+          message:
+              'The server is taking longer than usual to respond (it may be waking up). Please try again in a moment.',
           statusCode: statusCode,
         ),
       DioExceptionType.connectionError => ApiException(

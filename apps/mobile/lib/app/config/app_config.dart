@@ -8,6 +8,8 @@ abstract final class AppConfig {
     defaultValue: 'http://10.0.2.2:3000',
   );
 
-  static const Duration connectTimeout = Duration(seconds: 10);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  /// Generous timeouts to accommodate Render free-tier cold starts (30–60s)
+  /// as well as voice transcription and Sarvam 105B generation calls.
+  static const Duration connectTimeout = Duration(seconds: 35);
+  static const Duration receiveTimeout = Duration(seconds: 65);
 }
