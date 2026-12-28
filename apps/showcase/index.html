@@ -379,10 +379,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Primary Launch CTAs -->
         <div class="flex flex-wrap items-center gap-3.5 pt-1 w-full sm:w-auto">
-          <button type="button" data-trigger-apk class="w-full sm:w-auto min-h-14 px-7 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
+          <a href="#apk-download" class="w-full sm:w-auto min-h-14 px-7 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">android</span>
-            <span>Get Android APK (v1.0.0)</span>
-          </button>
+            <span>Download for Android</span>
+          </a>
           <a href="#voice-ai" class="w-full sm:w-auto min-h-14 px-6 rounded-full bg-deep-slate text-pure-white border border-white/15 font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:border-electric-cyan/50 transition-all active:scale-[0.98]">
             <span class="material-symbols-outlined text-title-lg text-electric-cyan" aria-hidden="true">graphic_eq</span>
             <span>Try the Voice Orb</span>
@@ -1284,87 +1284,97 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-7 flex flex-col gap-5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-cyan/15 border border-electric-cyan/35 text-electric-cyan font-label text-label-sm w-fit">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-              <span>Flutter Android Build · v1.0.0</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+              <span>Unstuck · Version 1.0.0 · Android ARM64</span>
             </div>
 
             <h2 class="font-display text-[32px] sm:text-[42px] leading-tight tracking-tight text-pure-white">
-              Get Unstuck APK
+              Download for Android
             </h2>
 
             <p class="font-body text-[15px] sm:text-[16px] text-muted-blue-grey leading-relaxed">
-              Built with Flutter and Dart for Android, connected to our live Render-hosted Node.js + Express backend powering Sarvam 105B, Saaras v4, and Bulbul v3.
+              Get Unstuck on your Android phone. Direct APK release distributed via GitHub Releases—no ads, no bloat.
             </p>
 
-            <!-- Specs Grid -->
+            <!-- Specs Grid (Verified Facts Only) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">App</div>
+                <div class="font-title text-title-md text-pure-white mt-0.5">Unstuck</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
                 <div class="font-label text-label-sm text-muted-blue-grey">Version</div>
-                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">v1.0.0</div>
-              </div>
-              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
-                <div class="font-label text-label-sm text-muted-blue-grey">Platform</div>
-                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">Flutter</div>
-              </div>
-              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
-                <div class="font-label text-label-sm text-muted-blue-grey">Backend</div>
-                <div class="font-title text-title-md text-pure-white mt-0.5">Render</div>
+                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">1.0.0</div>
               </div>
               <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
                 <div class="font-label text-label-sm text-muted-blue-grey">Architecture</div>
-                <div class="font-title text-title-md text-pure-white mt-0.5">arm64-v8a</div>
+                <div class="font-title text-title-md text-pure-white mt-0.5">ARM64</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Format</div>
+                <div class="font-title text-title-md text-pure-white mt-0.5">APK</div>
               </div>
             </div>
 
-            <!-- Live Backend Health URL -->
+            <!-- Direct Download CTA (GitHub Releases asset URL) -->
+            <div class="flex flex-col gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-3">
+                <a id="primary-apk-cta" href="https://github.com/GajjelaVasudev/Sarvam_Hackathon/releases/download/v1.0.0/unstuck-v1.0.0-arm64.apk" download="unstuck-v1.0.0-arm64.apk" class="w-full sm:w-auto min-h-14 px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+                  <span>Download for Android (18.4 MB)</span>
+                </a>
+                <a href="https://github.com/GajjelaVasudev/Sarvam_Hackathon/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" class="min-h-12 px-5 rounded-full bg-transparent text-ice-blue border border-white/15 font-label text-label-md inline-flex items-center justify-center gap-1.5 hover:border-electric-cyan/50 transition-colors">
+                  <span>Release notes</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+              <p class="font-body text-body-md text-muted-blue-grey">
+                Direct ARM64 APK via GitHub Releases (18.4 MB). Android may ask you to allow installation from your browser.
+              </p>
+            </div>
+
+            <!-- Real Verified SHA-256 Checksum -->
             <div class="rounded-xl bg-pure-black/70 border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <span class="font-label text-label-sm text-muted-blue-grey block">Hosted Backend Endpoint</span>
-                <code id="sha-hash" class="font-label text-label-sm text-ice-blue block truncate">https://unstuck-backend-bhux.onrender.com/health</code>
+                <span class="font-label text-label-sm text-muted-blue-grey block">SHA-256 Checksum</span>
+                <code id="sha-hash" class="font-label text-label-sm text-ice-blue block truncate">90bc189347bea2c42629be8db4b6f718bb4de6d3ea621699b248fa8615e08978</code>
               </div>
               <button type="button" id="copy-sha-btn" class="px-3.5 py-2 rounded-md bg-deep-slate text-pure-white border border-white/15 font-label text-label-sm shrink-0 hover:border-electric-cyan/50 transition-colors">
                 Copy
               </button>
             </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="button" data-trigger-apk class="w-full sm:w-auto min-h-14 px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
-                <span>APK Build &amp; Install Guide</span>
-              </button>
-            </div>
           </div>
 
-          <!-- 3-Step Install Guide -->
+          <!-- 3-Step Consumer Install Guide -->
           <div class="lg:col-span-5 rounded-2xl bg-pure-black/65 border border-white/10 p-6 flex flex-col gap-5">
-            <h3 class="font-headline text-headline-md text-pure-white">30-second Android install</h3>
+            <h3 class="font-headline text-headline-md text-pure-white">How to install</h3>
             <ol class="flex flex-col gap-4">
               <li class="flex items-start gap-3">
                 <span class="w-7 h-7 rounded-full bg-electric-cyan text-pure-black font-label text-label-md flex items-center justify-center shrink-0">1</span>
                 <div>
-                  <div class="font-title text-title-md text-pure-white">Build or obtain the APK</div>
-                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Compile with <span class="text-ice-blue">--dart-define=API_BASE_URL=...</span></p>
+                  <div class="font-title text-title-md text-pure-white">Download the APK</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Tap <span class="text-ice-blue">Download for Android</span> to save the Unstuck APK file.</p>
                 </div>
               </li>
               <li class="flex items-start gap-3">
                 <span class="w-7 h-7 rounded-full bg-deep-slate text-electric-cyan border border-electric-cyan/40 font-label text-label-md flex items-center justify-center shrink-0">2</span>
                 <div>
-                  <div class="font-title text-title-md text-pure-white">Allow install on Android</div>
-                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Install <span class="text-ice-blue">app-release.apk</span> via adb or your device file manager.</p>
+                  <div class="font-title text-title-md text-pure-white">Allow browser install</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Open the downloaded file and allow one-time installation from your browser when Android prompts.</p>
                 </div>
               </li>
               <li class="flex items-start gap-3">
                 <span class="w-7 h-7 rounded-full bg-deep-slate text-electric-cyan border border-electric-cyan/40 font-label text-label-md flex items-center justify-center shrink-0">3</span>
                 <div>
-                  <div class="font-title text-title-md text-pure-white">Speak your first blocker</div>
-                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Open Unstuck, tap the orb, and start your first focused session.</p>
+                  <div class="font-title text-title-md text-pure-white">Start your first focus block</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Open Unstuck, speak what you are putting off, and take one small step.</p>
                 </div>
               </li>
             </ol>
 
             <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label text-muted-blue-grey">
-              <span>Release · v1.0.0+1</span>
-              <span class="text-electric-cyan">Sarvam AI Hackathon 2026</span>
+              <span>Unstuck · v1.0.0</span>
+              <span class="text-electric-cyan">Android · ARM64</span>
             </div>
           </div>
         </div>
@@ -1465,51 +1475,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <h2 class="font-display text-[30px] sm:text-[40px] leading-tight text-pure-white max-w-xl">
         Stop staring at the blank page.
       </h2>
-      <button type="button" data-trigger-apk class="min-h-[52px] px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center gap-2 cyan-glow-btn transition-all active:scale-95">
+      <a href="#apk-download" class="min-h-[52px] px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center gap-2 cyan-glow-btn transition-all active:scale-95">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
-        <span>Get Android APK (v1.0.0)</span>
-      </button>
+        <span>Download for Android</span>
+      </a>
       <div class="pt-8 mt-4 w-full border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-label-sm font-label text-muted-blue-grey">
         <span>© 2026 Unstuck · Get unstuck. Get moving.</span>
         <div class="flex items-center gap-6">
           <a href="#how-it-works" class="hover:text-pure-white transition-colors">How it works</a>
           <a href="#voice-ai" class="hover:text-pure-white transition-colors">Voice Orb</a>
-          <a href="#apk-download" class="hover:text-pure-white transition-colors">APK v1.0.0</a>
+          <a href="#apk-download" class="hover:text-pure-white transition-colors">Android APK</a>
         </div>
       </div>
     </div>
   </footer>
-
-  <!-- INTERACTIVE APK DOWNLOAD CONFIRMATION MODAL -->
-  <div id="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title" hidden class="fixed inset-0 z-50 bg-pure-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md dark-glass-card rounded-2xl p-6 flex flex-col gap-4 border border-electric-cyan/35">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="w-11 h-11 rounded-xl bg-electric-cyan text-pure-black flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">android</span>
-          </span>
-          <div>
-            <span class="font-label text-label-sm text-electric-cyan">Build instructions</span>
-            <h3 id="apk-modal-title" class="font-headline text-headline-md text-pure-white">Unstuck Android (v1.0.0)</h3>
-          </div>
-        </div>
-        <button type="button" id="close-apk-modal" aria-label="Close download modal" class="w-9 h-9 rounded-full bg-white/10 text-pure-white flex items-center justify-center">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <p class="font-body text-body-md text-muted-blue-grey leading-relaxed">
-        Build the arm64-v8a release APK from <code class="text-ice-blue">apps/mobile</code> using <code class="text-ice-blue">--dart-define=API_BASE_URL=https://unstuck-backend-bhux.onrender.com</code>.
-      </p>
-      <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3 flex items-center justify-between">
-        <span class="font-label text-label-sm text-ice-blue">Hosted backend verified · arm64-v8a</span>
-        <span class="material-symbols-outlined text-title-md text-electric-cyan" aria-hidden="true">verified</span>
-      </div>
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <button type="button" id="apk-modal-cancel" class="min-h-[44px] rounded-full bg-deep-slate text-pure-white border border-white/15 font-label text-label-md">Close</button>
-        <button type="button" id="apk-modal-confirm" class="min-h-[44px] rounded-full bg-electric-cyan text-pure-black font-label text-label-md">Copy Build Command</button>
-      </div>
-    </div>
-  </div>
 
   <!-- TOAST FEEDBACK -->
   <div id="showcase-toast" role="status" aria-live="polite" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-deep-slate text-pure-white border border-electric-cyan/40 shadow-xl flex items-center gap-2.5">
@@ -1788,32 +1767,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // 6. APK Modal & Endpoint Copy
-      var apkModal = document.getElementById('apk-modal');
-      var apkTriggers = document.querySelectorAll('[data-trigger-apk]');
-      var closeApk = document.getElementById('close-apk-modal');
-      var cancelApk = document.getElementById('apk-modal-cancel');
-      var confirmApk = document.getElementById('apk-modal-confirm');
-
-      apkTriggers.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (apkModal) apkModal.hidden = false;
-        });
-      });
-      [closeApk, cancelApk].forEach(function (btn) {
-        if (btn) btn.addEventListener('click', function () { if (apkModal) apkModal.hidden = true; });
-      });
-      if (confirmApk) {
-        confirmApk.addEventListener('click', function () {
-          if (apkModal) apkModal.hidden = true;
-          const buildCmd = 'flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=https://unstuck-backend-bhux.onrender.com';
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(buildCmd).catch(() => {});
-        }
-        showToast('Copied APK build command to clipboard');
-        });
-      }
-
+      // 6. Real SHA-256 Copy
       var copyShaBtn = document.getElementById('copy-sha-btn');
       var shaHash = document.getElementById('sha-hash');
       if (copyShaBtn && shaHash) {
@@ -1821,7 +1775,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(shaHash.textContent.trim()).catch(function () {});
           }
-          showToast('Backend endpoint copied');
+          showToast('SHA-256 checksum copied');
         });
       }
 
