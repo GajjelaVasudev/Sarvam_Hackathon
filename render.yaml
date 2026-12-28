@@ -8,7 +8,9 @@ services:
     plan: free
     runtime: node
     rootDir: apps/backend
-    buildCommand: npm install && npm run build
+    # NODE_ENV=production causes npm to skip devDependencies by default,
+    # which omits typescript, @types/express, and @types/node needed by `tsc`.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: false

@@ -54,7 +54,8 @@ Configure these in the Render service **Environment** tab (**never commit real v
 4. Confirm settings:
    - **Root Directory:** `apps/backend`
    - **Runtime:** `Node` (`NODE_VERSION=22.14.0`)
-   - **Build Command:** `npm install && npm run build`
+   - **Build Command:** `npm ci --include=dev && npm run build`
+     *(Required because `NODE_ENV=production` causes npm to omit `devDependencies` by default, which strips `typescript`, `@types/express`, and `@types/node` needed during `tsc` compilation.)*
    - **Start Command:** `npm start`
    - **Health Check Path:** `/health`
    - **Persistent Disk:** None (temporary free-tier ephemeral `/tmp` storage)
