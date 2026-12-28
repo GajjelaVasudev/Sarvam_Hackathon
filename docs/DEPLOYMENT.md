@@ -1,20 +1,30 @@
-# Deployment Guide (Render)
+# Deployment Guide (Render — Temporary Ephemeral Storage)
 
-> **Status:** Backend is configured for **Render** deployment (`render.yaml`, Node 22+, `0.0.0.0` binding, `PORT`, graceful `SIGTERM`/`SIGINT`, `/health`, rate limiting, and `/data` persistent disk for SQLite). **Not deployed yet** — requires manual setup in the Render dashboard.
+> **WARNING — Temporary Hackathon Testing Only:**
+> This deployment runs **without a persistent disk** to avoid paid storage during the hackathon.
+> SQLite defaults to `/tmp/unstuck/companion.sqlite` when `NODE_ENV=production` and `SQLITE_DB_PATH` is unset.
 >
-> **Important:** The backend currently uses a shared single-user SQLite database (`U-006`). Use this hosted deployment for **private testing and hackathon demos only** — do not open it for unrestricted public multi-user sign-ups until local-first data migration and per-user isolation are implemented.
+> **All server-side data is temporary and CAN disappear on any restart, redeploy, sleep/wake cycle, or instance replacement:**
+> - Tasks and task descriptions
+> - Ordered task steps and progression
+> - Focus sessions and progress history
+> - Stuck interventions and learning-loop outcomes
+> - Server-stored Gmail & Google Calendar OAuth tokens and drafts
+>
+> **Do NOT enter real personal data or treat this deployment as production-ready.**
+> An unguessable `*.onrender.com` URL does **not** make the service private or authenticated (`U-006`).
 
-## Required Environment Variables
+## Environment Variables
 
 Configure these in the Render service **Environment** tab (**never commit real values**):
 
 | Variable | Required | Default / Blueprint Value | Purpose |
 | --- | --- | --- | --- |
 | `NODE_VERSION` | **Yes** | `22.14.0` | Required for Node's built-in `node:sqlite` |
-| `NODE_ENV` | Yes | `production` | Enables production runtime behavior |
+| `NODE_ENV` | Yes | `production` | Activates `/tmp/unstuck/companion.sqlite` default path |
 | `PORT` | Auto (Render) | Injected by Render | HTTP port (`3000` fallback locally) |
 | `HOST` | No | `0.0.0.0` | Explicit bind address for Render containers |
-| `SQLITE_DB_PATH` | **Yes** | `/data/companion.sqlite` | Points SQLite inside the Render Persistent Disk |
+| `SQLITE_DB_PATH` | No | `/tmp/unstuck/companion.sqlite` (prod) / `./data/companion.sqlite` (dev) | Override only if you later attach a persistent disk (e.g., `/data/companion.sqlite`) |
 | `CORS_ORIGIN` | Recommended | `*` | Comma-separated allowed origins (restrict for web clients) |
 | `AI_RATE_LIMIT_MAX` | No | `60` | Max AI requests per window per IP |
 | `AI_RATE_LIMIT_WINDOW_MS` | No | `60000` | Rate-limit window in milliseconds |
@@ -28,36 +38,24 @@ Configure these in the Render service **Environment** tab (**never commit real v
 | `GOOGLE_OAUTH_REDIRECT_URL` | Optional | *Enter manually* | `https://<service>.onrender.com/api/gmail/auth/callback` |
 | `GOOGLE_CALENDAR_REDIRECT_URL` | Optional | *Enter manually* | `https://<service>.onrender.com/api/calendar/auth/callback` |
 
-## Persistent Disk Configuration
-
-Because the backend currently persists tasks, steps, focus sessions, interventions, and encrypted Gmail/Calendar OAuth tokens in SQLite:
-- Attach a **Render Persistent Disk** (`sizeGB: 1`, Name: `unstuck-data`).
-- **Mount Path:** `/data`
-- **Env Var:** `SQLITE_DB_PATH=/data/companion.sqlite`
-- `openDatabase()` automatically creates parent directories (`fs.mkdirSync(..., { recursive: true })`) and runs migrations `001`–`011` idempotently on boot.
-
-*(Note: Render Persistent Disks require a paid Starter plan or above; free web services have ephemeral filesystems and will wipe SQLite on restart.)*
-
 ## Render Dashboard Setup Steps (Manual)
 
 1. Push your local commits to GitHub manually from your terminal.
-2. In the **Render Dashboard**, click **New → Web Service** (or **New → Blueprint** to load `render.yaml`).
+2. In the **Render Dashboard**, click **New → Blueprint** (loads `render.yaml`) or **New → Web Service**.
 3. Connect your GitHub repository (`main` branch).
-4. Verify service settings:
+4. Confirm settings:
    - **Root Directory:** `apps/backend`
-   - **Runtime:** `Node`
+   - **Runtime:** `Node` (`NODE_VERSION=22.14.0`)
    - **Build Command:** `npm install && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/health`
-5. Attach Persistent Disk: **Mount Path** `/data`, **Size** `1 GB`.
-6. Enter all `sync: false` secret environment variables listed above.
-7. Trigger **Deploy** and wait for health check to pass.
-8. If using Gmail / Google Calendar OAuth, add the Render HTTPS redirect URIs in **Google Cloud Console → Credentials**.
+   - **Persistent Disk:** None (temporary free-tier ephemeral `/tmp` storage)
+5. Enter all `sync: false` secret environment variables listed above.
+6. Trigger **Deploy** and wait for `/health` to return HTTP `200`.
 
 ## Post-Deployment Verification
 
 ```powershell
-# Replace with your actual Render HTTPS domain
 Invoke-RestMethod -Uri "https://<your-service>.onrender.com/health"
 ```
 
@@ -82,6 +80,6 @@ flutter build apk --debug --target-platform android-arm64 --dart-define=API_BASE
 # Android emulator
 flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3000
 
-# Hosted Render HTTPS backend (production / private testing)
+# Hosted Render HTTPS backend (temporary hackathon testing)
 flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=https://<your-service>.onrender.com
 ```

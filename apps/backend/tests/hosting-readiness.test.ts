@@ -19,6 +19,16 @@ describe('Railway hosting readiness & abuse protection', () => {
     assert.equal(cfg.PORT, 3000);
     assert.equal(cfg.HOST, '0.0.0.0');
     assert.equal(cfg.AI_RATE_LIMIT_MAX, 60);
+    assert.equal(cfg.SQLITE_DB_PATH, './data/companion.sqlite');
+
+    const prodCfg = loadConfig({ NODE_ENV: 'production' });
+    assert.equal(prodCfg.SQLITE_DB_PATH, '/tmp/unstuck/companion.sqlite');
+
+    const explicitProdCfg = loadConfig({
+      NODE_ENV: 'production',
+      SQLITE_DB_PATH: '/custom/db.sqlite',
+    });
+    assert.equal(explicitProdCfg.SQLITE_DB_PATH, '/custom/db.sqlite');
 
     assert.throws(() => loadConfig({ PORT: '99999' }), /Invalid environment configuration/);
     assert.throws(

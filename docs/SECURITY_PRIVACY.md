@@ -23,11 +23,12 @@
 - **Productivity data (target: move to device):** `tasks`, `task_steps`, `sessions`, `session_progress`, `stuck_interventions`, `recommendation_history`.
 - **Encrypted OAuth data (must stay server-side or secure enclave):** `gmail_connections`, `gmail_drafts`, `gmail_send_attempts`, `gmail_audit_log`, `calendar_connections`.
 
-## 3. OAuth Security Findings
+## 3. OAuth Security & Temporary Storage Findings
 - Tokens are encrypted at rest with **AES-256-GCM** using `TOKEN_ENCRYPTION_KEY`.
 - OAuth CSRF state is single-use and validated before token exchange.
 - Gmail and Calendar scopes and connection tables are strictly isolated.
-- **Limitation (`U-006`):** Connections currently operate in a **single-user MVP model** (no user ID foreign key or session JWT). Keep the Render deployment strictly for **private testing / hackathon demos** — do **not** deploy publicly for multiple independent users until local-first data migration, per-user authentication, and tenant-scoped token storage are implemented.
+- **Temporary ephemeral storage warning:** On Render without a persistent disk, SQLite lives at `/tmp/unstuck/companion.sqlite`. All tasks, steps, sessions, interventions, and stored OAuth connections can disappear on any restart, redeploy, or sleep/wake cycle. Do **not** use real personal data in this deployment.
+- **Public URL is NOT authentication (`U-006`):** An unguessable `*.onrender.com` URL does not protect routes from discovery or abuse. Keep this deployment strictly for temporary hackathon testing; before any public multi-user launch, implement local-first device storage, per-user authentication, and tenant-scoped token storage.
 
 ## 4. Public AI Endpoint Abuse Protection
 - Added lightweight fixed-window IP rate limiter (`apps/backend/src/middleware/rateLimit.ts`) on `/api/speech`, `/api/agent`, `/api/tasks/understand`, `/api/tasks/:id/next-step`, and `/api/sessions/:id/stuck`.

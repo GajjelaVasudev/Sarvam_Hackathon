@@ -39,8 +39,8 @@ const envSchema = z.object({
     .max(25 * 1024 * 1024)
     .default(5 * 1024 * 1024),
 
-  // Database (SQLite MVP; path relative to apps/backend)
-  SQLITE_DB_PATH: z.string().trim().min(1).default('./data/companion.sqlite'),
+  // Database (SQLite MVP: persistent local path in dev; writable ephemeral /tmp path in production when unset)
+  SQLITE_DB_PATH: z.string().trim().min(1).optional(),
 
   // Google OAuth 2.0 & Gmail API (optional at boot; required when connecting Gmail)
   GOOGLE_OAUTH_CLIENT_ID: z.string().trim().optional().default(''),
@@ -59,7 +59,9 @@ const envSchema = z.object({
   BULBUL_DEFAULT_LANGUAGE: z.string().trim().min(1).default('en-IN'),
 });
 
-export type AppConfig = z.infer<typeof envSchema>;
+export type AppConfig = Omit<z.infer<typeof envSchema>, 'SQLITE_DB_PATH'> & {
+  SQLITE_DB_PATH: string;
+};
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = envSchema.safeParse(source);
@@ -69,7 +71,15 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       .join('; ');
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
-  return parsed.data;
+  const dbPath =
+    parsed.data.SQLITE_DB_PATH ??
+    (parsed.data.NODE_ENV === 'production'
+      ? '/tmp/unstuck/companion.sqlite'
+      : './data/companion.sqlite');
+  return {
+    ...parsed.data,
+    SQLITE_DB_PATH: dbPath,
+  };
 }
 
 export const config = loadConfig();

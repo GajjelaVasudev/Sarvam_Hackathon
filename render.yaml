@@ -1,6 +1,7 @@
-# Render Blueprint for the Unstuck backend (private testing deployment).
-# NOTE: Replace / fill `sync: false` secrets manually in the Render dashboard.
-# Never commit real API keys, OAuth secrets, or encryption keys.
+# Render Blueprint for temporary ephemeral-storage hackathon testing.
+# WARNING: No persistent disk is attached. SQLite data in /tmp/unstuck/companion.sqlite
+# is LOST on restarts, redeployments, sleep/wake cycles, or instance replacements.
+# Do NOT store real personal data. Fill `sync: false` secrets manually in Render.
 services:
   - type: web
     name: unstuck-backend
@@ -10,10 +11,6 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: false
-    disk:
-      name: unstuck-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: 22.14.0
@@ -21,8 +18,6 @@ services:
         value: production
       - key: HOST
         value: 0.0.0.0
-      - key: SQLITE_DB_PATH
-        value: /data/companion.sqlite
       - key: CORS_ORIGIN
         value: "*"
       - key: AI_RATE_LIMIT_MAX
