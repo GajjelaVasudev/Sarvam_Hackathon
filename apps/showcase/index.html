@@ -1,0 +1,2083 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unstuck — Get unstuck. Get moving.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#05080B',
+        'deep-slate': '#0E1A24',
+        'electric-cyan': '#00B4F0',
+        'pure-white': '#FFFFFF',
+        'cool-white': '#F7FAFC',
+        'ice-blue': '#EAF5FB',
+        'muted-blue-grey': '#9BAFBE',
+        'secondary-text': '#526574',
+        'cyan-deep': '#006689',
+        'slate-border': '#D8E5EE',
+        'light-primary': '#0E1A24',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container': '#EAF5FB',
+        'light-on-surface': '#05080B',
+        'light-on-surface-variant': '#526574',
+        'dark-primary': '#00B4F0',
+        'dark-on-primary': '#05080B',
+        'dark-surface': '#05080B',
+        'dark-surface-container': '#0E1A24',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9BAFBE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.45px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.15px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Manrope:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Signature Unstuck Surfaces */
+    .hero-obsidian {
+      background-color: #05080B;
+      background-image:
+        radial-gradient(65% 50% at 72% 28%, rgba(0, 180, 240, 0.16) 0%, rgba(14, 26, 36, 0.45) 48%, rgba(5, 8, 11, 0) 80%),
+        radial-gradient(50% 45% at 18% 78%, rgba(0, 229, 200, 0.10) 0%, rgba(5, 8, 11, 0) 70%);
+    }
+    .arctic-section {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 52%, #EAF5FB 100%);
+    }
+    .glass-nav {
+      background: rgba(5, 8, 11, 0.78);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+    .dark-glass-card {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(155deg, rgba(14, 26, 36, 0.94) 0%, rgba(8, 14, 20, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px -16px rgba(0, 0, 0, 0.6);
+    }
+    .light-glass-card {
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 249, 255, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 18px 40px -16px rgba(14, 26, 36, 0.12),
+        0 2px 10px rgba(0, 180, 240, 0.06);
+    }
+    .phone-chassis {
+      border-radius: 46px;
+      background: linear-gradient(155deg, #273847 0%, #0E161E 42%, #05080B 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 42px 90px -20px rgba(0, 0, 0, 0.78),
+        0 0 70px -16px rgba(0, 180, 240, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(0, 180, 240, 0.12);
+    }
+    .phone-screen-frame {
+      border-radius: 33px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .phone-screen-light {
+      background-color: #F7FAFC;
+      background-image: linear-gradient(180deg, #F9FCFE 0%, #EFF7FC 55%, #E6F4FB 100%);
+    }
+    .phone-screen-dark {
+      background-color: #05080B;
+      background-image: linear-gradient(180deg, #070C11 0%, #0E1A24 58%, #05080B 100%);
+    }
+    .cyan-glow-btn {
+      box-shadow: 0 14px 32px -8px rgba(0, 180, 240, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .cyan-glow-btn:hover {
+      box-shadow: 0 18px 38px -6px rgba(0, 180, 240, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Subtle Hero Grid */
+    .subtle-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 30%, transparent 100%);
+    }
+
+    /* Gemini-Style Bottom Aurora Waves for Voice Showcase */
+    @keyframes waveFloatA {
+      0% { transform: translate3d(-8%, 16px, 0) scaleY(0.86); }
+      50% { transform: translate3d(8%, -18px, 0) scaleY(1.14); }
+      100% { transform: translate3d(-4%, 10px, 0) scaleY(0.92); }
+    }
+    @keyframes waveFloatB {
+      0% { transform: translate3d(8%, -10px, 0) scaleY(1.1); }
+      50% { transform: translate3d(-8%, 16px, 0) scaleY(0.84); }
+      100% { transform: translate3d(4%, -16px, 0) scaleY(1.12); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes dialSweep {
+      0% { stroke-dashoffset: 251; }
+      50% { stroke-dashoffset: 72; }
+      100% { stroke-dashoffset: 251; }
+    }
+    .aura-wave-1 { animation: waveFloatA 3.2s ease-in-out infinite alternate; }
+    .aura-wave-2 { animation: waveFloatB 3.8s ease-in-out infinite alternate; }
+    .float-slow { animation: floatSlow 5.5s ease-in-out infinite; }
+    .float-slow-delay { animation: floatSlow 6.2s ease-in-out 1.2s infinite; }
+    .pulse-soft { animation: pulseSoft 2.8s ease-in-out infinite; }
+    .dial-sweep { animation: dialSweep 7s ease-in-out infinite; }
+
+    /* 3D Interactive App Screen Stage */
+    .stage-3d-viewport {
+      perspective: 1650px;
+      perspective-origin: 50% 45%;
+    }
+    .stage-3d-track {
+      transform-style: preserve-3d;
+      position: relative;
+      height: 680px;
+    }
+    @media (max-width: 767px) {
+      .stage-3d-track {
+        height: 550px;
+      }
+    }
+    .stage-phone-slot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-style: preserve-3d;
+      transition:
+        transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .stage-phone-chassis {
+      width: 297px;
+      padding: 12px;
+      border-radius: 46px;
+      background: linear-gradient(155deg, #273847 0%, #0C141C 48%, #05080B 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 34px 70px -18px rgba(5, 8, 11, 0.45),
+        0 10px 30px -10px rgba(0, 180, 240, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+    .stage-phone-slot[data-pos="center"] .stage-phone-chassis {
+      box-shadow:
+        0 48px 96px -20px rgba(5, 8, 11, 0.58),
+        0 0 70px -12px rgba(0, 180, 240, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      border-color: rgba(0, 180, 240, 0.55);
+    }
+    .stage-phone-viewport {
+      width: 273px;
+      height: 619px;
+      border-radius: 33px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .stage-phone-iframe {
+      width: 390px;
+      height: 884px;
+      border: 0;
+      transform: scale(0.7);
+      transform-origin: top left;
+      pointer-events: none;
+      display: block;
+      background: #F7FAFC;
+    }
+    @media (max-width: 767px) {
+      .stage-phone-chassis {
+        width: 238px;
+        padding: 10px;
+        border-radius: 36px;
+      }
+      .stage-phone-viewport {
+        width: 218px;
+        height: 495px;
+        border-radius: 26px;
+      }
+      .stage-phone-iframe {
+        transform: scale(0.56);
+      }
+    }
+    .story-fade-enter {
+      animation: storyFadeIn 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes storyFadeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scroll reveal */
+    .reveal-up {
+      transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1), transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-pending {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .reveal-visible {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aura-wave-1, .aura-wave-2, .float-slow, .float-slow-delay, .pulse-soft, .dial-sweep, .story-fade-enter {
+        animation: none !important;
+      }
+      .stage-phone-slot { transition: none !important; }
+      .reveal-pending { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-pure-black text-pure-white font-body antialiased selection:bg-electric-cyan selection:text-pure-black overflow-x-hidden">
+
+  <!-- FLOATING FROSTED NAVIGATION -->
+  <header class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+    <nav aria-label="Primary navigation" class="max-w-6xl mx-auto glass-nav pointer-events-auto rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="#top" class="inline-flex items-baseline gap-0.5 shrink-0">
+        <span class="font-headline text-headline-md text-pure-white tracking-tight">unstuck</span>
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-label-md font-label text-muted-blue-grey">
+        <a href="#app-screens" class="hover:text-pure-white transition-colors">App Screens</a>
+        <a href="#voice-ai" class="hover:text-pure-white transition-colors">Voice AI</a>
+        <a href="#how-it-works" class="hover:text-pure-white transition-colors">How it works</a>
+        <a href="#features" class="hover:text-pure-white transition-colors">Features</a>
+        <a href="#faq" class="hover:text-pure-white transition-colors">FAQ</a>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#app-screens" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-slate text-pure-white border border-white/10 font-label text-label-md hover:border-electric-cyan/50 transition-colors">
+          <span class="material-symbols-outlined text-title-md text-electric-cyan" aria-hidden="true">devices</span>
+          <span>Explore App</span>
+        </a>
+        <a href="#apk-download" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full bg-electric-cyan text-pure-black font-label text-label-md cyan-glow-btn transition-all active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span>Get APK</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 1. HERO SECTION (DEEP BLACK + PARALLAX PHONE STAGE) -->
+  <section id="top" class="relative hero-obsidian pt-28 sm:pt-32 pb-20 sm:pb-28 overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 subtle-grid"></div>
+
+    <!-- Ambient Top-Right Cyan Glow -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-24 right-0 w-[560px] h-[560px] rounded-full opacity-35 blur-3xl" style="background: radial-gradient(circle, rgba(0, 180, 240, 0.35) 0%, rgba(0, 180, 240, 0) 70%);"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      <!-- Left Editorial Copy -->
+      <div class="lg:col-span-6 flex flex-col items-start gap-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-deep-slate/90 border border-electric-cyan/30 text-ice-blue">
+          <span class="w-2 h-2 rounded-full bg-electric-cyan pulse-soft" aria-hidden="true"></span>
+          <span class="font-label text-label-md tracking-wide">Sarvam AI Hackathon 2026 · Track 5</span>
+        </div>
+
+        <h1 class="font-display text-[44px] sm:text-[58px] leading-tight tracking-tight text-pure-white text-balance">
+          Get unstuck.<br>
+          <span class="text-transparent bg-clip-text" style="background-image: linear-gradient(90deg, #00B4F0 0%, #7ADBFD 55%, #FFFFFF 100%);">Get moving.</span>
+        </h1>
+
+        <p class="font-body text-[16px] sm:text-[18px] leading-relaxed text-muted-blue-grey max-w-xl">
+          An AI-powered procrastination companion built for students. Speak what’s overwhelming you, uncover what’s actually holding you back, and lock into one manageable first step in under 30 seconds.
+        </p>
+
+        <!-- Primary Launch CTAs -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-1 w-full sm:w-auto">
+          <button type="button" data-trigger-apk class="w-full sm:w-auto min-h-14 px-7 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">android</span>
+            <span>Get Android APK (v1.0.0)</span>
+          </button>
+          <a href="#voice-ai" class="w-full sm:w-auto min-h-14 px-6 rounded-full bg-deep-slate text-pure-white border border-white/15 font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2 hover:border-electric-cyan/50 transition-all active:scale-[0.98]">
+            <span class="material-symbols-outlined text-title-lg text-electric-cyan" aria-hidden="true">graphic_eq</span>
+            <span>Try the Voice Orb</span>
+          </a>
+        </div>
+
+        <!-- Release Trust Strip -->
+        <div class="pt-3 grid grid-cols-2 sm:grid-cols-4 gap-4 w-full border-t border-white/10">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-title-lg text-pure-white tabular-nums">3 Models</span>
+            <span class="font-label text-label-sm text-muted-blue-grey">105B · Saaras · Bulbul</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-title-lg text-pure-white tabular-nums">7 Blockers</span>
+            <span class="font-label text-label-sm text-muted-blue-grey">Outcome-weighted</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-title-lg text-pure-white tabular-nums">Android</span>
+            <span class="font-label text-label-sm text-muted-blue-grey">arm64-v8a · v1.0.0</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-title-lg text-electric-cyan">MIT License</span>
+            <span class="font-label text-label-sm text-muted-blue-grey">Zero ads · Open source</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive Flagship Phone Stage -->
+      <div class="lg:col-span-6 relative flex flex-col items-center">
+        <!-- Floating Telemetry Pill (Top Left) -->
+        <div class="hidden sm:flex float-slow absolute -left-4 lg:-left-10 top-12 z-20 dark-glass-card rounded-xl px-4 py-3 items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-muted-blue-grey">Blocker detected</span>
+            <span class="font-title text-title-md text-pure-white">Overwhelmed → 15m start</span>
+          </div>
+        </div>
+
+        <!-- Floating Telemetry Pill (Bottom Right) -->
+        <div class="hidden sm:flex float-slow-delay absolute -right-4 lg:-right-8 bottom-20 z-20 dark-glass-card rounded-xl px-4 py-3 items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-electric-cyan text-pure-black flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">timer</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-muted-blue-grey">Focus continuity</span>
+            <span class="font-title text-title-md text-pure-white tabular-nums">67% · Pick up at 3NF</span>
+          </div>
+        </div>
+
+        <!-- Interactive Device Mockup -->
+        <div id="hero-phone-parallax" class="relative w-[312px] sm:w-[330px] rounded-3xl p-3 phone-chassis transition-transform duration-300 ease-out">
+          <!-- Speaker / Camera Notch -->
+          <div class="mx-auto w-24 h-5 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-2 border border-white/10" aria-hidden="true">
+            <span class="w-2 h-2 rounded-full bg-deep-slate border border-white/15"></span>
+            <span class="w-8 h-1 rounded-full bg-white/15"></span>
+          </div>
+
+          <!-- Inner Phone Screen -->
+          <div id="hero-phone-screen" class="relative w-full h-[585px] phone-screen-frame overflow-hidden phone-screen-light text-pure-black flex flex-col justify-between p-4 transition-all duration-300">
+            <!-- Status Bar -->
+            <div id="hero-phone-statusbar" class="relative z-10 flex items-center justify-between text-label-sm font-label text-pure-black/80 px-1" aria-hidden="true">
+              <span class="tabular-nums">9:41</span>
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">signal_cellular_alt</span>
+                <span class="material-symbols-outlined text-[14px]">wifi</span>
+                <span class="material-symbols-outlined text-[14px]">battery_5_bar</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Screen View 1: Home -->
+            <div data-phone-view="home" class="relative z-10 flex-1 flex flex-col justify-between py-3">
+              <div class="flex items-center justify-between">
+                <span class="font-headline text-title-lg text-pure-black">unstuck<span class="inline-block w-1.5 h-1.5 bg-electric-cyan ml-0.5"></span></span>
+                <img src="images/image_1.png" alt="Student avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-pure-white">
+              </div>
+
+              <div class="flex flex-col gap-1 pt-2">
+                <span class="font-label text-label-sm text-cyan-deep">Good morning, Vasudev.</span>
+                <h2 class="font-headline text-headline-lg text-pure-black leading-tight">Ready for one small step?</h2>
+              </div>
+
+              <div class="light-glass-card rounded-xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-ice-blue text-cyan-deep font-label text-label-sm">Next up · 25m</span>
+                  <span class="font-label text-label-sm text-secondary-text">Due Fri</span>
+                </div>
+                <div>
+                  <h3 class="font-headline text-headline-md text-pure-black">DBMS Assignment</h3>
+                  <p class="font-body text-body-md text-secondary-text mt-1">Start with normalization (1NF, 2NF, 3NF) and write one example.</p>
+                </div>
+                <button type="button" data-switch-phone="focus" class="w-full min-h-11 rounded-full bg-electric-cyan text-pure-black font-label text-label-md flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                  <span>Start Focus</span>
+                </button>
+              </div>
+
+              <div class="light-glass-card rounded-lg p-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+                  </span>
+                  <div>
+                    <div class="font-title text-label-lg text-pure-black">OS Lab Record</div>
+                    <div class="font-label text-label-sm text-secondary-text">60% · Pick up at SJF</div>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-deep-slate" aria-hidden="true">chevron_right</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Screen View 2: Voice Capture (Dark Obsidian + Bottom Aurora) -->
+            <div data-phone-view="voice" hidden class="relative z-10 flex-1 flex flex-col items-center justify-between py-3 text-center">
+              <!-- Gemini-style bottom aurora waves -->
+              <div aria-hidden="true" class="pointer-events-none absolute -inset-x-4 -bottom-4 h-48 overflow-hidden" style="-webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);">
+                <svg class="aura-wave-1 absolute -left-8 bottom-0 w-[125%] h-40" viewBox="0 0 320 150" fill="none" preserveAspectRatio="none" style="filter: blur(18px);">
+                  <path d="M0 90 C70 40, 140 110, 210 60 C260 25, 295 75, 320 55 L320 150 L0 150 Z" fill="#00B4F0" fill-opacity="0.7"></path>
+                </svg>
+                <svg class="aura-wave-2 absolute -right-8 bottom-0 w-[125%] h-36" viewBox="0 0 320 150" fill="none" preserveAspectRatio="none" style="filter: blur(20px);">
+                  <path d="M0 70 C80 110, 155 35, 225 80 C275 110, 300 50, 320 75 L320 150 L0 150 Z" fill="#7C5CFF" fill-opacity="0.48"></path>
+                </svg>
+              </div>
+
+              <div class="relative z-10 w-full flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-electric-cyan/15 border border-electric-cyan/35 text-electric-cyan font-label text-label-sm">Listening · 00:08</span>
+                <span class="font-label text-label-sm text-muted-blue-grey">Voice AI</span>
+              </div>
+
+              <!-- Mini Live Orb -->
+              <div class="relative z-10 flex items-center justify-center my-2">
+                <div class="w-36 h-36 rounded-full flex items-center justify-center" style="background: radial-gradient(circle, rgba(0, 180, 240, 0.32) 0%, rgba(0, 180, 240, 0) 70%);">
+                  <canvas id="hero-mini-orb" width="144" height="144" class="w-36 h-36"></canvas>
+                </div>
+              </div>
+
+              <div class="relative z-10 flex flex-col gap-1.5 px-2">
+                <h3 class="font-headline text-headline-md text-pure-white">I’m listening...</h3>
+                <p class="font-body text-body-md text-ice-blue">“I keep putting off my DBMS assignment because it feels massive.”</p>
+              </div>
+
+              <div class="relative z-10 w-full rounded-xl p-3 bg-deep-slate/90 border border-white/15 text-pure-white flex items-center justify-between">
+                <span class="font-label text-label-sm text-ice-blue">Extracting first step...</span>
+                <button type="button" data-switch-phone="focus" class="px-3 py-1 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm">Review</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Screen View 3: Focus Timer -->
+            <div data-phone-view="focus" hidden class="flex-1 flex flex-col items-center justify-between py-3 text-center">
+              <div class="flex flex-col items-center">
+                <span class="font-headline text-title-lg text-pure-black">DBMS Assignment</span>
+                <span class="font-label text-label-sm text-cyan-deep">25 min focus session</span>
+              </div>
+
+              <div class="relative w-44 h-44 flex items-center justify-center">
+                <svg class="w-44 h-44 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#D8E5EE" stroke-width="9"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#00B4F0" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="72" class="dial-sweep"></circle>
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                  <span class="font-display text-[28px] text-pure-black tabular-nums leading-none">18:42</span>
+                  <span class="font-label text-label-sm text-secondary-text mt-1">Focusing</span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-secondary-text px-2">Write down one 1NF → 2NF example before checking notes.</p>
+
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <button type="button" data-switch-phone="home" class="min-h-[40px] rounded-md bg-deep-slate text-pure-white font-label text-label-md">Pause</button>
+                <button type="button" data-switch-phone="restart" class="min-h-[40px] rounded-md bg-ice-blue text-deep-slate font-label text-label-md">End session</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Screen View 4: Progress & Restart -->
+            <div data-phone-view="restart" hidden class="flex-1 flex flex-col justify-between py-3">
+              <div>
+                <span class="font-label text-label-sm text-cyan-deep">Saved just now · 18m logged</span>
+                <h3 class="font-headline text-headline-lg text-pure-black mt-1">DBMS Assignment</h3>
+                <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+                  <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+                  <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+                  <div class="h-1.5 rounded-full bg-slate-border"></div>
+                </div>
+              </div>
+
+              <div class="light-glass-card rounded-xl p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-title-md text-electric-cyan" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <span class="font-body text-body-md text-secondary-text">1NF &amp; 2NF table sketch done.</span>
+                </div>
+                <div class="rounded-lg bg-ice-blue/90 p-2.5 border border-electric-cyan/30">
+                  <span class="font-label text-label-sm text-cyan-deep">Pick up here</span>
+                  <p class="font-title text-label-lg text-pure-black mt-0.5">Work through one 3NF example.</p>
+                </div>
+              </div>
+
+              <button type="button" data-switch-phone="focus" class="w-full min-h-11 rounded-full bg-electric-cyan text-pure-black font-label text-label-md">Continue working</button>
+            </div>
+
+            <!-- Phone Bottom Dock Indicator -->
+            <div class="rounded-full bg-pure-white/90 border border-slate-border/80 px-3 py-1.5 flex items-center justify-around text-secondary-text">
+              <button type="button" data-switch-phone="home" aria-label="Preview Home" class="p-1 text-cyan-deep">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              </button>
+              <button type="button" data-switch-phone="voice" aria-label="Preview Voice" class="w-8 h-8 rounded-full bg-pure-black text-electric-cyan border border-electric-cyan flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+              </button>
+              <button type="button" data-switch-phone="focus" aria-label="Preview Focus" class="p-1">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+              </button>
+              <button type="button" data-switch-phone="restart" aria-label="Preview Restart" class="p-1">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen Switcher Pills Below Phone -->
+        <div class="mt-6 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-full bg-deep-slate/90 border border-white/10">
+          <button type="button" data-switch-phone="home" class="phone-tab px-4 py-1.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm transition-all">Home</button>
+          <button type="button" data-switch-phone="voice" class="phone-tab px-4 py-1.5 rounded-full text-muted-blue-grey hover:text-pure-white font-label text-label-sm transition-all">Voice AI</button>
+          <button type="button" data-switch-phone="focus" class="phone-tab px-4 py-1.5 rounded-full text-muted-blue-grey hover:text-pure-white font-label text-label-sm transition-all">Focus Dial</button>
+          <button type="button" data-switch-phone="restart" class="phone-tab px-4 py-1.5 rounded-full text-muted-blue-grey hover:text-pure-white font-label text-label-sm transition-all">Restart</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INSIDE THE APP — 3D LAYERED REAL SCREEN STAGE (ARCTIC COOL-WHITE STUDIO) -->
+  <section id="app-screens" class="scroll-mt-20 arctic-section text-pure-black py-20 sm:py-28 overflow-hidden relative">
+    <!-- Subtle Studio Radial Backdrop -->
+    <div aria-hidden="true" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[520px] rounded-full opacity-60 blur-3xl" style="background: radial-gradient(circle, rgba(0, 180, 240, 0.16) 0%, rgba(234, 245, 251, 0.6) 45%, rgba(247, 250, 252, 0) 75%);"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pure-white border border-slate-border text-cyan-deep font-label text-label-md mb-4 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+          <span>Inside the App</span>
+        </span>
+        <h2 class="font-display text-[32px] sm:text-[44px] leading-tight tracking-tight text-pure-black text-balance">
+          Every screen built to lower the friction to start.
+        </h2>
+        <p class="font-body text-[16px] text-secondary-text mt-3.5 leading-relaxed">
+          Explore the actual Unstuck mobile interfaces in 3D depth. Tap any angled device, select a view, or swipe to trace the full student flow.
+        </p>
+      </div>
+
+      <!-- Interactive Chapter Rail -->
+      <div class="flex justify-center mb-6 sm:mb-8">
+        <div role="tablist" aria-label="App screen views" class="inline-flex flex-wrap justify-center items-center gap-1.5 p-1.5 rounded-2xl sm:rounded-full bg-pure-white/90 border border-slate-border shadow-sm max-w-full">
+          <button type="button" role="tab" aria-selected="true" data-stage-tab="0" class="stage-tab px-4 py-2 rounded-full bg-pure-black text-pure-white font-label text-label-sm whitespace-nowrap transition-all">Home</button>
+          <button type="button" role="tab" aria-selected="false" data-stage-tab="1" class="stage-tab px-4 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all">Voice Capture</button>
+          <button type="button" role="tab" aria-selected="false" data-stage-tab="2" class="stage-tab px-4 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all">Task Review</button>
+          <button type="button" role="tab" aria-selected="false" data-stage-tab="3" class="stage-tab px-4 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all">Focus</button>
+          <button type="button" role="tab" aria-selected="false" data-stage-tab="4" class="stage-tab px-4 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all">Restart</button>
+          <button type="button" role="tab" aria-selected="false" data-stage-tab="5" class="stage-tab px-4 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all">Profile</button>
+        </div>
+      </div>
+
+      <!-- 3D Perspective Layered Phone Stage -->
+      <div id="stage-3d-region" class="stage-3d-viewport relative select-none" tabindex="0" aria-label="Interactive 3D app screen showcase. Use left and right arrow keys to navigate.">
+        <!-- Ambient Studio Floor Shadow -->
+        <div aria-hidden="true" class="pointer-events-none absolute left-1/2 bottom-2 -translate-x-1/2 w-[360px] sm:w-[540px] h-10 rounded-full blur-2xl opacity-35" style="background: radial-gradient(ellipse at center, rgba(5, 8, 11, 0.55) 0%, rgba(0, 180, 240, 0.16) 55%, rgba(5, 8, 11, 0) 80%);"></div>
+        <div class="stage-3d-track">
+          <!-- Screen 0: 01 Home Dashboard -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="0" data-pos="center" role="button" tabindex="0" aria-label="View Home screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-light text-pure-black p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-label-sm font-label text-pure-black/80 px-0.5" aria-hidden="true">
+                  <span class="tabular-nums">9:41</span>
+                  <div class="flex items-center gap-1">
+                    <span class="material-symbols-outlined text-label-sm">signal_cellular_alt</span>
+                    <span class="material-symbols-outlined text-label-sm">wifi</span>
+                    <span class="material-symbols-outlined text-label-sm">battery_5_bar</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-headline text-title-md text-pure-black">unstuck<span class="inline-block w-1.5 h-1.5 rounded-full bg-electric-cyan ml-0.5"></span></span>
+                  <img src="images/image_1.png" alt="Vasudev avatar" class="w-7 h-7 rounded-full object-cover ring-2 ring-pure-white">
+                </div>
+                <div class="pt-1">
+                  <span class="font-label text-label-sm text-cyan-deep">Good morning, Vasudev</span>
+                  <div class="font-headline text-headline-md text-pure-black leading-tight mt-0.5">Ready for one small step?</div>
+                </div>
+                <div class="light-glass-card rounded-xl p-3 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-full bg-ice-blue text-cyan-deep font-label text-label-sm">Next up · 25m</span>
+                    <span class="font-label text-label-sm text-secondary-text">Due Fri</span>
+                  </div>
+                  <div class="font-headline text-title-md text-pure-black">DBMS Assignment</div>
+                  <div class="font-body text-label-sm text-secondary-text leading-snug">Skim 1NF &amp; 2NF and sketch one table.</div>
+                  <div class="w-full py-2 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm text-center">Start Focus</div>
+                </div>
+                <div class="light-glass-card rounded-lg p-2.5 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+                    </span>
+                    <div>
+                      <div class="font-title text-label-sm text-pure-black">OS Lab Record</div>
+                      <div class="font-label text-label-sm text-secondary-text">60% · Pick up at SJF</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-title-md text-deep-slate" aria-hidden="true">chevron_right</span>
+                </div>
+                <div class="rounded-full bg-pure-white/95 border border-slate-border px-3 py-1.5 flex items-center justify-around text-secondary-text" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-md text-cyan-deep">home</span>
+                  <span class="w-7 h-7 rounded-full bg-pure-black text-electric-cyan border border-electric-cyan flex items-center justify-center"><span class="material-symbols-outlined text-title-md">mic</span></span>
+                  <span class="material-symbols-outlined text-title-md">checklist</span>
+                  <span class="material-symbols-outlined text-title-md">person</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 1: 02 Voice & Text Capture -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="1" data-pos="right-1" role="button" tabindex="0" aria-label="View Voice Capture screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-dark text-pure-white p-3.5 flex flex-col justify-between relative overflow-hidden">
+                <!-- Gemini-style bottom aurora waves -->
+                <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-44" style="-webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);">
+                  <svg class="aura-wave-1 absolute -left-6 bottom-0 w-[120%] h-36" viewBox="0 0 320 150" fill="none" preserveAspectRatio="none" style="filter: blur(16px);">
+                    <path d="M0 90 C70 40, 140 110, 210 60 C260 25, 295 75, 320 55 L320 150 L0 150 Z" fill="#00B4F0" fill-opacity="0.65"></path>
+                  </svg>
+                  <svg class="aura-wave-2 absolute -right-6 bottom-0 w-[120%] h-32" viewBox="0 0 320 150" fill="none" preserveAspectRatio="none" style="filter: blur(18px);">
+                    <path d="M0 70 C80 110, 155 35, 225 80 C275 110, 300 50, 320 75 L320 150 L0 150 Z" fill="#7C5CFF" fill-opacity="0.45"></path>
+                  </svg>
+                </div>
+                <div class="relative z-10 flex items-center justify-between text-label-sm font-label text-muted-blue-grey" aria-hidden="true">
+                  <span class="tabular-nums">9:41</span>
+                  <span class="px-2 py-0.5 rounded-full bg-electric-cyan/15 border border-electric-cyan/35 text-electric-cyan">Listening · 00:08</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center justify-center my-auto gap-3 text-center">
+                  <div class="w-28 h-28 rounded-full flex items-center justify-center relative" style="background: radial-gradient(circle, rgba(0,180,240,0.45) 0%, rgba(122,219,253,0.18) 45%, rgba(5,8,11,0) 72%);">
+                    <canvas id="stage-mini-orb" width="112" height="112" class="w-28 h-28"></canvas>
+                  </div>
+                  <div class="font-headline text-headline-md text-pure-white">I’m listening...</div>
+                  <p class="font-body text-label-sm text-ice-blue leading-relaxed px-2">“I keep putting off my DBMS assignment because it feels massive.”</p>
+                </div>
+                <div class="relative z-10 grid grid-cols-2 items-center gap-2">
+                  <div class="py-2 rounded-full bg-deep-slate/90 border border-white/15 text-pure-white font-label text-label-sm text-center">Type instead</div>
+                  <div class="py-2 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm text-center">Done</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 2: 03 Task Understanding & Review -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="2" data-pos="right-2" role="button" tabindex="0" aria-label="View Task Understanding screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-light text-pure-black p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-label-sm font-label text-secondary-text" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-md">arrow_back</span>
+                  <span>Task Review</span>
+                  <span class="w-4"></span>
+                </div>
+                <div class="light-glass-card rounded-xl p-3 flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-cyan-deep">Confirmed task</span>
+                  <div class="font-headline text-title-md text-pure-black">DBMS Normalization</div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-secondary-text">What’s holding you back?</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2.5 py-1 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm">Overwhelmed</span>
+                    <span class="px-2.5 py-1 rounded-full bg-pure-white border border-slate-border text-secondary-text font-label text-label-sm">Unclear start</span>
+                  </div>
+                </div>
+                <div class="light-glass-card rounded-xl p-3 flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-cyan-deep">First small step</span>
+                  <div class="font-body text-label-sm text-pure-black leading-snug">Read 1NF &amp; 2NF notes and write one sample table.</div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-pure-black">Focus duration</span>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <span class="py-1.5 rounded-lg bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm text-center">15m</span>
+                    <span class="py-1.5 rounded-lg bg-deep-slate text-pure-white font-label text-label-sm text-center">25m</span>
+                    <span class="py-1.5 rounded-lg bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm text-center">45m</span>
+                  </div>
+                </div>
+                <div class="w-full py-2.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm text-center">Start 25m Focus</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 3: 04 Focus Session -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="3" data-pos="hidden" role="button" tabindex="0" aria-label="View Focus Session screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-light text-pure-black p-3.5 flex flex-col justify-between text-center">
+                <div class="flex items-center justify-between text-label-sm font-label text-secondary-text" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-md">arrow_back</span>
+                  <span>Focus Session</span>
+                  <span class="w-4"></span>
+                </div>
+                <div>
+                  <div class="font-headline text-title-md text-pure-black">DBMS Normalization</div>
+                  <div class="font-label text-label-sm text-cyan-deep">25 min deep block</div>
+                </div>
+                <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                  <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#D8E5EE" stroke-width="9"></circle>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#00B4F0" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="72"></circle>
+                  </svg>
+                  <div class="absolute flex flex-col items-center">
+                    <span class="font-display text-headline-lg text-pure-black tabular-nums leading-none">18:42</span>
+                    <span class="font-label text-label-sm text-secondary-text mt-1">Focusing</span>
+                  </div>
+                </div>
+                <div class="light-glass-card rounded-xl p-2.5 text-left">
+                  <span class="font-label text-label-sm text-cyan-deep">Current step</span>
+                  <div class="font-body text-label-sm text-pure-black mt-0.5">Write one 1NF → 2NF example before checking slides.</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="py-2 rounded-lg bg-deep-slate text-pure-white font-label text-label-sm text-center">Pause</div>
+                  <div class="py-2 rounded-lg bg-ice-blue text-deep-slate font-label text-label-sm text-center">Wrap up</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 4: 05 Progress & Restart -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="4" data-pos="left-2" role="button" tabindex="0" aria-label="View Progress and Restart screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-light text-pure-black p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-label-sm font-label text-secondary-text" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-md">arrow_back</span>
+                  <span>Progress &amp; Restart</span>
+                  <span class="w-4"></span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-cyan-deep">Saved · 18m logged</span>
+                  <div class="font-headline text-headline-md text-pure-black mt-0.5">DBMS Normalization</div>
+                  <div class="grid grid-cols-3 gap-1.5 mt-2">
+                    <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+                    <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+                    <div class="h-1.5 rounded-full bg-slate-border"></div>
+                  </div>
+                </div>
+                <div class="light-glass-card rounded-xl p-3 flex flex-col gap-2">
+                  <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-title-md text-electric-cyan" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                    <span class="font-body text-label-sm text-secondary-text">1NF &amp; 2NF table sketch done.</span>
+                  </div>
+                  <div class="rounded-lg bg-ice-blue p-2.5 border border-electric-cyan/30">
+                    <span class="font-label text-label-sm text-cyan-deep">Pick up here</span>
+                    <div class="font-title text-label-sm text-pure-black mt-0.5">Work through one 3NF example.</div>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="w-full py-2.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm text-center">Continue working</div>
+                  <div class="w-full py-2 rounded-full bg-deep-slate text-pure-white font-label text-label-sm text-center">Save for later</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 5: 06 Profile & Preferences -->
+          <div class="stage-phone-slot cursor-pointer" data-stage-slot="5" data-pos="left-1" role="button" tabindex="0" aria-label="View Profile and Preferences screen">
+            <div class="stage-phone-chassis">
+              <div class="mx-auto w-20 h-4 rounded-full bg-pure-black mb-2 flex items-center justify-center gap-1.5 border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-deep-slate"></span>
+                <span class="w-7 h-1 rounded-full bg-white/15"></span>
+              </div>
+              <div class="stage-phone-viewport phone-screen-light text-pure-black p-3.5 flex flex-col justify-between">
+                <div class="flex items-center gap-2.5 pt-1">
+                  <img src="images/image_1.png" alt="Vasudev profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-pure-white">
+                  <div>
+                    <div class="font-headline text-title-md text-pure-black">Vasudev Sharma</div>
+                    <div class="font-label text-label-sm text-pure-black">CS Undergrad · 25m default</div>
+                  </div>
+                </div>
+                <div class="light-glass-card rounded-xl p-2.5 flex items-center justify-between">
+                  <span class="font-title text-label-sm text-pure-black">Appearance</span>
+                  <div class="flex items-center gap-1 p-0.5 rounded-full bg-ice-blue">
+                    <span class="px-2 py-0.5 rounded-full bg-pure-white text-pure-black font-label text-label-sm">Light</span>
+                    <span class="px-2 py-0.5 rounded-full text-pure-black font-label text-label-sm">Dark</span>
+                  </div>
+                </div>
+                <div class="light-glass-card rounded-xl p-3 flex flex-col gap-2">
+                  <span class="font-label text-label-sm text-pure-black">Connected accounts</span>
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-label-sm text-pure-black">Gmail</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-deep-slate text-pure-white font-label text-label-sm">Disconnect</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-label-sm text-pure-black">Calendar</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm">Connect</span>
+                  </div>
+                </div>
+                <div class="rounded-full bg-pure-white/95 border border-slate-border px-3 py-1.5 flex items-center justify-around text-secondary-text" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-md">home</span>
+                  <span class="w-7 h-7 rounded-full bg-pure-black text-electric-cyan border border-electric-cyan flex items-center justify-center"><span class="material-symbols-outlined text-title-md">mic</span></span>
+                  <span class="material-symbols-outlined text-title-md">checklist</span>
+                  <span class="material-symbols-outlined text-title-md text-cyan-deep">person</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Screen Story Card -->
+      <div class="max-w-3xl mx-auto mt-6 sm:mt-8">
+        <div id="stage-story-card" class="light-glass-card rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2.5 flex-1">
+            <div class="flex items-center gap-2.5">
+              <span id="stage-story-badge" class="px-2.5 py-1 rounded-full bg-ice-blue text-cyan-deep font-label text-label-sm">Home Dashboard</span>
+              <span id="stage-story-counter" class="font-label text-label-sm text-secondary-text tabular-nums">1 of 6</span>
+            </div>
+            <h3 id="stage-story-title" class="font-headline text-headline-lg text-pure-black">Today’s single calm anchor</h3>
+            <p id="stage-story-desc" class="font-body text-body-md text-secondary-text leading-relaxed">
+              Greets you without guilt, surfaces one realistic next step, and keeps your most recent interrupted task ready to resume in one tap.
+            </p>
+            <div id="stage-story-chips" class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-pure-white border border-slate-border font-label text-label-sm text-deep-slate">Single next step</span>
+              <span class="px-3 py-1 rounded-full bg-pure-white border border-slate-border font-label text-label-sm text-deep-slate">Resume card</span>
+              <span class="px-3 py-1 rounded-full bg-pure-white border border-slate-border font-label text-label-sm text-deep-slate">Floating glass dock</span>
+            </div>
+          </div>
+
+          <div class="flex md:flex-col items-center md:items-end justify-between gap-3 shrink-0 border-t md:border-t-0 md:border-l border-slate-border/70 pt-4 md:pt-0 md:pl-6">
+            <div class="flex items-center gap-2">
+              <button type="button" id="stage-prev-btn" aria-label="Previous app screen" class="w-10 h-10 rounded-full bg-pure-white border border-slate-border text-deep-slate hover:border-electric-cyan flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              </button>
+              <button type="button" id="stage-next-btn" aria-label="Next app screen" class="w-10 h-10 rounded-full bg-deep-slate text-pure-white hover:bg-pure-black flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+            <button type="button" id="stage-next-flow-btn" class="px-4 py-2 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm inline-flex items-center gap-1.5 cyan-glow-btn transition-all active:scale-95">
+              <span id="stage-next-flow-label">Next: Voice Capture</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HOW UNSTUCK WORKS (PURE-WHITE STUDIO STORYTELLER) -->
+  <section id="how-it-works" class="scroll-mt-20 bg-pure-white border-t border-slate-border/70 text-pure-black py-20 sm:py-28">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="max-w-2xl mb-12 sm:mb-16 reveal-up">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ice-blue border border-slate-border text-cyan-deep font-label text-label-md mb-4">
+          How Unstuck works
+        </span>
+        <h2 class="font-display text-[32px] sm:text-[42px] leading-tight tracking-tight text-pure-black">
+          From mental overload to one clear move in four calm steps.
+        </h2>
+        <p class="font-body text-[16px] text-secondary-text mt-4 leading-relaxed">
+          Traditional to-do lists assume you already know how to start. Unstuck meets you in the friction moment and shrinks the barrier until starting feels effortless.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <!-- Interactive 4-Step List -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <button type="button" data-story-step="0" class="story-card text-left light-glass-card rounded-xl p-6 border-2 border-electric-cyan transition-all">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <span class="story-icon-badge w-10 h-10 rounded-full bg-electric-cyan text-pure-black flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-pure-black">Get it out of your head</h3>
+                  <p class="font-body text-body-md text-secondary-text mt-1.5 leading-relaxed">
+                    Tap the mic or type a messy thought. No folders, tags, or due-date forms required before you can breathe.
+                  </p>
+                </div>
+              </div>
+              <span class="story-arrow material-symbols-outlined text-title-lg text-cyan-deep shrink-0" aria-hidden="true">arrow_forward</span>
+            </div>
+          </button>
+
+          <button type="button" data-story-step="1" class="story-card text-left light-glass-card rounded-xl p-6 border border-slate-border/80 hover:border-electric-cyan/50 transition-all">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <span class="story-icon-badge w-10 h-10 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">psychology</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-pure-black">Name what’s holding you back</h3>
+                  <p class="font-body text-body-md text-secondary-text mt-1.5 leading-relaxed">
+                    Feeling overwhelmed, unclear start, low energy, or perfectionism? Unstuck identifies the blocker so the fix matches your mood.
+                  </p>
+                </div>
+              </div>
+              <span class="story-arrow material-symbols-outlined text-title-lg text-secondary-text/50 shrink-0" aria-hidden="true">arrow_forward</span>
+            </div>
+          </button>
+
+          <button type="button" data-story-step="2" class="story-card text-left light-glass-card rounded-xl p-6 border border-slate-border/80 hover:border-electric-cyan/50 transition-all">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <span class="story-icon-badge w-10 h-10 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">timer</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-pure-black">Focus on one realistic step</h3>
+                  <p class="font-body text-body-md text-secondary-text mt-1.5 leading-relaxed">
+                    Lock into a 15, 25, or 45-minute breathing focus dial with a single visible action—never a wall of overdue subtasks.
+                  </p>
+                </div>
+              </div>
+              <span class="story-arrow material-symbols-outlined text-title-lg text-secondary-text/50 shrink-0" aria-hidden="true">arrow_forward</span>
+            </div>
+          </button>
+
+          <button type="button" data-story-step="3" class="story-card text-left light-glass-card rounded-xl p-6 border border-slate-border/80 hover:border-electric-cyan/50 transition-all">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <span class="story-icon-badge w-10 h-10 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restart_alt</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-pure-black">Pick up right where you stopped</h3>
+                  <p class="font-body text-body-md text-secondary-text mt-1.5 leading-relaxed">
+                    Had to stop mid-session? Unstuck saves your progress, remaining timer, and pickup note so restarting tomorrow takes zero willpower.
+                  </p>
+                </div>
+              </div>
+              <span class="story-arrow material-symbols-outlined text-title-lg text-secondary-text/50 shrink-0" aria-hidden="true">arrow_forward</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Synchronized Story Stage Card -->
+        <div class="lg:col-span-5 lg:sticky lg:top-28">
+          <div class="rounded-2xl bg-pure-black text-pure-white p-7 sm:p-8 shadow-2xl border border-deep-slate flex flex-col gap-5">
+            <!-- 4-Step Progress Bar -->
+            <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">
+              <span data-story-bar="0" class="h-1 rounded-full bg-electric-cyan transition-colors"></span>
+              <span data-story-bar="1" class="h-1 rounded-full bg-white/15 transition-colors"></span>
+              <span data-story-bar="2" class="h-1 rounded-full bg-white/15 transition-colors"></span>
+              <span data-story-bar="3" class="h-1 rounded-full bg-white/15 transition-colors"></span>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span id="story-badge" class="px-3 py-1 rounded-full bg-electric-cyan/15 border border-electric-cyan/30 text-electric-cyan font-label text-label-sm">Capture</span>
+              <span class="font-label text-label-sm text-muted-blue-grey tabular-nums">Unstuck Flow</span>
+            </div>
+
+            <div class="rounded-xl bg-deep-slate/90 border border-white/10 p-5 flex flex-col gap-3">
+              <span id="story-quote-label" class="font-label text-label-sm text-electric-cyan">Student voice input</span>
+              <p id="story-quote" class="font-headline text-headline-md text-pure-white leading-snug">
+                “I have a DBMS assignment due Friday and I don’t even know which chapter to open first.”
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3 text-muted-blue-grey">
+              <span class="material-symbols-outlined text-title-lg text-electric-cyan" aria-hidden="true">arrow_downward</span>
+              <span id="story-transform-label" class="font-label text-label-md">Transformed into calm action</span>
+            </div>
+
+            <div class="rounded-xl bg-pure-white text-pure-black p-5 flex flex-col gap-2">
+              <span id="story-output-tag" class="font-label text-label-sm text-cyan-deep">Suggested first step · 15m</span>
+              <h4 id="story-output-title" class="font-headline text-title-lg text-pure-black">Skim 1NF &amp; 2NF definitions, then sketch one student-course table.</h4>
+              <p id="story-output-sub" class="font-body text-body-md text-secondary-text">Zero guilt. Just one concrete starting point.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AI & VOICE CAPABILITIES SHOWCASE (INTERACTIVE UNSTUCK ORB + GEMINI AURORA) -->
+  <section id="voice-ai" class="scroll-mt-20 relative hero-obsidian py-20 sm:py-28 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- Left Interactive Orb Stage -->
+      <div class="lg:col-span-6 order-2 lg:order-1">
+        <div class="relative rounded-3xl dark-glass-card p-6 sm:p-8 overflow-hidden min-h-[430px] flex flex-col items-center justify-between">
+          <!-- Gemini-Style Bottom Aurora Waves (active on Listening & Speaking) -->
+          <div id="showcase-aurora" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-[270px] transition-opacity duration-500 opacity-100" style="-webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);">
+            <svg class="aura-wave-1 absolute -left-10 bottom-0 w-[125%] h-[230px]" viewBox="0 0 520 240" fill="none" preserveAspectRatio="none" style="filter: blur(22px);">
+              <path d="M0 130 C110 55, 220 165, 330 85 C420 25, 480 110, 520 75 L520 240 L0 240 Z" fill="#00B4F0" fill-opacity="0.72"></path>
+            </svg>
+            <svg class="aura-wave-2 absolute -right-10 bottom-0 w-[125%] h-[215px]" viewBox="0 0 520 240" fill="none" preserveAspectRatio="none" style="filter: blur(24px);">
+              <path d="M0 95 C120 160, 240 45, 350 120 C440 170, 490 70, 520 105 L520 240 L0 240 Z" fill="#7C5CFF" fill-opacity="0.52"></path>
+            </svg>
+            <svg class="aura-wave-1 absolute left-0 bottom-0 w-full h-[150px]" viewBox="0 0 520 240" fill="none" preserveAspectRatio="none" style="filter: blur(18px);">
+              <path d="M0 155 C140 105, 260 190, 390 120 C450 90, 495 140, 520 115 L520 240 L0 240 Z" fill="#00E5C8" fill-opacity="0.40"></path>
+            </svg>
+          </div>
+
+          <!-- State Controls -->
+          <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-full bg-pure-black/70 border border-white/10">
+            <button type="button" data-orb-state="idle" class="orb-state-btn px-3.5 py-1.5 rounded-full text-muted-blue-grey font-label text-label-sm transition-all">Idle</button>
+            <button type="button" data-orb-state="listening" class="orb-state-btn px-3.5 py-1.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm transition-all">Listening</button>
+            <button type="button" data-orb-state="thinking" class="orb-state-btn px-3.5 py-1.5 rounded-full text-muted-blue-grey font-label text-label-sm transition-all">Thinking</button>
+            <button type="button" data-orb-state="speaking" class="orb-state-btn px-3.5 py-1.5 rounded-full text-muted-blue-grey font-label text-label-sm transition-all">Speaking</button>
+          </div>
+
+          <!-- Live Fibonacci Particle Orb Canvas -->
+          <div class="relative z-10 my-3 flex flex-col items-center justify-center">
+            <canvas id="showcase-orb-canvas" width="230" height="230" title="Click to cycle orb state" class="w-[220px] h-[220px] cursor-pointer"></canvas>
+            <span class="font-label text-label-sm text-ice-blue mt-1">Click orb to cycle state</span>
+          </div>
+
+          <!-- Live AI Response Readout -->
+          <div class="relative z-10 w-full rounded-xl bg-pure-black/75 border border-white/12 p-4 text-center">
+            <span id="orb-state-label" class="font-label text-label-sm text-electric-cyan">Listening · Aurora active</span>
+            <p id="orb-state-copy" class="font-body text-body-md text-pure-white mt-1">
+              “Speak freely — there’s no need to organize your thoughts before you start.”
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right AI & Voice Highlights -->
+      <div class="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-6 reveal-up">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-deep-slate border border-electric-cyan/30 text-electric-cyan font-label text-label-md w-fit">
+          Voice &amp; AI Intelligence
+        </span>
+
+        <h2 class="font-display text-[32px] sm:text-[42px] leading-tight tracking-tight text-pure-white text-balance">
+          Talk it out. Let Unstuck structure the first move.
+        </h2>
+
+        <p class="font-body text-[16px] text-muted-blue-grey leading-relaxed text-balance">
+          Powered by a reactive 520-particle 3D orb and responsive voice waves, Unstuck listens when typing feels like too much effort—and turns rambling thoughts into a calm, structured plan.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="dark-glass-card rounded-xl p-5 flex flex-col gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">record_voice_over</span>
+            </span>
+            <h3 class="font-title text-title-md text-pure-white">Voice-First Capture</h3>
+            <p class="font-body text-body-md text-muted-blue-grey">Speak naturally with instant fallback to text if your mic is muted or denied.</p>
+          </div>
+          <div class="dark-glass-card rounded-xl p-5 flex flex-col gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            </span>
+            <h3 class="font-title text-title-md text-pure-white">Blocker Recognition</h3>
+            <p class="font-body text-body-md text-muted-blue-grey">Detects overwhelm, perfectionism, or low energy and tailors the step size.</p>
+          </div>
+          <div class="dark-glass-card rounded-xl p-5 flex flex-col gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+            </span>
+            <h3 class="font-title text-title-md text-pure-white">Calendar &amp; Gmail Sync</h3>
+            <p class="font-body text-body-md text-muted-blue-grey">Explicit OAuth connect/disconnect controls to spot free study windows.</p>
+          </div>
+          <div class="dark-glass-card rounded-xl p-5 flex flex-col gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-electric-cyan/15 border border-electric-cyan/30 flex items-center justify-center text-electric-cyan">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">wifi_off</span>
+            </span>
+            <h3 class="font-title text-title-md text-pure-white">Calm Offline Fallback</h3>
+            <p class="font-body text-body-md text-muted-blue-grey">Saved tasks, focus timer, and restart notes stay available even without Wi-Fi.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FEATURE BENTO GRID (COOL-WHITE) -->
+  <section id="features" class="scroll-mt-20 arctic-section text-pure-black py-20 sm:py-28">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal-up">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ice-blue border border-slate-border text-cyan-deep font-label text-label-md mb-4">
+          Crafted for momentum
+        </span>
+        <h2 class="font-display text-[32px] sm:text-[42px] leading-tight tracking-tight text-pure-black">
+          Every detail removes friction.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <!-- Bento 1: Breathing Focus Dial -->
+        <div class="md:col-span-7 light-glass-card rounded-xl p-7 flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform duration-300">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm text-cyan-deep">Focus Session</span>
+              <h3 class="font-headline text-headline-lg text-pure-black mt-1">Breathing Countdown Dial</h3>
+              <p class="font-body text-body-md text-secondary-text mt-2 max-w-md">
+                A calm glowing cyan ring with 15m, 25m, and 45m presets. Pause anytime without losing your place—and wrap up with a quick pickup note.
+              </p>
+            </div>
+            <div class="hidden sm:flex relative w-24 h-24 items-center justify-center shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="40" fill="#EAF5FB" stroke="#D8E5EE" stroke-width="7"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#00B4F0" stroke-width="7" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="72" class="dial-sweep"></circle>
+              </svg>
+              <span class="absolute font-display text-title-lg text-pure-black tabular-nums">25:00</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-deep-slate text-pure-white font-label text-label-sm">15m Quick Start</span>
+            <span class="px-3 py-1 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm">25m Deep Block</span>
+            <span class="px-3 py-1 rounded-full bg-ice-blue text-deep-slate font-label text-label-sm">45m Flow</span>
+          </div>
+        </div>
+
+        <!-- Bento 2: Light & Dark Polarity -->
+        <div class="md:col-span-5 light-glass-card rounded-xl p-7 flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform duration-300">
+          <div>
+            <span class="font-label text-label-sm text-cyan-deep">Adaptive Theme</span>
+            <h3 class="font-headline text-headline-lg text-pure-black mt-1">Arctic Light &amp; Obsidian Dark</h3>
+            <p class="font-body text-body-md text-secondary-text mt-2">
+              Crisp frosted-glass daylight clarity for library mornings, and deep #05080B obsidian contrast for late-night study sessions.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-lg bg-pure-white border border-slate-border p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-electric-cyan"></span>
+                <span class="font-label text-label-sm text-pure-black">Cool White</span>
+              </div>
+              <span class="w-2 h-2 rounded-full bg-slate-border" aria-hidden="true"></span>
+            </div>
+            <div class="rounded-lg bg-pure-black border border-deep-slate p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-electric-cyan"></span>
+                <span class="font-label text-label-sm text-pure-white">Obsidian</span>
+              </div>
+              <span class="w-2 h-2 rounded-full bg-electric-cyan/50" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 3: Progress & Restart -->
+        <div class="md:col-span-5 light-glass-card rounded-xl p-7 flex flex-col justify-between gap-5 hover:-translate-y-1 transition-transform duration-300">
+          <div>
+            <span class="font-label text-label-sm text-cyan-deep">Continuity Engine</span>
+            <h3 class="font-headline text-headline-lg text-pure-black mt-1">Never restart from zero</h3>
+            <p class="font-body text-body-md text-secondary-text mt-2">
+              Interrupted? Your completed work, exact remaining timer, and next pickup note stay pinned so you resume in one tap.
+            </p>
+          </div>
+          <div class="rounded-lg bg-ice-blue/80 border border-pure-white p-3.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-label-sm font-label">
+              <span class="text-deep-slate">2 of 3 parts done · Pick up at 3NF</span>
+              <span class="text-cyan-deep tabular-nums">67%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+              <div class="h-1.5 rounded-full bg-electric-cyan"></div>
+              <div class="h-1.5 rounded-full bg-slate-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 4: Zero-Guilt Task Queue -->
+        <div class="md:col-span-7 light-glass-card rounded-xl p-7 flex flex-col justify-between gap-5 hover:-translate-y-1 transition-transform duration-300">
+          <div>
+            <span class="font-label text-label-sm text-cyan-deep">Calm Task Queue</span>
+            <h3 class="font-headline text-headline-lg text-pure-black mt-1">Built without red overdue badges</h3>
+            <p class="font-body text-body-md text-secondary-text mt-2 max-w-lg">
+              Filter by In Progress, Upcoming, or Completed. Every task surfaces its blocker and next micro-step instead of shaming you for yesterday.
+            </p>
+          </div>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-bento-filter="all" class="bento-filter-btn px-3.5 py-1.5 rounded-full bg-deep-slate text-pure-white font-label text-label-sm transition-all">All Tasks</button>
+              <button type="button" data-bento-filter="progress" class="bento-filter-btn px-3.5 py-1.5 rounded-full bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm transition-all">In Progress</button>
+              <button type="button" data-bento-filter="upcoming" class="bento-filter-btn px-3.5 py-1.5 rounded-full bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm transition-all">Upcoming</button>
+              <button type="button" data-bento-filter="done" class="bento-filter-btn px-3.5 py-1.5 rounded-full bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm transition-all">Completed</button>
+            </div>
+            <div class="rounded-lg bg-pure-white/95 border border-slate-border px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div id="bento-task-title" class="font-title text-label-lg text-pure-black truncate">DBMS Normalization · 1NF &amp; 2NF</div>
+                <div id="bento-task-sub" class="font-label text-label-sm text-secondary-text truncate">Next micro-step: Sketch one student-course table (15m)</div>
+              </div>
+              <span id="bento-task-pill" class="px-2.5 py-1 rounded-full bg-ice-blue text-cyan-deep font-label text-label-sm shrink-0">In Progress</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PROMINENT APK DOWNLOAD HUB & VERIFICATION -->
+  <section id="apk-download" class="scroll-mt-20 relative hero-obsidian py-20 sm:py-28">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="dark-glass-card rounded-3xl p-7 sm:p-12 border border-electric-cyan/25 relative overflow-hidden">
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-30 blur-3xl" style="background: radial-gradient(circle, #00B4F0 0%, transparent 70%);"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-cyan/15 border border-electric-cyan/35 text-electric-cyan font-label text-label-sm w-fit">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+              <span>Flutter Android Build · v1.0.0</span>
+            </div>
+
+            <h2 class="font-display text-[32px] sm:text-[42px] leading-tight tracking-tight text-pure-white">
+              Get Unstuck APK
+            </h2>
+
+            <p class="font-body text-[15px] sm:text-[16px] text-muted-blue-grey leading-relaxed">
+              Built with Flutter and Dart for Android, connected to our live Render-hosted Node.js + Express backend powering Sarvam 105B, Saaras v4, and Bulbul v3.
+            </p>
+
+            <!-- Specs Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Version</div>
+                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">v1.0.0</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Platform</div>
+                <div class="font-title text-title-md text-pure-white tabular-nums mt-0.5">Flutter</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Backend</div>
+                <div class="font-title text-title-md text-pure-white mt-0.5">Render</div>
+              </div>
+              <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3">
+                <div class="font-label text-label-sm text-muted-blue-grey">Architecture</div>
+                <div class="font-title text-title-md text-pure-white mt-0.5">arm64-v8a</div>
+              </div>
+            </div>
+
+            <!-- Live Backend Health URL -->
+            <div class="rounded-xl bg-pure-black/70 border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="font-label text-label-sm text-muted-blue-grey block">Hosted Backend Endpoint</span>
+                <code id="sha-hash" class="font-label text-label-sm text-ice-blue block truncate">https://unstuck-backend-bhux.onrender.com/health</code>
+              </div>
+              <button type="button" id="copy-sha-btn" class="px-3.5 py-2 rounded-md bg-deep-slate text-pure-white border border-white/15 font-label text-label-sm shrink-0 hover:border-electric-cyan/50 transition-colors">
+                Copy
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" data-trigger-apk class="w-full sm:w-auto min-h-14 px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 cyan-glow-btn transition-all active:scale-[0.98]">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+                <span>APK Build &amp; Install Guide</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Step Install Guide -->
+          <div class="lg:col-span-5 rounded-2xl bg-pure-black/65 border border-white/10 p-6 flex flex-col gap-5">
+            <h3 class="font-headline text-headline-md text-pure-white">30-second Android install</h3>
+            <ol class="flex flex-col gap-4">
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-electric-cyan text-pure-black font-label text-label-md flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <div class="font-title text-title-md text-pure-white">Build or obtain the APK</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Compile with <span class="text-ice-blue">--dart-define=API_BASE_URL=...</span></p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-deep-slate text-electric-cyan border border-electric-cyan/40 font-label text-label-md flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <div class="font-title text-title-md text-pure-white">Allow install on Android</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Install <span class="text-ice-blue">app-release.apk</span> via adb or your device file manager.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-deep-slate text-electric-cyan border border-electric-cyan/40 font-label text-label-md flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <div class="font-title text-title-md text-pure-white">Speak your first blocker</div>
+                  <p class="font-body text-body-md text-muted-blue-grey mt-0.5">Open Unstuck, tap the orb, and start your first focused session.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label text-muted-blue-grey">
+              <span>Release · v1.0.0+1</span>
+              <span class="text-electric-cyan">Sarvam AI Hackathon 2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. STUDENT TRUST & FAQ (COOL-WHITE) -->
+  <section id="faq" class="scroll-mt-20 arctic-section text-pure-black py-20 sm:py-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Sarvam AI Architecture Pillars (Verified Models) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+        <div class="light-glass-card rounded-xl p-6 flex flex-col justify-between gap-4">
+          <p class="font-body text-[15px] text-deep-slate leading-relaxed">
+            Task understanding, blocker classification across 7 categories, context-aware next-step generation, and tailored mid-session interventions with strict Zod schema validation.
+          </p>
+          <div class="flex items-center gap-3 pt-2 border-t border-slate-border/70">
+            <span class="w-9 h-9 rounded-full bg-deep-slate text-electric-cyan font-headline text-label-md flex items-center justify-center">AI</span>
+            <div>
+              <div class="font-title text-label-lg text-pure-black">Sarvam 105B</div>
+              <div class="font-label text-label-sm text-secondary-text">Reasoning &amp; next steps</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="light-glass-card rounded-xl p-6 flex flex-col justify-between gap-4">
+          <p class="font-body text-[15px] text-deep-slate leading-relaxed">
+            Explicit user-initiated voice transcription for task capture, session progress notes, "I'm stuck" blocker explanations, and next-step clarification—supporting English and Telugu-English input.
+          </p>
+          <div class="flex items-center gap-3 pt-2 border-t border-slate-border/70">
+            <span class="w-9 h-9 rounded-full bg-electric-cyan text-pure-black font-headline text-label-md flex items-center justify-center">ST</span>
+            <div>
+              <div class="font-title text-label-lg text-pure-black">Saaras v4</div>
+              <div class="font-label text-label-sm text-secondary-text">Speech-to-text</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="light-glass-card rounded-xl p-6 flex flex-col justify-between gap-4">
+          <p class="font-body text-[15px] text-deep-slate leading-relaxed">
+            On-demand spoken playback of concrete interventions and suggested next steps. Never auto-plays and strictly respects your persisted Spoken Responses setting.
+          </p>
+          <div class="flex items-center gap-3 pt-2 border-t border-slate-border/70">
+            <span class="w-9 h-9 rounded-full bg-ice-blue text-cyan-deep font-headline text-label-md flex items-center justify-center">TT</span>
+            <div>
+              <div class="font-title text-label-lg text-pure-black">Bulbul v3</div>
+              <div class="font-label text-label-sm text-secondary-text">Text-to-speech</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Concise FAQ -->
+      <div class="max-w-3xl mx-auto">
+        <h2 class="font-display text-[28px] sm:text-[34px] text-pure-black text-center mb-8">Frequently asked questions</h2>
+        <div class="flex flex-col gap-3">
+          <details class="light-glass-card rounded-xl p-5 group" open>
+            <summary class="font-title text-title-md text-pure-black cursor-pointer flex items-center justify-between list-none">
+              <span>Is Unstuck free to download and use?</span>
+              <span class="material-symbols-outlined text-title-lg text-cyan-deep group-open:rotate-180 transition-transform duration-200" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-md text-secondary-text mt-3 leading-relaxed">
+              Yes. Unstuck is open source under the MIT License with zero ads. Profile, settings, and avatar live locally on-device while AI orchestration and temporary hackathon data run on our hosted Node.js backend.
+            </p>
+          </details>
+
+          <details class="light-glass-card rounded-xl p-5 group">
+            <summary class="font-title text-title-md text-pure-black cursor-pointer flex items-center justify-between list-none">
+              <span>Why is it distributed as an APK right now?</span>
+              <span class="material-symbols-outlined text-title-lg text-cyan-deep group-open:rotate-180 transition-transform duration-200" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-md text-secondary-text mt-3 leading-relaxed">
+              We are shipping Unstuck as a direct Android APK build for the Sarvam AI Year-End Hackathon 2026. The backend is deployed on Render free tier for temporary testing, and multi-user authentication is planned for future releases.
+            </p>
+          </details>
+
+          <details class="light-glass-card rounded-xl p-5 group">
+            <summary class="font-title text-title-md text-pure-black cursor-pointer flex items-center justify-between list-none">
+              <span>Does Unstuck require microphone or Gmail permissions?</span>
+              <span class="material-symbols-outlined text-title-lg text-cyan-deep group-open:rotate-180 transition-transform duration-200" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-md text-secondary-text mt-3 leading-relaxed">
+              No. Both are completely optional. You can switch to text input anytime if you deny mic access, and Gmail/Calendar integrations use explicit Connect/Disconnect OAuth authorization.
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CLOSING CTA & FOOTER (PURE BLACK) -->
+  <footer class="bg-pure-black text-pure-white pt-16 pb-24 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col items-center text-center gap-6">
+      <div class="inline-flex items-baseline gap-0.5">
+        <span class="font-headline text-headline-lg text-pure-white">unstuck</span>
+        <span class="inline-block w-2 h-2 bg-electric-cyan" aria-hidden="true"></span>
+      </div>
+      <h2 class="font-display text-[30px] sm:text-[40px] leading-tight text-pure-white max-w-xl">
+        Stop staring at the blank page.
+      </h2>
+      <button type="button" data-trigger-apk class="min-h-[52px] px-8 rounded-full bg-electric-cyan text-pure-black font-label text-[15px] font-semibold inline-flex items-center gap-2 cyan-glow-btn transition-all active:scale-95">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+        <span>Get Android APK (v1.0.0)</span>
+      </button>
+      <div class="pt-8 mt-4 w-full border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-label-sm font-label text-muted-blue-grey">
+        <span>© 2026 Unstuck · Get unstuck. Get moving.</span>
+        <div class="flex items-center gap-6">
+          <a href="#how-it-works" class="hover:text-pure-white transition-colors">How it works</a>
+          <a href="#voice-ai" class="hover:text-pure-white transition-colors">Voice Orb</a>
+          <a href="#apk-download" class="hover:text-pure-white transition-colors">APK v1.0.0</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE APK DOWNLOAD CONFIRMATION MODAL -->
+  <div id="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title" hidden class="fixed inset-0 z-50 bg-pure-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md dark-glass-card rounded-2xl p-6 flex flex-col gap-4 border border-electric-cyan/35">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-electric-cyan text-pure-black flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">android</span>
+          </span>
+          <div>
+            <span class="font-label text-label-sm text-electric-cyan">Build instructions</span>
+            <h3 id="apk-modal-title" class="font-headline text-headline-md text-pure-white">Unstuck Android (v1.0.0)</h3>
+          </div>
+        </div>
+        <button type="button" id="close-apk-modal" aria-label="Close download modal" class="w-9 h-9 rounded-full bg-white/10 text-pure-white flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-md text-muted-blue-grey leading-relaxed">
+        Build the arm64-v8a release APK from <code class="text-ice-blue">apps/mobile</code> using <code class="text-ice-blue">--dart-define=API_BASE_URL=https://unstuck-backend-bhux.onrender.com</code>.
+      </p>
+      <div class="rounded-lg bg-pure-black/60 border border-white/10 p-3 flex items-center justify-between">
+        <span class="font-label text-label-sm text-ice-blue">Hosted backend verified · arm64-v8a</span>
+        <span class="material-symbols-outlined text-title-md text-electric-cyan" aria-hidden="true">verified</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button type="button" id="apk-modal-cancel" class="min-h-[44px] rounded-full bg-deep-slate text-pure-white border border-white/15 font-label text-label-md">Close</button>
+        <button type="button" id="apk-modal-confirm" class="min-h-[44px] rounded-full bg-electric-cyan text-pure-black font-label text-label-md">Copy Build Command</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="showcase-toast" role="status" aria-live="polite" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-deep-slate text-pure-white border border-electric-cyan/40 shadow-xl flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-electric-cyan" aria-hidden="true"></span>
+    <span id="showcase-toast-text" class="font-label text-label-md">Copied to clipboard</span>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Toast helper
+      var toastEl = document.getElementById('showcase-toast');
+      var toastText = document.getElementById('showcase-toast-text');
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl || !toastText) return;
+        toastText.textContent = msg;
+        toastEl.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2800);
+      }
+
+      // 2. Hero Phone View Switcher
+      var phoneViews = document.querySelectorAll('[data-phone-view]');
+      var phoneTabs = document.querySelectorAll('.phone-tab');
+      var phoneTriggers = document.querySelectorAll('[data-switch-phone]');
+      var heroPhoneScreen = document.getElementById('hero-phone-screen');
+      var heroPhoneStatusbar = document.getElementById('hero-phone-statusbar');
+      function switchPhoneView(name) {
+        var isDark = name === 'voice';
+        if (heroPhoneScreen) {
+          heroPhoneScreen.className = 'relative w-full h-[585px] phone-screen-frame overflow-hidden flex flex-col justify-between p-4 transition-all duration-300 ' +
+            (isDark ? 'phone-screen-dark text-pure-white' : 'phone-screen-light text-pure-black');
+        }
+        if (heroPhoneStatusbar) {
+          heroPhoneStatusbar.className = 'relative z-10 flex items-center justify-between text-label-sm font-label px-1 ' +
+            (isDark ? 'text-pure-white/80' : 'text-pure-black/80');
+        }
+        phoneViews.forEach(function (v) {
+          v.hidden = v.getAttribute('data-phone-view') !== name;
+        });
+        phoneTabs.forEach(function (t) {
+          var active = t.getAttribute('data-switch-phone') === name;
+          t.className = active
+            ? 'phone-tab px-3.5 py-1.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm transition-all'
+            : 'phone-tab px-3.5 py-1.5 rounded-full text-muted-blue-grey hover:text-pure-white font-label text-label-sm transition-all';
+        });
+      }
+      phoneTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchPhoneView(btn.getAttribute('data-switch-phone'));
+        });
+      });
+
+      // 3. Subtle Mouse Parallax on Hero Phone
+      var heroPhone = document.getElementById('hero-phone-parallax');
+      var heroSection = document.getElementById('top');
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (heroPhone && heroSection && !reducedMotion) {
+        heroSection.addEventListener('mousemove', function (e) {
+          var rect = heroSection.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width - 0.5;
+          var y = (e.clientY - rect.top) / rect.height - 0.5;
+          heroPhone.style.transform = 'perspective(1100px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 5).toFixed(2) + 'deg)';
+        });
+        heroSection.addEventListener('mouseleave', function () {
+          heroPhone.style.transform = '';
+        });
+      }
+
+      // 4. Interactive 4-Step Storyteller
+      var storyData = [
+        {
+          badge: 'Capture',
+          quoteLabel: 'Student voice input',
+          quote: '“I have a DBMS assignment due Friday and I don’t even know which chapter to open first.”',
+          transform: 'Transformed into calm action',
+          outputTag: 'Suggested first step · 15m',
+          outputTitle: 'Skim 1NF & 2NF definitions, then sketch one student-course table.',
+          outputSub: 'Zero guilt. Just one concrete starting point.'
+        },
+        {
+          badge: 'Blocker Check',
+          quoteLabel: 'Detected friction',
+          quote: '“Overwhelmed — the task feels too big to hold in my head all at once.”',
+          transform: 'Matched to low-friction pacing',
+          outputTag: 'Adjusted scope',
+          outputTitle: 'Break into 3 small parts and hide everything except Part 1.',
+          outputSub: 'You only need to finish the next 15 minutes.'
+        },
+        {
+          badge: 'Focus Session',
+          quoteLabel: 'Breathing focus dial',
+          quote: '“25:00 countdown active — single actionable step pinned below the dial.”',
+          transform: 'Deep work without clutter',
+          outputTag: 'Distraction-free mode',
+          outputTitle: 'Pause or wrap up early anytime with a one-line pickup note.',
+          outputSub: 'Your progress is saved automatically.'
+        },
+        {
+          badge: 'Progress & Restart',
+          quoteLabel: 'Next-day continuity',
+          quote: '“Saved yesterday · 67% complete · Pick up at: Work through one 3NF example.”',
+          transform: 'Zero-willpower restart',
+          outputTag: 'Resume in 1 tap',
+          outputTitle: 'Jump straight back into your timer with full context intact.',
+          outputSub: 'Momentum never resets to zero.'
+        }
+      ];
+      var storyCards = document.querySelectorAll('[data-story-step]');
+      var storyBars = document.querySelectorAll('[data-story-bar]');
+      function setStoryStep(idx) {
+        var d = storyData[idx];
+        if (!d) return;
+        document.getElementById('story-badge').textContent = d.badge;
+        document.getElementById('story-quote-label').textContent = d.quoteLabel;
+        document.getElementById('story-quote').textContent = d.quote;
+        document.getElementById('story-transform-label').textContent = d.transform;
+        document.getElementById('story-output-tag').textContent = d.outputTag;
+        document.getElementById('story-output-title').textContent = d.outputTitle;
+        document.getElementById('story-output-sub').textContent = d.outputSub;
+
+        storyBars.forEach(function (bar, i) {
+          bar.className = i <= idx
+            ? 'h-1 rounded-full bg-electric-cyan transition-colors'
+            : 'h-1 rounded-full bg-white/15 transition-colors';
+        });
+
+        storyCards.forEach(function (card, i) {
+          var active = i === idx;
+          card.className = active
+            ? 'story-card text-left light-glass-card rounded-xl p-6 border-2 border-electric-cyan transition-all'
+            : 'story-card text-left light-glass-card rounded-xl p-6 border border-slate-border/80 hover:border-electric-cyan/50 transition-all';
+          var badgeIcon = card.querySelector('.story-icon-badge');
+          if (badgeIcon) {
+            badgeIcon.className = active
+              ? 'story-icon-badge w-10 h-10 rounded-full bg-electric-cyan text-pure-black flex items-center justify-center shrink-0 transition-colors'
+              : 'story-icon-badge w-10 h-10 rounded-full bg-ice-blue text-cyan-deep flex items-center justify-center shrink-0 transition-colors';
+          }
+          var arrow = card.querySelector('.story-arrow');
+          if (arrow) {
+            arrow.className = active
+              ? 'story-arrow material-symbols-outlined text-title-lg text-cyan-deep shrink-0 transition-colors'
+              : 'story-arrow material-symbols-outlined text-title-lg text-secondary-text/50 shrink-0 transition-colors';
+          }
+        });
+      }
+      storyCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          setStoryStep(Number(card.getAttribute('data-story-step')));
+        });
+      });
+
+      // 5. Live 3D Fibonacci Particle Orb (Showcase + Mini Hero & Stage Orbs)
+      function initOrb(canvasId, initialDark, countOverride) {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas) return null;
+        var ctx = canvas.getContext('2d');
+        var COUNT = countOverride || 520;
+        var pts = [];
+        var golden = Math.PI * (3 - Math.sqrt(5));
+        for (var i = 0; i < COUNT; i++) {
+          var y = 1 - (i / (COUNT - 1)) * 2;
+          var r = Math.sqrt(1 - y * y);
+          var th = golden * i;
+          pts.push({ bx: Math.cos(th) * r, by: y, bz: Math.sin(th) * r, tone: i % 3 });
+        }
+        var params = {
+          idle: { rot: 0.28, morph: 0.07, freq: 2.2 },
+          listening: { rot: 0.58, morph: 0.20, freq: 3.6 },
+          thinking: { rot: 1.15, morph: 0.12, freq: 4.5 },
+          speaking: { rot: 0.72, morph: 0.18, freq: 3.0 }
+        };
+        var state = 'listening';
+        var t = 1.2;
+
+        function draw() {
+          var w = canvas.width;
+          var h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+          var p = params[state] || params.listening;
+          var baseR = w * 0.34;
+          var cx = w / 2;
+          var cy = h / 2;
+          var angY = t * p.rot;
+          var angX = Math.sin(t * 0.45) * 0.24;
+          var cosY = Math.cos(angY), sinY = Math.sin(angY);
+          var cosX = Math.cos(angX), sinX = Math.sin(angX);
+          var proj = [];
+          for (var i = 0; i < pts.length; i++) {
+            var pt = pts[i];
+            var wave = Math.sin(pt.bx * p.freq + t * 1.8) * Math.cos(pt.by * p.freq - t * 1.3) * p.morph;
+            var rad = baseR * (1 + wave);
+            var px = pt.bx * rad, py = pt.by * rad, pz = pt.bz * rad;
+            var x1 = px * cosY - pz * sinY;
+            var z1 = pz * cosY + px * sinY;
+            var y2 = py * cosX - z1 * sinX;
+            var z2 = z1 * cosX + py * sinX;
+            var persp = 480 / (480 - z2);
+            var depth = (z2 + baseR) / (2 * baseR);
+            proj.push({ sx: cx + x1 * persp, sy: cy + y2 * persp, depth: depth, tone: pt.tone, size: (1.7 + depth * 2.3) * persp });
+          }
+          proj.sort(function (a, b) { return a.depth - b.depth; });
+          for (var j = 0; j < proj.length; j++) {
+            var q = proj[j];
+            var alpha = 0.24 + q.depth * 0.74;
+            if (q.tone === 1) {
+              ctx.fillStyle = 'rgba(0, 180, 240, ' + alpha.toFixed(2) + ')';
+            } else if (q.tone === 2) {
+              ctx.fillStyle = 'rgba(122, 219, 253, ' + (alpha * 0.85).toFixed(2) + ')';
+            } else {
+              ctx.fillStyle = initialDark
+                ? 'rgba(255, 255, 255, ' + (alpha * 0.72).toFixed(2) + ')'
+                : 'rgba(14, 26, 36, ' + alpha.toFixed(2) + ')';
+            }
+            ctx.beginPath();
+            ctx.arc(q.sx, q.sy, q.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        function loop() {
+          if (!reducedMotion) t += 0.016;
+          draw();
+          if (!reducedMotion) requestAnimationFrame(loop);
+        }
+        draw();
+        if (!reducedMotion) requestAnimationFrame(loop);
+        return {
+          setState: function (next) { state = next; draw(); }
+        };
+      }
+
+      initOrb('hero-mini-orb', true, 260);
+      initOrb('stage-mini-orb', true, 220);
+      var showcaseOrb = initOrb('showcase-orb-canvas', true, 520);
+
+      var orbCopy = {
+        idle: { label: 'Idle · Ready when you are', text: '“What’s on your mind? Tap the orb whenever you’re ready.”', aurora: false },
+        listening: { label: 'Listening · Aurora active', text: '“Speak freely — there’s no need to organize your thoughts before you start.”', aurora: true },
+        thinking: { label: 'Thinking · Identifying blocker', text: '“Finding the real friction point and shrinking it into one small step...”', aurora: false },
+        speaking: { label: 'Speaking · Aurora active', text: '“Let’s start with just 15 minutes on 1NF and 2NF. Ready when you are.”', aurora: true }
+      };
+      var orbOrder = ['idle', 'listening', 'thinking', 'speaking'];
+      var currentOrbState = 'listening';
+      var orbBtns = document.querySelectorAll('.orb-state-btn');
+      var showcaseAurora = document.getElementById('showcase-aurora');
+      var orbLabel = document.getElementById('orb-state-label');
+      var orbCopyEl = document.getElementById('orb-state-copy');
+      var showcaseOrbCanvas = document.getElementById('showcase-orb-canvas');
+
+      function applyOrbState(next) {
+        currentOrbState = next;
+        if (showcaseOrb) showcaseOrb.setState(next);
+        var cfg = orbCopy[next];
+        if (cfg) {
+          if (orbLabel) orbLabel.textContent = cfg.label;
+          if (orbCopyEl) orbCopyEl.textContent = cfg.text;
+          if (showcaseAurora) showcaseAurora.style.opacity = cfg.aurora ? '1' : '0';
+        }
+        orbBtns.forEach(function (b) {
+          var active = b.getAttribute('data-orb-state') === next;
+          b.className = active
+            ? 'orb-state-btn px-3.5 py-1.5 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm transition-all'
+            : 'orb-state-btn px-3.5 py-1.5 rounded-full text-muted-blue-grey font-label text-label-sm transition-all';
+        });
+      }
+
+      orbBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyOrbState(btn.getAttribute('data-orb-state'));
+        });
+      });
+      if (showcaseOrbCanvas) {
+        showcaseOrbCanvas.addEventListener('click', function () {
+          var idx = orbOrder.indexOf(currentOrbState);
+          applyOrbState(orbOrder[(idx + 1) % orbOrder.length]);
+        });
+      }
+
+      // 6. APK Modal & SHA-256 Copy
+      var apkModal = document.getElementById('apk-modal');
+      var apkTriggers = document.querySelectorAll('[data-trigger-apk]');
+      var closeApk = document.getElementById('close-apk-modal');
+      var cancelApk = document.getElementById('apk-modal-cancel');
+      var confirmApk = document.getElementById('apk-modal-confirm');
+
+      apkTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (apkModal) apkModal.hidden = false;
+        });
+      });
+      [closeApk, cancelApk].forEach(function (btn) {
+        if (btn) btn.addEventListener('click', function () { if (apkModal) apkModal.hidden = true; });
+      });
+      if (confirmApk) {
+        confirmApk.addEventListener('click', function () {
+          if (apkModal) apkModal.hidden = true;
+          const buildCmd = 'flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=https://unstuck-backend-bhux.onrender.com';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(buildCmd).catch(() => {});
+        }
+        showToast('Copied APK build command to clipboard');
+        });
+      }
+
+      var copyShaBtn = document.getElementById('copy-sha-btn');
+      var shaHash = document.getElementById('sha-hash');
+      if (copyShaBtn && shaHash) {
+        copyShaBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shaHash.textContent.trim()).catch(function () {});
+          }
+          showToast('SHA-256 checksum copied');
+        });
+      }
+
+      // 6b. Interactive Bento Calm Task Queue Filter
+      var bentoFilterBtns = document.querySelectorAll('.bento-filter-btn');
+      var bentoTaskTitle = document.getElementById('bento-task-title');
+      var bentoTaskSub = document.getElementById('bento-task-sub');
+      var bentoTaskPill = document.getElementById('bento-task-pill');
+      var bentoFilterMap = {
+        all: {
+          title: 'DBMS Normalization · 1NF & 2NF',
+          sub: 'Next micro-step: Sketch one student-course table (15m)',
+          pill: 'In Progress',
+          pillClass: 'px-2.5 py-1 rounded-full bg-ice-blue text-cyan-deep font-label text-label-sm shrink-0'
+        },
+        progress: {
+          title: 'DBMS Normalization · 3NF',
+          sub: 'Picked up at 67% · Work through one 3NF example (15m)',
+          pill: 'Active Block',
+          pillClass: 'px-2.5 py-1 rounded-full bg-electric-cyan text-pure-black font-label text-label-sm shrink-0'
+        },
+        upcoming: {
+          title: 'Operating Systems Lab · Scheduling',
+          sub: 'Blocker: Unclear start · Read Round Robin intro (15m)',
+          pill: 'Queued',
+          pillClass: 'px-2.5 py-1 rounded-full bg-slate-border/60 text-deep-slate font-label text-label-sm shrink-0'
+        },
+        done: {
+          title: 'Thesis Lit Review · Section 2',
+          sub: 'Completed 25m focus session · 3 papers summarized',
+          pill: 'Completed',
+          pillClass: 'px-2.5 py-1 rounded-full bg-deep-slate text-pure-white font-label text-label-sm shrink-0'
+        }
+      };
+      bentoFilterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-bento-filter');
+          var data = bentoFilterMap[key];
+          if (!data) return;
+          bentoFilterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'bento-filter-btn px-3.5 py-1.5 rounded-full bg-deep-slate text-pure-white font-label text-label-sm transition-all'
+              : 'bento-filter-btn px-3.5 py-1.5 rounded-full bg-pure-white border border-slate-border text-deep-slate font-label text-label-sm transition-all';
+          });
+          if (bentoTaskTitle) bentoTaskTitle.textContent = data.title;
+          if (bentoTaskSub) bentoTaskSub.textContent = data.sub;
+          if (bentoTaskPill) {
+            bentoTaskPill.textContent = data.pill;
+            bentoTaskPill.className = data.pillClass;
+          }
+        });
+      });
+
+      // 7. 3D Layered Real App Screen Stage Controller
+      var stageScreens = [
+        {
+          badge: 'Home Dashboard',
+          title: 'Today’s single calm anchor',
+          desc: 'Greets you without guilt, surfaces one realistic next step, and keeps your most recent interrupted task ready to resume in one tap.',
+          chips: ['Single next step', 'Resume card', 'Floating glass dock'],
+          nextLabel: 'Next: Voice Capture'
+        },
+        {
+          badge: 'Voice & Text Capture',
+          title: 'Speak freely. Watch the aurora respond.',
+          desc: 'A 520-particle 3D orb listens without pressure while Gemini-style bottom aurora waves animate only while you speak or Unstuck responds.',
+          chips: ['Reactive 3D orb', 'Voice-reactive aurora', 'Instant text fallback'],
+          nextLabel: 'Next: Task Understanding'
+        },
+        {
+          badge: 'Task Understanding',
+          title: 'From messy thought to a clear plan',
+          desc: 'Identifies your real blocker—overwhelmed, unclear start, or low energy—and locks in a realistic 15m, 25m, or 45m first step.',
+          chips: ['Blocker detection', 'Editable micro-step', '15 / 25 / 45m presets'],
+          nextLabel: 'Next: Focus Session'
+        },
+        {
+          badge: 'Focus Session',
+          title: 'Breathing countdown without clutter',
+          desc: 'A calm glowing cyan ring keeps only your current action visible, with gentle pause and wrap-up controls whenever you need to step away.',
+          chips: ['Glowing cyan ring', 'Single pinned action', 'Zero red badges'],
+          nextLabel: 'Next: Progress & Restart'
+        },
+        {
+          badge: 'Progress & Restart',
+          title: 'Never restart from zero',
+          desc: 'Preserves completed steps, remaining timer, and a concrete pickup note so coming back tomorrow takes zero willpower.',
+          chips: ['Saved timer state', 'Pickup note', '1-tap resume'],
+          nextLabel: 'Next: Profile & Sync'
+        },
+        {
+          badge: 'Profile & Preferences',
+          title: 'Personal rhythm & explicit permissions',
+          desc: 'Switch between Arctic Light and Obsidian Dark, tune default focus blocks, and connect or disconnect Gmail and Calendar on your terms.',
+          chips: ['Light / Dark theme', 'OAuth connect flow', 'Focus preferences'],
+          nextLabel: 'Back to Home'
+        }
+      ];
+
+      var stageSlots = document.querySelectorAll('[data-stage-slot]');
+      var stageTabs = document.querySelectorAll('[data-stage-tab]');
+      var stageRegion = document.getElementById('stage-3d-region');
+      var stageBadge = document.getElementById('stage-story-badge');
+      var stageCounter = document.getElementById('stage-story-counter');
+      var stageTitle = document.getElementById('stage-story-title');
+      var stageDesc = document.getElementById('stage-story-desc');
+      var stageChips = document.getElementById('stage-story-chips');
+      var stageNextFlowLabel = document.getElementById('stage-next-flow-label');
+      var stagePrevBtn = document.getElementById('stage-prev-btn');
+      var stageNextBtn = document.getElementById('stage-next-btn');
+      var stageNextFlowBtn = document.getElementById('stage-next-flow-btn');
+      var stageStoryCard = document.getElementById('stage-story-card');
+
+      var activeStage = 0;
+      var totalStage = stageScreens.length;
+
+      function applyStageTransforms() {
+        var isMobile = window.innerWidth < 768;
+        var x1 = isMobile ? 138 : 250;
+        var x2 = isMobile ? 240 : 440;
+
+        stageSlots.forEach(function (slot) {
+          var idx = Number(slot.getAttribute('data-stage-slot'));
+          var diff = (idx - activeStage + totalStage) % totalStage;
+          var pos = 'hidden';
+          var tx = 'translate3d(-50%, -50%, 0px) scale(0.58) rotateY(0deg)';
+          var z = 5;
+          var op = 0;
+          var filt = 'none';
+          var pe = 'none';
+
+          if (diff === 0) {
+            pos = 'center';
+            tx = 'translate3d(-50%, -50%, 240px) scale(0.92) rotateY(0deg)';
+            z = 30;
+            op = 1;
+            filt = 'none';
+            pe = 'auto';
+          } else if (diff === 1) {
+            pos = 'right-1';
+            tx = 'translate3d(calc(-50% + ' + x1 + 'px), -50%, 110px) scale(0.80) rotateY(-22deg)';
+            z = 20;
+            op = 1;
+            filt = 'none';
+            pe = 'auto';
+          } else if (diff === 2) {
+            pos = 'right-2';
+            tx = 'translate3d(calc(-50% + ' + x2 + 'px), -50%, 10px) scale(0.68) rotateY(-34deg)';
+            z = 10;
+            op = isMobile ? 0 : 1;
+            filt = 'none';
+            pe = isMobile ? 'none' : 'auto';
+          } else if (diff === 4) {
+            pos = 'left-2';
+            tx = 'translate3d(calc(-50% - ' + x2 + 'px), -50%, 10px) scale(0.68) rotateY(34deg)';
+            z = 10;
+            op = isMobile ? 0 : 1;
+            filt = 'none';
+            pe = isMobile ? 'none' : 'auto';
+          } else if (diff === 5) {
+            pos = 'left-1';
+            tx = 'translate3d(calc(-50% - ' + x1 + 'px), -50%, 110px) scale(0.80) rotateY(22deg)';
+            z = 20;
+            op = 1;
+            filt = 'none';
+            pe = 'auto';
+          }
+
+          slot.setAttribute('data-pos', pos);
+          slot.style.transform = tx;
+          slot.style.zIndex = String(z);
+          slot.style.opacity = String(op);
+          slot.style.filter = filt;
+          slot.style.pointerEvents = pe;
+        });
+      }
+
+      function setStage(nextIdx, animateText) {
+        activeStage = (nextIdx + totalStage) % totalStage;
+        applyStageTransforms();
+
+        stageTabs.forEach(function (tab) {
+          var isAct = Number(tab.getAttribute('data-stage-tab')) === activeStage;
+          tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          tab.className = isAct
+            ? 'stage-tab px-3.5 py-2 rounded-full bg-pure-black text-pure-white font-label text-label-sm whitespace-nowrap transition-all'
+            : 'stage-tab px-3.5 py-2 rounded-full text-secondary-text hover:text-pure-black font-label text-label-sm whitespace-nowrap transition-all';
+        });
+
+        var info = stageScreens[activeStage];
+        if (info) {
+          if (stageBadge) stageBadge.textContent = info.badge;
+          if (stageCounter) stageCounter.textContent = (activeStage + 1) + ' of ' + totalStage;
+          if (stageTitle) stageTitle.textContent = info.title;
+          if (stageDesc) stageDesc.textContent = info.desc;
+          if (stageNextFlowLabel) stageNextFlowLabel.textContent = info.nextLabel;
+          if (stageChips) {
+            stageChips.innerHTML = info.chips.map(function (c) {
+              return '<span class="px-3 py-1 rounded-full bg-pure-white border border-slate-border font-label text-label-sm text-deep-slate">' + c + '</span>';
+            }).join('');
+          }
+          if (animateText && stageStoryCard && !reducedMotion) {
+            stageStoryCard.classList.remove('story-fade-enter');
+            void stageStoryCard.offsetWidth;
+            stageStoryCard.classList.add('story-fade-enter');
+          }
+        }
+      }
+
+      if (stageSlots.length) {
+        applyStageTransforms();
+        stageSlots.forEach(function (slot) {
+          slot.addEventListener('click', function () {
+            var idx = Number(slot.getAttribute('data-stage-slot'));
+            if (idx !== activeStage) setStage(idx, true);
+          });
+          slot.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              var idx = Number(slot.getAttribute('data-stage-slot'));
+              if (idx !== activeStage) setStage(idx, true);
+            }
+          });
+        });
+        stageTabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            setStage(Number(tab.getAttribute('data-stage-tab')), true);
+          });
+        });
+        if (stagePrevBtn) stagePrevBtn.addEventListener('click', function () { setStage(activeStage - 1, true); });
+        if (stageNextBtn) stageNextBtn.addEventListener('click', function () { setStage(activeStage + 1, true); });
+        if (stageNextFlowBtn) stageNextFlowBtn.addEventListener('click', function () { setStage(activeStage + 1, true); });
+
+        if (stageRegion) {
+          stageRegion.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') { e.preventDefault(); setStage(activeStage - 1, true); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); setStage(activeStage + 1, true); }
+          });
+
+          var touchStartX = 0;
+          stageRegion.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+          }, { passive: true });
+          stageRegion.addEventListener('touchend', function (e) {
+            if (!e.changedTouches || !e.changedTouches[0]) return;
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 42) {
+              setStage(dx < 0 ? activeStage + 1 : activeStage - 1, true);
+            }
+          }, { passive: true });
+        }
+
+        window.addEventListener('resize', applyStageTransforms);
+      }
+    })();
+  </script>
+
+
+</body></html>

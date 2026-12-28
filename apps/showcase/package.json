@@ -1,0 +1,10 @@
+{
+  "name": "@sarvam-hackathon/showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unstuck product showcase website (static HTML, Tailwind, interactive 3D phone stage and voice orb)",
+  "scripts": {
+    "dev": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const m={'.html':'text/html','.png':'image/png','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml'};http.createServer((q,r)=>{let p=q.url==='/'?'/index.html':q.url.split('?')[0];const f=path.join(process.cwd(),p);if(!fs.existsSync(f)){r.writeHead(404);return r.end('Not found');}r.writeHead(200,{'Content-Type':m[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);}).listen(4173,()=>console.log('Showcase running at http://localhost:4173'));\"",
+    "build": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('dist/images',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.copyFileSync('images/image_1.png','dist/images/image_1.png');console.log('Built static showcase to dist/');\""
+  }
+}
