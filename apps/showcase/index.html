@@ -334,6 +334,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <div class="hidden md:flex items-center gap-6 text-label-md font-label text-muted-blue-grey">
         <a href="#app-screens" class="hover:text-pure-white transition-colors">App Screens</a>
+        <a href="#product-film" class="hover:text-pure-white transition-colors">Film</a>
         <a href="#voice-ai" class="hover:text-pure-white transition-colors">Voice AI</a>
         <a href="#how-it-works" class="hover:text-pure-white transition-colors">How it works</a>
         <a href="#features" class="hover:text-pure-white transition-colors">Features</a>
@@ -942,6 +943,94 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </section>
 
+  <!-- 2B. THE UNSTUCK FILM (CINEMATIC PRODUCT ADVERTISEMENT) -->
+  <section id="product-film" class="scroll-mt-20 relative hero-obsidian py-20 sm:py-28 overflow-hidden border-y border-white/10">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 subtle-grid opacity-60"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[420px] rounded-full bg-electric-cyan/[0.11] blur-[120px]"></div>
+
+    <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Editorial Header -->
+      <div class="max-w-2xl mx-auto text-center mb-10 sm:mb-14 reveal-up">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-deep-slate/80 border border-electric-cyan/30 text-electric-cyan font-label text-label-sm tracking-[0.14em] uppercase mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-electric-cyan pulse-soft" aria-hidden="true"></span>
+          <span>The Unstuck Film</span>
+        </span>
+        <h2 class="font-display text-[32px] sm:text-[44px] leading-[1.12] tracking-tight text-pure-white">
+          See what happens when starting stops feeling impossible.
+        </h2>
+        <p class="font-body text-[16px] sm:text-[17px] text-muted-blue-grey mt-4 leading-relaxed max-w-xl mx-auto">
+          Watch the narrated product film — how Unstuck turns overwhelming intentions into calm, concrete first steps with Sarvam AI.
+        </p>
+      </div>
+
+      <!-- Cinema Frame -->
+      <div class="max-w-5xl mx-auto reveal-up">
+        <div id="film-theater-frame" class="film-frame relative rounded-[24px] sm:rounded-[28px] p-2 sm:p-3 bg-gradient-to-b from-white/[0.14] via-deep-slate/80 to-white/[0.06] border border-white/[0.14] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85),0_0_80px_-30px_rgba(0,180,240,0.28)]">
+          <div class="relative w-full aspect-video rounded-[18px] sm:rounded-[20px] overflow-hidden bg-pure-black ring-1 ring-white/10">
+            <!-- Loading State Overlay -->
+            <div id="film-loading-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-pure-black transition-opacity duration-500">
+              <div class="w-14 h-14 rounded-full bg-electric-cyan/10 border border-electric-cyan/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[28px] text-electric-cyan" aria-hidden="true">play_arrow</span>
+              </div>
+              <span class="font-label text-label-sm text-muted-blue-grey tracking-wide">Loading narrated film…</span>
+            </div>
+
+            <!-- Error Fallback State (shown only if iframe fails to load) -->
+            <div id="film-fallback-overlay" hidden class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center gap-4 px-6 bg-pure-black/95">
+              <div class="w-14 h-14 rounded-full bg-deep-slate border border-white/15 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[28px] text-electric-cyan" aria-hidden="true">smart_display</span>
+              </div>
+              <div class="space-y-1.5 max-w-md">
+                <p class="font-headline text-title-lg text-pure-white">Preview unavailable in this browser</p>
+                <p class="font-body text-body-md text-muted-blue-grey">Your browser or privacy settings may block embedded Google Drive players. You can watch the full film directly on Google Drive.</p>
+              </div>
+              <a href="https://drive.google.com/file/d/1A9PnLOF-Y91Nrstgr0-BPNpQ-1VCPDpG/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="min-h-11 px-6 rounded-full bg-electric-cyan text-pure-black font-label text-label-md font-semibold inline-flex items-center gap-2 cyan-glow-btn transition-all active:scale-95">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+                <span>Watch on Google Drive</span>
+              </a>
+            </div>
+
+            <!-- Google Drive Preview Embed (no autoplay with sound) -->
+            <iframe
+              id="unstuck-film-iframe"
+              src="https://drive.google.com/file/d/1A9PnLOF-Y91Nrstgr0-BPNpQ-1VCPDpG/preview"
+              title="The Unstuck Film — Narrated Product Advertisement"
+              class="absolute inset-0 w-full h-full border-0"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Subtle Control & Fallback Bar -->
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
+          <div class="inline-flex items-center gap-2 text-label-sm font-label text-muted-blue-grey">
+            <span class="material-symbols-outlined text-[16px] text-electric-cyan" aria-hidden="true">volume_up</span>
+            <span>Narrated product advertisement · Turn sound on in the player</span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="film-fullscreen-btn" class="px-4 py-2 rounded-full bg-deep-slate/90 border border-white/10 text-pure-white hover:border-electric-cyan/40 font-label text-label-sm inline-flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px] text-electric-cyan" aria-hidden="true">fullscreen</span>
+              <span>Fullscreen</span>
+            </button>
+            <a href="https://drive.google.com/file/d/1A9PnLOF-Y91Nrstgr0-BPNpQ-1VCPDpG/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 text-muted-blue-grey hover:text-pure-white hover:border-white/25 font-label text-label-sm inline-flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              <span>Open in Drive</span>
+            </a>
+          </div>
+        </div>
+
+        <noscript>
+          <p class="mt-4 text-center font-body text-body-md text-muted-blue-grey">
+            JavaScript is disabled. <a href="https://drive.google.com/file/d/1A9PnLOF-Y91Nrstgr0-BPNpQ-1VCPDpG/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-electric-cyan underline">Watch The Unstuck Film directly on Google Drive</a>.
+          </p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
   <!-- 3. HOW UNSTUCK WORKS (PURE-WHITE STUDIO STORYTELLER) -->
   <section id="how-it-works" class="scroll-mt-20 bg-pure-white border-t border-slate-border/70 text-pure-black py-20 sm:py-28">
     <div class="max-w-6xl mx-auto px-5 sm:px-8">
@@ -1471,6 +1560,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="pt-8 mt-4 w-full border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-label-sm font-label text-muted-blue-grey">
         <span>© 2026 Unstuck · Get unstuck. Get moving.</span>
         <div class="flex items-center gap-6">
+          <a href="#product-film" class="hover:text-pure-white transition-colors">Product Film</a>
           <a href="#how-it-works" class="hover:text-pure-white transition-colors">How it works</a>
           <a href="#voice-ai" class="hover:text-pure-white transition-colors">Voice Orb</a>
           <a href="#apk-download" class="hover:text-pure-white transition-colors">Android APK</a>
@@ -2007,6 +2097,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
 
         window.addEventListener('resize', applyStageTransforms);
+      }
+
+      // 8. Product Film (Google Drive embed loading, fallback & fullscreen)
+      var filmIframe = document.getElementById('unstuck-film-iframe');
+      var filmLoading = document.getElementById('film-loading-overlay');
+      var filmFallback = document.getElementById('film-fallback-overlay');
+      var filmTheater = document.getElementById('film-theater-frame');
+      var filmFullscreenBtn = document.getElementById('film-fullscreen-btn');
+
+      if (filmIframe && filmLoading) {
+        var hideFilmLoader = function () {
+          filmLoading.style.opacity = '0';
+          filmLoading.style.pointerEvents = 'none';
+          setTimeout(function () {
+            filmLoading.hidden = true;
+          }, 520);
+        };
+        filmIframe.addEventListener('load', hideFilmLoader);
+        filmIframe.addEventListener('error', function () {
+          filmLoading.hidden = true;
+          if (filmFallback) filmFallback.hidden = false;
+        });
+        // Safety timeout so lazy/cached iframe loads never keep the overlay stuck
+        setTimeout(hideFilmLoader, 6000);
+      }
+
+      if (filmFullscreenBtn && filmTheater) {
+        filmFullscreenBtn.addEventListener('click', function () {
+          var target = filmTheater;
+          var req = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(target)).catch(function () {
+              showToast('Use the fullscreen button inside the video player or open in Google Drive');
+            });
+          } else {
+            showToast('Use the fullscreen button inside the video player or open in Google Drive');
+          }
+        });
       }
     })();
   </script>
